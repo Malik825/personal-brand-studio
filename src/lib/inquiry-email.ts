@@ -74,7 +74,8 @@ export function buildInquiryEmail(
   const safeTimeline = escapeHtml(timeline);
   const safeCompany = data.company ? escapeHtml(data.company) : "";
   const safeTime = escapeHtml(formattedTime);
-  const replyHref = `mailto:${encodeURIComponent(data.email)}?subject=${encodeURIComponent(`Re: ${topic}`)}`;
+  const cleanReplyEmail = data.email.replace(/[\r\n]/g, "").trim();
+  const replyHref = `mailto:${escapeHtml(cleanReplyEmail)}?subject=${encodeURIComponent(`Re: ${topic}`)}`;
 
   const subtitle = safeCompany
     ? `From <strong style="color:#111827;font-weight:600;">${safeName}</strong> &middot; ${safeCompany}`

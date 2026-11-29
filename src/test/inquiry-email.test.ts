@@ -27,6 +27,8 @@ describe("contact inquiry Resend email delivery", () => {
     expect(email.html).toContain("Line 1<br />&lt;b&gt;Line 2&lt;/b&gt;");
     expect(email.html).toContain('align="center" width="600"');
     expect(email.html).toContain("Reply to Sarah &lt;Admin&gt;");
+    expect(email.html).toContain('href="mailto:sarah@company.com?subject=Re%3A%20Product%20development"');
+    expect(email.html).not.toContain("mailto:sarah%40company.com");
     expect(email.text).toContain("Email: sarah@company.com");
   });
 
