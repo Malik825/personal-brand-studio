@@ -86,15 +86,9 @@ function Home() {
         ref={heroRef}
         className="relative overflow-hidden container-site pb-16 pt-8 sm:pb-20 sm:pt-12 lg:pb-24 lg:pt-16"
       >
-        {/* Soft decorative glow and thin parallax ring */}
+        {/* Thin parallax ring */}
         {!shouldReduceMotion && (
-          <>
-            <motion.div
-              style={{ y: bgParallaxY }}
-              className="pointer-events-none absolute -top-24 right-1/4 -z-10 h-96 w-96 rounded-full bg-primary/5 blur-3xl"
-              aria-hidden
-            />
-            <motion.div
+          <motion.div
               style={{ y: ringParallaxY }}
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -102,7 +96,6 @@ function Home() {
               className="pointer-events-none absolute -right-24 top-1/3 -z-10 hidden size-[28rem] rounded-full border border-primary/15 lg:block"
               aria-hidden
             />
-          </>
         )}
 
         {/* ---------------- MOBILE HERO: IMMERSIVE PORTRAIT CARD (< lg) ---------------- */}
@@ -144,7 +137,7 @@ function Home() {
                 <em className="italic">thinking.</em>
               </h1>
               <p className="mt-4 max-w-md text-sm sm:text-base leading-relaxed text-white/85">
-                A product-minded software engineer based in Asante Mampong, Ghana — architecting
+                A product-minded software engineer based in Asante Mampong, Ghana, architecting
                 high-performance web systems, fluid mobile apps, and scalable commerce platforms.
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -153,7 +146,6 @@ function Home() {
                   className="btn-solid bg-white text-black hover:bg-white/90 shadow-sm"
                 >
                   <span>View my work</span>
-                  <span aria-hidden>→</span>
                 </Link>
                 <Link
                   to="/contact"
@@ -253,12 +245,6 @@ function Home() {
               >
                 <Link to="/work" className="btn-solid group">
                   <span>View my work</span>
-                  <span
-                    className="inline-block transition-transform duration-300 ease-out group-hover:translate-x-1"
-                    aria-hidden
-                  >
-                    →
-                  </span>
                 </Link>
               </motion.span>
               <motion.span
@@ -269,12 +255,6 @@ function Home() {
               >
                 <Link to="/contact" className="btn-outline group">
                   <span>Let's work together</span>
-                  <span
-                    className="inline-block transition-transform duration-300 ease-out group-hover:translate-x-1"
-                    aria-hidden
-                  >
-                    →
-                  </span>
                 </Link>
               </motion.span>
             </div>
@@ -354,12 +334,6 @@ function Home() {
           <div className="mt-8">
             <Link to="/about" className="link-underline inline-flex items-center gap-2 group">
               <span>Learn more about me</span>
-              <span
-                className="inline-block transition-transform duration-300 ease-out group-hover:translate-x-1"
-                aria-hidden
-              >
-                →
-              </span>
             </Link>
           </div>
         </FadeUp>
@@ -411,12 +385,6 @@ function Home() {
           <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
             <Link to="/contact" className="btn-solid group">
               <span>Start a conversation</span>
-              <span
-                className="inline-block transition-transform duration-300 ease-out group-hover:translate-x-1"
-                aria-hidden
-              >
-                →
-              </span>
             </Link>
             <EmailAction email={site.email} variant="pill" />
           </div>

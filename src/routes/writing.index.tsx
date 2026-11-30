@@ -170,7 +170,7 @@ function Writing() {
       {/* ================= EDITORIAL HERO & POSITIONING ================= */}
       <section className="container-site pt-12 pb-14 sm:pt-16 sm:pb-20">
         <FadeUp>
-          <Eyebrow>Writing & Field Notes / Essays</Eyebrow>
+          <Eyebrow>Field Notes & Essays</Eyebrow>
           <div className="mt-6 grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:items-end">
             <div>
               <h1 className="font-display text-4xl sm:text-5xl md:text-6xl lg:text-[3.5rem] leading-[1.08] tracking-tight text-foreground">
@@ -195,7 +195,7 @@ function Writing() {
                   {articles.length} Essays
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Deep technical dives
+                  Technical guides
                 </p>
               </div>
 
@@ -210,7 +210,7 @@ function Writing() {
                   ~{totalMinutes} min
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Total published wisdom
+                  Curated engineering notes
                 </p>
               </div>
 
@@ -225,7 +225,7 @@ function Writing() {
                   {topics.length - 1} Tracks
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Arch, Mobile & Product
+                  Architecture, mobile & product
                 </p>
               </div>
 
@@ -289,7 +289,7 @@ function Writing() {
 
                   {/* Takeaways snippet */}
                   {featured.takeaways && featured.takeaways.length > 0 && (
-                    <div className="mt-6 space-y-2 border-l-2 border-primary/40 pl-4 py-1 text-sm">
+                    <div className="mt-6 space-y-2 border border-border/70 rounded-xl p-3.5 bg-card/30 text-sm">
                       <p className="font-mono text-[11px] uppercase tracking-wider text-primary font-medium">
                         Core Takeaway
                       </p>
@@ -542,34 +542,19 @@ function Writing() {
           <div className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-card/60 via-card/30 to-background p-8 sm:p-12 md:p-14 shadow-lg backdrop-blur-sm">
             <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:items-center">
               <div>
-                <span className="font-mono text-xs uppercase tracking-widest text-primary font-medium">
-                  Interactive Knowledge Base
-                </span>
                 <h3 className="mt-3 font-display text-2xl sm:text-3xl md:text-4xl font-normal tracking-tight text-foreground">
-                  Interrogate these architectural patterns with the Portfolio Assistant.
+                  Ask the assistant about my work.
                 </h3>
                 <p className="mt-4 text-base text-muted-foreground leading-relaxed max-w-xl">
-                  The integrated AI assistant is grounded in Sule Malik's complete writing catalog, codebase implementations, and engineering case studies. Ask it specific technical questions about 60fps gesture setups, optimistic UI rollbacks, or distributed team coordination.
+                  The portfolio assistant is grounded in my essays, case studies, and engineering implementations. Ask about specific technical trade-offs, architecture decisions, or availability.
                 </p>
                 <div className="mt-8 flex flex-wrap items-center gap-4">
                   <Link to="/ask" className="btn-solid group">
                     <Brain className="size-4 mr-2" />
                     <span>Ask AI Assistant</span>
-                    <span
-                      className="inline-block transition-transform duration-200 group-hover:translate-x-1"
-                      aria-hidden
-                    >
-                      →
-                    </span>
                   </Link>
                   <Link to="/contact" className="btn-outline group">
                     <span>Contact Sule Directly</span>
-                    <span
-                      className="inline-block transition-transform duration-200 group-hover:translate-x-1"
-                      aria-hidden
-                    >
-                      →
-                    </span>
                   </Link>
                 </div>
               </div>

@@ -566,7 +566,7 @@ function ArticlePage() {
                 {a.title}
               </h1>
 
-              <p className="text-lg sm:text-xl leading-relaxed text-foreground/80 font-sans border-l-2 border-primary/40 pl-5">
+              <p className="text-lg sm:text-xl leading-relaxed text-muted-foreground font-sans">
                 {renderInlineText(a.excerpt)}
               </p>
 
@@ -678,22 +678,6 @@ function ArticlePage() {
                 {normalizedSections.map((sec, secIdx) => (
                   <section key={sec.id} id={sec.id} className="scroll-mt-28 space-y-6">
                     <div className="border-b border-border/50 pb-4">
-                      <div className="flex items-center justify-between">
-                        <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
-                          Section {String(secIdx + 1).padStart(2, "0")}
-                        </span>
-                        <a
-                          href={`#${sec.id}`}
-                          onClick={(e) => {
-                            e.preventDefault();
-                            scrollToSection(sec.id);
-                          }}
-                          className="font-mono text-xs text-muted-foreground/50 hover:text-primary transition-colors"
-                          aria-label={`Link to ${sec.title}`}
-                        >
-                          #
-                        </a>
-                      </div>
                       <h2 className="mt-1.5 font-display text-2xl sm:text-[1.95rem] font-medium tracking-tight text-foreground leading-[1.2]">
                         {sec.title}
                       </h2>
@@ -729,7 +713,7 @@ function ArticlePage() {
 
                     {/* Section Pull Quote */}
                     {sec.quote && (
-                      <blockquote className="my-8 rounded-2xl border border-border/60 border-l-4 border-l-primary bg-card/40 p-6 sm:p-7 shadow-xs">
+                      <blockquote className="my-8 rounded-2xl border border-border/70 bg-card/40 p-6 sm:p-7 shadow-xs">
                         <Quote className="size-5 text-primary/45 mb-2.5" />
                         <p className="font-display text-xl sm:text-[1.4rem] text-foreground italic leading-[1.4]">
                           “{cleanQuote(sec.quote)}”
@@ -878,10 +862,10 @@ function ArticlePage() {
             <div className="rounded-2xl border border-primary/20 bg-primary/[0.03] p-4 space-y-3">
               <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-widest text-primary font-semibold">
                 <MessageSquare className="size-3" />
-                <span>Interactive AI Dossier</span>
+                <span>Ask the assistant</span>
               </div>
               <p className="text-xs text-foreground/80 leading-relaxed">
-                Have architectural questions about this essay? Ask the assistant about Sule's specific engineering trade-offs.
+                Have questions about this essay? Ask the assistant about Sule's specific engineering trade-offs.
               </p>
               <Link
                 to="/ask"
@@ -889,15 +873,8 @@ function ArticlePage() {
                 className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-primary/10 border border-primary/25 py-2 text-xs font-mono font-medium text-primary hover:bg-primary/20 transition-colors"
               >
                 <Bot className="size-3.5" />
-                <span>Query Portfolio AI</span>
+                <span>Ask the assistant</span>
               </Link>
-            </div>
-
-            {/* Editorial Restraint Note */}
-            <div className="rounded-2xl border border-border/50 p-4 text-[11px] text-muted-foreground leading-relaxed">
-              <p className="italic">
-                "Writing is engineering for human cognition — refining complexity into simple, durable mental models."
-              </p>
             </div>
           </aside>
         </div>
@@ -915,7 +892,7 @@ function ArticlePage() {
                 </h3>
               </div>
               <Link to="/writing" className="text-xs font-mono text-primary hover:underline">
-                View all essays →
+                View all essays
               </Link>
             </div>
             <div className="grid gap-6 sm:grid-cols-2">

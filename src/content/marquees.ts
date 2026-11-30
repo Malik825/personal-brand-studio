@@ -18,11 +18,11 @@ export const philosophyMarquee: string[] = [
 
 export const showcaseCopy = {
   eyebrow: "Selected work",
-  title: "Building real solutions for modern businesses.",
+  title: "Work I've shipped for real businesses.",
   hint: "Scroll to explore",
   mobileHint: "Swipe to explore",
   cta: "View case study",
   allWork: "All work",
 };
 
-export const closingScrollType = "Let's build something thoughtful —";
+export const closingScrollType = "Let's build something together";

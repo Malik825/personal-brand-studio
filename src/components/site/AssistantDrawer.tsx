@@ -17,7 +17,7 @@ const INITIAL_MESSAGES: Message[] = [
     id: "welcome",
     role: "assistant",
     content:
-      "Hello! I'm Sule's portfolio assistant. You can ask me anything about Sule's engineering stack, architecture, projects, or availability.",
+      "I'm Sule's portfolio assistant. Ask me about his projects, stack, or availability.",
     source: "knowledge-base",
   },
 ];

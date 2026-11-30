@@ -187,7 +187,7 @@ function Work() {
       {/* ================= EDITORIAL HERO & POSITIONING ================= */}
       <section className="container-site pt-12 pb-14 sm:pt-16 sm:pb-20">
         <FadeUp>
-          <Eyebrow>Selected Systems / Portfolio</Eyebrow>
+          <Eyebrow>Selected Systems</Eyebrow>
           <div className="mt-6 grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:items-end">
             <div>
               <h1 className="font-display text-4xl sm:text-5xl md:text-6xl lg:text-[3.5rem] leading-[1.08] tracking-tight text-foreground">
@@ -195,7 +195,7 @@ function Work() {
                 <em className="text-primary italic">growth.</em>
               </h1>
               <p className="mt-6 max-w-2xl text-base sm:text-lg leading-relaxed text-muted-foreground font-sans">
-                A selection of production-grade platforms, cross-platform mobile apps, and scalable digital commerce architectures I've engineered — bridging technical fidelity with measurable business outcomes.
+                Production-grade platforms, cross-platform mobile applications, and commerce architectures I've engineered with a focus on performance, reliability, and business impact.
               </p>
             </div>
 
@@ -205,7 +205,7 @@ function Work() {
                 <div className="flex items-center gap-2 text-primary">
                   <TrendingUp className="size-4" />
                   <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-                    Deployments
+                    Shipped
                   </span>
                 </div>
                 <p className="mt-2 font-display text-2xl sm:text-3xl font-medium text-foreground">
@@ -220,14 +220,14 @@ function Work() {
                 <div className="flex items-center gap-2 text-primary">
                   <Zap className="size-4" />
                   <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-                    Latency Target
+                    Latency Budget
                   </span>
                 </div>
                 <p className="mt-2 font-display text-2xl sm:text-3xl font-medium text-foreground">
                   &lt; 100ms
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Sub-second interactions
+                  Optimistic client updates
                 </p>
               </div>
 
@@ -235,14 +235,14 @@ function Work() {
                 <div className="flex items-center gap-2 text-primary">
                   <Gauge className="size-4" />
                   <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-                    Interaction
+                    Fluidity
                   </span>
                 </div>
                 <p className="mt-2 font-display text-2xl sm:text-3xl font-medium text-foreground">
                   60fps
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Fluid gestures & animations
+                  Native gesture worklets
                 </p>
               </div>
 
@@ -250,14 +250,14 @@ function Work() {
                 <div className="flex items-center gap-2 text-primary">
                   <CheckCircle2 className="size-4" />
                   <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-                    Execution
+                    Ownership
                   </span>
                 </div>
                 <p className="mt-2 font-display text-2xl sm:text-3xl font-medium text-foreground">
                   End-to-End
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Concept to production rollout
+                  From schema to production
                 </p>
               </div>
             </div>
@@ -274,7 +274,7 @@ function Work() {
                 <div>
                   <div className="flex flex-wrap items-center gap-3">
                     <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 font-mono text-xs font-semibold text-primary">
-                      <span className="size-1.5 rounded-full bg-primary animate-pulse" />
+                      <span className="size-1.5 rounded-full bg-primary" />
                       Featured Architecture
                     </span>
                     <span className="font-mono text-xs text-muted-foreground">
@@ -294,7 +294,7 @@ function Work() {
                     {flagshipProject.summary}
                   </p>
 
-                  <div className="mt-6 space-y-2 border-l-2 border-primary/40 pl-4 py-1 text-sm text-foreground/80">
+                  <div className="mt-6 space-y-2 border border-border/60 pl-4 py-1 text-sm text-foreground/80">
                     <p className="font-medium text-foreground">Key Technical Challenge:</p>
                     <p className="text-muted-foreground text-xs sm:text-sm">
                       {flagshipProject.challenge}
@@ -319,12 +319,6 @@ function Work() {
                       className="btn-solid group"
                     >
                       <span>Explore Case Study</span>
-                      <span
-                        className="inline-block transition-transform duration-200 group-hover:translate-x-1"
-                        aria-hidden
-                      >
-                        →
-                      </span>
                     </Link>
                     {flagshipProject.url && (
                       <a
@@ -781,12 +775,9 @@ function Work() {
       <section className="border-y border-border bg-card/30 py-16 sm:py-20">
         <div className="container-site max-w-4xl text-center mx-auto">
           <FadeUp>
-            <span className="font-mono text-xs uppercase tracking-widest text-primary">
-              Engineering Conviction
-            </span>
-            <blockquote className="mt-4 font-display text-2xl sm:text-3xl md:text-4xl font-normal tracking-tight text-foreground leading-snug">
-              "Great digital products aren't just visually refined — they are{" "}
-              <em className="text-primary italic">resilient in production</em>, predictable under load, and built with explicit empathy for the user."
+            <blockquote className="font-display text-2xl sm:text-3xl md:text-4xl font-normal tracking-tight text-foreground leading-snug">
+              "Good digital products are more than visually polished. They are{" "}
+              <em className="text-primary italic">resilient in production</em>, predictable under load, and built with clear empathy for real users."
             </blockquote>
             <p className="mt-5 text-sm sm:text-base text-muted-foreground">
               Every system in this portfolio reflects end-to-end craftsmanship: from type-safe database schemas and optimistic client state to 60fps gesture physics and clean observability.
@@ -799,7 +790,6 @@ function Work() {
       <section className="container-site py-20 sm:py-28">
         <FadeUp>
           <div className="relative overflow-hidden rounded-3xl border border-border/90 bg-gradient-to-b from-card/60 via-card/30 to-background p-8 sm:p-14 text-center">
-            <Eyebrow>Let's Collaborate</Eyebrow>
             <h2 className="mt-4 font-display text-3xl sm:text-4xl md:text-5xl font-normal tracking-tight text-foreground max-w-2xl mx-auto">
               Have a product to build, scale, or modernize?
             </h2>
@@ -809,21 +799,9 @@ function Work() {
             <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
               <Link to="/contact" className="btn-solid group">
                 <span>Start a conversation</span>
-                <span
-                  className="inline-block transition-transform duration-200 group-hover:translate-x-1"
-                  aria-hidden
-                >
-                  →
-                </span>
               </Link>
               <Link to="/about" className="btn-outline group">
                 <span>Read my background & principles</span>
-                <span
-                  className="inline-block transition-transform duration-200 group-hover:translate-x-1"
-                  aria-hidden
-                >
-                  →
-                </span>
               </Link>
             </div>
           </div>

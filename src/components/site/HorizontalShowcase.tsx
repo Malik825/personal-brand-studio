@@ -100,10 +100,7 @@ function PinnedTrack({ projects }: { projects: Project[] }) {
           {/* Outro panel */}
           <div className="flex h-full w-[34vw] shrink-0 items-center justify-center border-l border-border">
             <Link to="/work" className="group font-display text-6xl tracking-tight transition-colors hover:text-primary xl:text-7xl">
-              {showcaseCopy.allWork}{" "}
-              <span className="inline-block transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-3">
-                →
-              </span>
+              {showcaseCopy.allWork}
             </Link>
           </div>
         </motion.div>
@@ -164,9 +161,6 @@ function Panel({
           </div>
           <span className="flex items-center gap-2 whitespace-nowrap text-sm font-medium">
             {showcaseCopy.cta}
-            <span className="inline-block transition-transform duration-300 ease-out group-hover:translate-x-1.5" aria-hidden>
-              →
-            </span>
           </span>
         </div>
       </Link>
@@ -218,8 +212,7 @@ function SwipeTrack({ projects, alwaysVisible }: { projects: Project[]; alwaysVi
                     aria-hidden
                   >
                     →
-                  </span>
-                </div>
+                  </span>                </div>
                 <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">{p.summary}</p>
               </div>
             </Link>
@@ -230,9 +223,6 @@ function SwipeTrack({ projects, alwaysVisible }: { projects: Project[]; alwaysVi
       <div className="container-site mt-4">
         <Link to="/work" className="link-underline group inline-flex items-center gap-2 text-sm font-medium">
           {showcaseCopy.allWork} ({projects.length})
-          <span className="inline-block transition-transform duration-300 group-hover:translate-x-1" aria-hidden>
-            →
-          </span>
         </Link>
       </div>
     </div>

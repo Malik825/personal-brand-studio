@@ -209,8 +209,7 @@ function CaseStudy() {
           <FadeUp>
             <section id="challenge" className="grid gap-6 md:grid-cols-[1fr_2.5fr] border-b border-border/70 pb-16">
               <div>
-                <Eyebrow>01 / Challenge</Eyebrow>
-                <span className="text-xs text-muted-foreground font-mono mt-1 block">The core problem</span>
+                <Eyebrow>Challenge</Eyebrow>
               </div>
               <div>
                 <p className="font-display text-2xl leading-snug sm:text-3xl md:text-4xl text-foreground font-normal">
@@ -223,8 +222,7 @@ function CaseStudy() {
           <FadeUp>
             <section id="approach" className="grid gap-6 md:grid-cols-[1fr_2.5fr] border-b border-border/70 pb-16">
               <div>
-                <Eyebrow>02 / Approach</Eyebrow>
-                <span className="text-xs text-muted-foreground font-mono mt-1 block">Architecture & execution</span>
+                <Eyebrow>Approach</Eyebrow>
               </div>
               <div className="space-y-6">
                 <ol className="grid gap-4 sm:gap-5">
@@ -249,8 +247,7 @@ function CaseStudy() {
           <FadeUp>
             <section id="outcome" className="grid gap-6 md:grid-cols-[1fr_2.5fr]">
               <div>
-                <Eyebrow>03 / Impact</Eyebrow>
-                <span className="text-xs text-muted-foreground font-mono mt-1 block">Results & delivery</span>
+                <Eyebrow>Impact</Eyebrow>
               </div>
               <div className="rounded-2xl border border-primary/20 bg-primary/[0.03] p-6 sm:p-8">
                 <p className="text-lg sm:text-xl leading-relaxed text-foreground/90 font-sans">
@@ -277,7 +274,7 @@ function CaseStudy() {
                 to="/contact"
                 className="inline-flex items-center justify-center whitespace-nowrap rounded-full bg-foreground px-6 py-2.5 text-sm font-medium text-background transition-opacity hover:opacity-90"
               >
-                Get in touch →
+                Get in touch
               </Link>
             </div>
 

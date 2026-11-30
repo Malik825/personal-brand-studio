@@ -236,7 +236,6 @@ function About() {
         <div className="grid gap-12 lg:grid-cols-[1.1fr_1fr] lg:items-center xl:gap-16">
           <div>
             <FadeUp>
-              <Eyebrow>About / Profile</Eyebrow>
               <h1 className="mt-6 font-display text-4xl sm:text-5xl md:text-6xl lg:text-[3.5rem] leading-[1.08] tracking-tight text-foreground">
                 Engineering with the{" "}
                 <em className="text-primary italic">whole product</em> in view.
@@ -255,15 +254,9 @@ function About() {
               <div className="mt-8 flex flex-wrap items-center gap-4">
                 <Link to="/work" className="btn-solid group">
                   <span>View my work</span>
-                  <span className="inline-block transition-transform duration-200 group-hover:translate-x-1" aria-hidden>
-                    →
-                  </span>
                 </Link>
                 <Link to="/contact" className="btn-outline group">
                   <span>Start a conversation</span>
-                  <span className="inline-block transition-transform duration-200 group-hover:translate-x-1" aria-hidden>
-                    →
-                  </span>
                 </Link>
               </div>
             </FadeUp>
@@ -292,14 +285,7 @@ function About() {
                     aria-hidden
                   />
 
-                  {/* Architectural Figure Badge */}
-                  <div className="absolute top-3 left-3 rounded-full border border-white/20 bg-black/40 backdrop-blur-md px-3 py-1 text-[10px] font-mono uppercase tracking-wider text-white/90">
-                    Fig. 01 / Portrait
-                  </div>
-                  <div className="absolute top-3 right-3 rounded-full border border-white/20 bg-black/40 backdrop-blur-md px-2.5 py-1 text-[10px] font-mono text-white/90 flex items-center gap-1.5">
-                    <span className="size-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                    UTC+0
-                  </div>
+                  {/* UTC badge removed */}
                 </div>
 
                 {/* Telemetry Snapshot Footer */}
@@ -340,7 +326,6 @@ function About() {
       <section className="container-site py-20 sm:py-28 border-b border-border">
         <FadeUp>
           <div className="max-w-2xl">
-            <Eyebrow>Operating Principles</Eyebrow>
             <h2 className="mt-4 font-display text-3xl sm:text-4xl md:text-5xl font-normal tracking-tight text-foreground">
               How I architect, code & collaborate.
             </h2>
@@ -355,14 +340,6 @@ function About() {
             <FadeUp key={p.number} delay={0.08 * idx}>
               <div className="group relative h-full rounded-3xl border border-border/80 bg-card/30 p-8 sm:p-10 transition-all duration-300 hover:bg-card/60 hover:border-border hover:shadow-lg flex flex-col justify-between">
                 <div>
-                  <div className="flex items-center justify-between border-b border-border/60 pb-5 mb-6">
-                    <span className="font-mono text-sm font-semibold text-primary">
-                      {p.number}
-                    </span>
-                    <span className="text-xs font-mono text-muted-foreground tracking-wider uppercase">
-                      Principle
-                    </span>
-                  </div>
                   <h3 className="font-display text-2xl sm:text-3xl font-normal text-foreground group-hover:text-primary transition-colors leading-snug">
                     {p.title}
                   </h3>
@@ -383,10 +360,8 @@ function About() {
       <section className="container-site py-20 sm:py-28 border-b border-border">
         <FadeUp>
           <div className="max-w-2xl">
-            <Eyebrow>Technical Skills</Eyebrow>
             <h2 className="mt-4 font-display text-3xl sm:text-4xl md:text-5xl font-normal tracking-tight text-foreground">
-              Depth across the stack.
-            </h2>
+              Depth across the stack.            </h2>
             <p className="mt-3 text-base sm:text-lg text-muted-foreground">
               Specialized in high-fidelity user interfaces, gesture-driven mobile applications, and resilient edge backends.
             </p>
@@ -426,18 +401,11 @@ function About() {
           <FadeUp>
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-2">
               <div className="max-w-2xl">
-                <div className="flex items-center gap-2">
-                  <Eyebrow>Continuous Research & Exploration</Eyebrow>
-                  <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-mono text-emerald-400">
-                    <span className="size-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                    Active Lab
-                  </span>
-                </div>
                 <h2 className="mt-3 font-display text-3xl sm:text-4xl md:text-5xl font-normal tracking-tight text-foreground">
                   Things I enjoy learning & researching.
                 </h2>
                 <p className="mt-3 text-base sm:text-lg text-muted-foreground">
-                  Beyond shipping client and SaaS features, I dedicate focused engineering cycles to emerging paradigms—connecting architectural rigor to product intelligence, discovery, and tactile craft.
+                  Outside client work, I spend time on topics I find useful: AI-assisted interfaces, search engine optimization for LLMs, and mobile platform patterns.
                 </p>
               </div>
 
@@ -526,9 +494,6 @@ function About() {
 
                         <div className="flex items-center justify-between gap-3">
                           <div className="flex items-center gap-2.5">
-                            <span className="font-mono text-xs text-primary font-semibold">
-                              {topic.number || "01"}
-                            </span>
                             <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
                               {topic.category}
                             </span>
@@ -537,7 +502,7 @@ function About() {
                             <span className="text-[10px] font-mono text-muted-foreground/80 flex items-center gap-1">
                               <span
                                 className={`size-1.5 rounded-full ${
-                                  isSelected ? "bg-emerald-400 animate-pulse" : "bg-muted-foreground/50"
+                                  isSelected ? "bg-emerald-400" : "bg-muted-foreground/50"
                                 }`}
                               />
                               {topic.status}
@@ -587,10 +552,6 @@ function About() {
                     {/* Top Dossier Meta Bar */}
                     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 pb-5">
                       <div className="flex items-center gap-3">
-                        <span className="font-mono text-xs uppercase tracking-widest text-primary font-semibold">
-                          EXP // {activeTopic.number || "01"}
-                        </span>
-                        <span className="text-muted-foreground/40">·</span>
                         <div className="flex items-center gap-1.5 text-xs font-mono text-muted-foreground">
                           {getTopicIcon(activeTopic.category, activeTopic.title)}
                           <span>{activeTopic.category}</span>
@@ -610,10 +571,7 @@ function About() {
 
                     {/* Architectural Why Callout */}
                     {activeTopic.whyItMatters && (
-                      <div className="mt-5 rounded-2xl border-l-2 border-primary bg-primary/[0.04] p-4 text-xs sm:text-sm text-foreground/90 font-sans leading-relaxed">
-                        <p className="font-mono text-[11px] uppercase tracking-wider text-primary font-semibold mb-1">
-                          The Engineering Why
-                        </p>
+                      <div className="mt-5 rounded-2xl border border-border/60 bg-primary/[0.04] p-4 text-xs sm:text-sm text-foreground/90 font-sans leading-relaxed">
                         <p className="text-muted-foreground">{activeTopic.whyItMatters}</p>
                       </div>
                     )}
@@ -692,7 +650,7 @@ function About() {
                           <div className="flex items-center gap-2">
                             {getTopicIcon(topic.category, topic.title)}
                             <span className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
-                              {topic.number} · {topic.category}
+                              {topic.category}
                             </span>
                           </div>
                           <span className="rounded-full border border-primary/20 bg-primary/10 px-2.5 py-0.5 text-[10px] font-mono font-medium text-primary">
@@ -739,7 +697,6 @@ function About() {
       {/* ================= REMOTE COLLABORATION MATRIX ================= */}
       <section className="container-site py-20 sm:py-28 border-b border-border">
         <FadeUp>
-          <Eyebrow>Collaboration & Availability</Eyebrow>
           <h2 className="mt-4 font-display text-3xl sm:text-4xl md:text-5xl font-normal tracking-tight text-foreground">
             Built for remote-first teams.
           </h2>
@@ -807,11 +764,8 @@ function About() {
       {/* ================= CLOSING CTA SUITE ================= */}
       <section className="container-site py-24 sm:py-32 text-center">
         <FadeUp>
-          <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
-            Next Steps
-          </span>
           <h2 className="mt-4 font-display text-4xl sm:text-5xl md:text-6xl font-normal tracking-tight text-foreground max-w-3xl mx-auto leading-tight">
-            Ready to build something <em className="text-primary italic">exceptional?</em>
+            Ready to work together?
           </h2>
           <p className="mt-5 text-base sm:text-lg text-muted-foreground max-w-xl mx-auto">
             Explore live production case studies or reach out directly to discuss opportunities, consulting, or engineering collaboration.
@@ -820,11 +774,9 @@ function About() {
           <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
             <Link to="/work" className="btn-solid group">
               <span>Explore Selected Work</span>
-              <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-1" />
             </Link>
             <Link to="/contact" className="btn-outline group">
               <span>Get in touch</span>
-              <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-1" />
             </Link>
           </div>
         </FadeUp>
