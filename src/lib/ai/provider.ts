@@ -12,22 +12,48 @@ export type ChatProvider = { name: "huggingface" | "groq" | "openai"; baseURL: s
 
 type Env = Record<string, string | undefined>;
 
+const clean = (v: string | undefined) => v?.trim().replace(/^(['"])(.*)\1$/, "$2").trim();
+
 const usable = (v: string | undefined, prefix: string) => !!v && v.startsWith(prefix) && !v.includes("your-");
 
-export function resolveChatProvider(env: Env): ChatProvider | undefined {
-  const hf = env["HF_TOKEN"] || env["HUGGINGFACE_API_KEY"];
+export function resolveChatProviders(env: Env): ChatProvider[] {
+  const providers: ChatProvider[] = [];
+
+  const hf = clean(env["HF_TOKEN"]) || clean(env["HUGGINGFACE_API_KEY"]);
   if (usable(hf, "hf_")) {
-    return { name: "huggingface", baseURL: "https://router.huggingface.co/v1", apiKey: hf!, model: env["HF_MODEL"] || "Qwen/Qwen2.5-72B-Instruct" };
+    providers.push({
+      name: "huggingface",
+      baseURL: "https://router.huggingface.co/v1",
+      apiKey: hf!,
+      model: clean(env["HF_MODEL"]) || "Qwen/Qwen2.5-72B-Instruct",
+    });
   }
-  const groq = env["GROQ_API_KEY"];
+
+  const groq = clean(env["GROQ_API_KEY"]);
   if (usable(groq, "gsk_")) {
-    return { name: "groq", baseURL: "https://api.groq.com/openai/v1", apiKey: groq!, model: env["GROQ_MODEL"] || "llama-3.3-70b-versatile" };
+    providers.push({
+      name: "groq",
+      baseURL: "https://api.groq.com/openai/v1",
+      apiKey: groq!,
+      model: clean(env["GROQ_MODEL"]) || "llama-3.3-70b-versatile",
+    });
   }
-  const openai = env["OPENAI_API_KEY"];
+
+  const openai = clean(env["OPENAI_API_KEY"]);
   if (usable(openai, "sk-")) {
-    return { name: "openai", baseURL: "https://api.openai.com/v1", apiKey: openai!, model: env["OPENAI_MODEL"] || "gpt-4o-mini" };
+    providers.push({
+      name: "openai",
+      baseURL: "https://api.openai.com/v1",
+      apiKey: openai!,
+      model: clean(env["OPENAI_MODEL"]) || "gpt-4o-mini",
+    });
   }
-  return undefined;
+
+  return providers;
+}
+
+export function resolveChatProvider(env: Env): ChatProvider | undefined {
+  return resolveChatProviders(env)[0];
 }
 
 /** Streams a Chat Completions call and records any upstream HTTP failure. */
@@ -71,6 +97,7 @@ export function createChatCompletionsCall(
     maxOutputTokens: 700,
     messages,
     abortSignal: request.signal,
+    onError: () => {},
   });
 
   return { result, waitForUpstream: () => upstreamReady, getFailure: () => failure };

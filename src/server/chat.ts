@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { projectsData, experienceData, aboutContent, siteConfig } from "@/content/providers/static";
-import { resolveChatProvider } from "@/lib/ai/provider";
+import { resolveChatProviders } from "@/lib/ai/provider";
 import { answerFromKnowledgeBase } from "@/lib/ai/knowledge";
 
 interface ChatMessage {
@@ -45,9 +45,9 @@ export const sendChatMessage = createServerFn({ method: "POST" })
   })
   .handler(async ({ data }): Promise<ChatResponse> => {
     const { message, history = [] } = data;
-    const provider = resolveChatProvider(process.env);
+    const providers = resolveChatProviders(process.env);
 
-    if (provider) {
+    if (providers.length > 0) {
       const projectLines = projectsData
         .map((p, i) => `  ${i + 1}. ${p.title} (${p.year}) — ${p.category}. ${p.summary} Stack: ${p.stack.join(", ")}. Case study: /work/${p.slug}`)
         .join("\n");
@@ -69,20 +69,23 @@ Guidelines:
 - Never invent employers, metrics, dates or results; if something isn't listed, say it hasn't been published.
 - For unrelated requests, politely steer back to ${siteConfig.name}'s work.`;
 
-      try {
-        const { createOpenAI } = await import("@ai-sdk/openai");
-        const { generateText } = await import("ai");
-        const client = createOpenAI({ baseURL: provider.baseURL, apiKey: provider.apiKey });
-        const { text } = await generateText({
-          model: client.chat(provider.model),
-          instructions: systemPrompt,
-          messages: [...history.map((h) => ({ role: h.role, content: h.content })), { role: "user" as const, content: message }],
-          maxOutputTokens: 600,
-          temperature: 0.3,
-        });
-        if (text.trim()) return { reply: text, source: provider.name };
-      } catch (err) {
-        console.warn(`[ChatServerFn] ${provider.name} call failed, falling back to knowledge base:`, err);
+      const { createOpenAI } = await import("@ai-sdk/openai");
+      const { generateText } = await import("ai");
+
+      for (const provider of providers) {
+        try {
+          const client = createOpenAI({ baseURL: provider.baseURL, apiKey: provider.apiKey });
+          const { text } = await generateText({
+            model: client.chat(provider.model),
+            instructions: systemPrompt,
+            messages: [...history.map((h) => ({ role: h.role, content: h.content })), { role: "user" as const, content: message }],
+            maxOutputTokens: 600,
+            temperature: 0.3,
+          });
+          if (text.trim()) return { reply: text, source: provider.name };
+        } catch (err) {
+          console.warn(`[ChatServerFn] ${provider.name} call failed, trying next provider:`, err);
+        }
       }
     }
 

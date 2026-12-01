@@ -15,7 +15,7 @@ export const suleMalikAuthor: Author = {
   image: "https://cdn.sanity.io/images/wcfopvjq/production/263d54617b133650d6aa93c7639c82b097eafa9e-1086x1448.png",
   location: "Asante Mampong, Ghana",
   email: "abdulmaliksuleman75@gmail.com",
-  linkedin: "https://www.linkedin.com/in/abdulmalik-suleman-14a8501a9/",
+  linkedin: "https://www.linkedin.com/in/sule-malik-14a8501a9/",
   github: "https://github.com/malik825",
   twitter: "https://twitter.com/SuleMalik",
 };
@@ -24,7 +24,7 @@ export const siteConfig: SiteConfig = {
   name: "Sule Malik",
   role: "Product-minded software engineer",
   email: "abdulmaliksuleman75@gmail.com",
-  linkedin: "https://www.linkedin.com/in/abdulmalik-suleman-14a8501a9/",
+  linkedin: "https://www.linkedin.com/in/sule-malik-14a8501a9/",
   github: "https://github.com/malik825",
   location: "Asante Mampong, Kumasi, Ghana",
   stack: ["React", "React Native", "Next.js", "Angular", "TypeScript"],

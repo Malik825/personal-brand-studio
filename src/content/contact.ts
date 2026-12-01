@@ -88,7 +88,7 @@ export const contactCopy = {
     eyebrow: "Professional profiles",
     linkedinLabel: "LinkedIn",
     linkedinAction: "Connect",
-    linkedinUrl: "https://www.linkedin.com/in/abdulmalik-suleman-14a8501a9/",
+    linkedinUrl: "https://www.linkedin.com/in/sule-malik-14a8501a9/",
     githubLabel: "GitHub",
     githubAction: "Explore code",
     githubUrl: "https://github.com/Malik825",

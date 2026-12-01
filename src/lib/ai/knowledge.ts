@@ -19,11 +19,11 @@ export function answerFromKnowledgeBase(query: string): string {
       `Hello! Great to meet you. I'm Sule Malik's portfolio companion.\n\n` +
       `Sule is a product-minded software engineer specializing in high-performance web applications (React 19, TypeScript, Next.js, TanStack Start) and mobile apps (React Native, Expo).\n\n` +
       `How can I help you today? You can ask about:\n` +
-      `• **Engineering Stack & Architecture**\n` +
-      `• **What Sule Enjoys Learning & Exploring** (AI, Product Analytics, SEO, AEO/GEO, React Native)\n` +
-      `• **Featured Projects** (Roam, Life Compass, Sushi Craft, DerivConnect, TipsDeck)\n` +
-      `• **Building a Website or Application for your business**\n` +
-      `• **Hiring, Contract Engagements & Contact Info**`
+      `- **Engineering Stack & Architecture**\n` +
+      `- **What Sule Enjoys Learning & Exploring** (AI, Product Analytics, SEO, AEO/GEO, React Native)\n` +
+      `- **Featured Projects** (Roam, Life Compass, Sushi Craft, DerivConnect, TipsDeck)\n` +
+      `- **Building a Website or Application for your business**\n` +
+      `- **Hiring, Contract Engagements & Contact Info**`
     );
   }
 
@@ -39,8 +39,8 @@ export function answerFromKnowledgeBase(query: string): string {
     return (
       `Sule Malik is a product-minded software engineer based in Asante Mampong, Ghana.\n\n` +
       `He builds customer-facing web applications, SaaS platforms, interactive dashboards, and e-commerce experiences that combine functionality, performance, and thoughtful design. His focus is on the intersection of product engineering and user experience: where sound architecture, clean implementation, and real user needs come together.\n\n` +
-      `• **Technical Depth**: React, Next.js, Angular, TypeScript, React Native, Node.js, Express, Supabase, PostgreSQL, and MongoDB.\n` +
-      `• **Engineering Approach**: Taking ownership of technical challenges, communicating decisions clearly, considering edge cases, and delivering from initial planning to production rollout.\n\n` +
+      `- **Technical Depth**: React, Next.js, Angular, TypeScript, React Native, Node.js, Express, Supabase, PostgreSQL, and MongoDB.\n` +
+      `- **Engineering Approach**: Taking ownership of technical challenges, communicating decisions clearly, considering edge cases, and delivering from initial planning to production rollout.\n\n` +
       `Read his full story and engineering philosophy on the **[About Page](/about)**!`
     );
   }
@@ -86,8 +86,8 @@ export function answerFromKnowledgeBase(query: string): string {
   ) {
     return (
       `Engagement pricing depends on project scope, complexity, and timeline:\n\n` +
-      `• **Fixed-Scope Websites & MVPs**: Clear milestones, predictable budget, and end-to-end delivery from design implementation to production deployment.\n` +
-      `• **Contract / Fractional Engineering**: Focused technical leadership, frontend performance optimization, or architecture consulting on a sprint or monthly retainer basis.\n\n` +
+      `- **Fixed-Scope Websites & MVPs**: Clear milestones, predictable budget, and end-to-end delivery from design implementation to production deployment.\n` +
+      `- **Contract / Fractional Engineering**: Focused technical leadership, frontend performance optimization, or architecture consulting on a sprint or monthly retainer basis.\n\n` +
       `To get an accurate estimate for your specific project, head over to the **[Contact Page](/contact)** or reach out directly at [${siteConfig.email}](mailto:${siteConfig.email}).`
     );
   }
@@ -121,9 +121,9 @@ export function answerFromKnowledgeBase(query: string): string {
     return (
       `Sule builds bespoke, high-performance websites and digital applications tailored specifically to your business goals.\n\n` +
       `Whether you need an engaging modern web presence for an agricultural enterprise, farm, or local business, a direct-to-consumer store, an automated booking portal, or an end-to-end custom platform:\n\n` +
-      `• **Modern Engineering**: Lightning-fast load times, flawless mobile responsiveness, and clean typography that establishes instant credibility with customers.\n` +
-      `• **Capabilities**: Product catalog / inventory showcases, customer inquiry & ordering flows, location maps, WhatsApp/email lead capture, and secure payment processing.\n` +
-      `• **Next Steps**: Tell Sule about your vision! Share your requirements on the **[Contact Page](/contact)** or send an email directly to [${siteConfig.email}](mailto:${siteConfig.email}) to discuss scope, timeline, and pricing.`
+      `- **Modern Engineering**: Lightning-fast load times, flawless mobile responsiveness, and clean typography that establishes instant credibility with customers.\n` +
+      `- **Capabilities**: Product catalog / inventory showcases, customer inquiry & ordering flows, location maps, WhatsApp/email lead capture, and secure payment processing.\n` +
+      `- **Next Steps**: Tell Sule about your vision! Share your requirements on the **[Contact Page](/contact)** or send an email directly to [${siteConfig.email}](mailto:${siteConfig.email}) to discuss scope, timeline, and pricing.`
     );
   }
 
@@ -138,9 +138,9 @@ export function answerFromKnowledgeBase(query: string): string {
   ) {
     return (
       `Sule's technical skills and engineering depth span across the modern stack:\n\n` +
-      `• **Frontend Development**: React, Next.js, Angular, TypeScript, JavaScript, React Native (Expo), Tailwind CSS, TanStack Query & Router\n` +
-      `• **Backend & Data**: Node.js, Express, Supabase, PostgreSQL, MongoDB, REST APIs, GraphQL, Authentication & API Integration\n` +
-      `• **Tools & Practices**: Git & GitHub, Vercel, Responsive Design, Performance Optimization, State Management, Component Architecture\n\n` +
+      `- **Frontend Development**: React, Next.js, Angular, TypeScript, JavaScript, React Native (Expo), Tailwind CSS, TanStack Query & Router\n` +
+      `- **Backend & Data**: Node.js, Express, Supabase, PostgreSQL, MongoDB, REST APIs, GraphQL, Authentication & API Integration\n` +
+      `- **Tools & Practices**: Git & GitHub, Vercel, Responsive Design, Performance Optimization, State Management, Component Architecture\n\n` +
       `Explore detailed capabilities and operating principles on the **[About Page](/about)**.`
     );
   }
@@ -150,10 +150,10 @@ export function answerFromKnowledgeBase(query: string): string {
     const roam = projectsData.find((p) => p.slug === "roam");
     return (
       `**Roam — Mobile Stay & Travel Exploration App**\n\n` +
-      `• **Role**: ${roam?.role ?? "Mobile & frontend engineering"}\n` +
-      `• **Stack**: React Native, Expo, NativeWind, TypeScript, Clerk, PostHog\n` +
-      `• **Challenge**: Delivering a smooth 60fps native experience across iOS and Android with complex gesture interactions and offline-resilient auth state.\n` +
-      `• **Key Outcome**: Frictionless stay discovery and booking journeys with biometric persistence and unified design tokens.\n\n` +
+      `- **Role**: ${roam?.role ?? "Mobile & frontend engineering"}\n` +
+      `- **Stack**: React Native, Expo, NativeWind, TypeScript, Clerk, PostHog\n` +
+      `- **Challenge**: Delivering a smooth 60fps native experience across iOS and Android with complex gesture interactions and offline-resilient auth state.\n` +
+      `- **Key Outcome**: Frictionless stay discovery and booking journeys with biometric persistence and unified design tokens.\n\n` +
       `Read the complete case study on the [Roam project page](/work/roam).`
     );
   }
@@ -163,10 +163,10 @@ export function answerFromKnowledgeBase(query: string): string {
     const lc = projectsData.find((p) => p.slug === "life-compass");
     return (
       `**Life Compass — Personal OS & Developer Productivity Dashboard**\n\n` +
-      `• **Role**: ${lc?.role ?? "Product engineering & architecture"}\n` +
-      `• **Stack**: React 19, TanStack Start, TypeScript, Tailwind CSS, Supabase, Recharts\n` +
-      `• **Challenge**: Consolidating fragmented trackers (goals, learning hours, habit consistency, finance) into a single cohesive dashboard without cognitive overload.\n` +
-      `• **Key Outcome**: Modular tracking widgets with weekly review aggregation, Supabase RLS, and real-time syncing.\n\n` +
+      `- **Role**: ${lc?.role ?? "Product engineering & architecture"}\n` +
+      `- **Stack**: React 19, TanStack Start, TypeScript, Tailwind CSS, Supabase, Recharts\n` +
+      `- **Challenge**: Consolidating fragmented trackers (goals, learning hours, habit consistency, finance) into a single cohesive dashboard without cognitive overload.\n` +
+      `- **Key Outcome**: Modular tracking widgets with weekly review aggregation, Supabase RLS, and real-time syncing.\n\n` +
       `Read the complete case study on the [Life Compass project page](/work/life-compass).`
     );
   }
@@ -176,9 +176,9 @@ export function answerFromKnowledgeBase(query: string): string {
     const sc = projectsData.find((p) => p.slug === "sushi-craft");
     return (
       `**Sushi Craft — Omakase Dining & Table Reservation System**\n\n` +
-      `• **Role**: ${sc?.role ?? "Frontend engineering & UI craft"}\n` +
-      `• **Stack**: Next.js 15, TypeScript, Tailwind CSS, Motion, Radix UI\n` +
-      `• **Key Outcome**: An immersive editorial dining portal with real-time seat slot selection, multi-course pairing guides, and fluid menu animations.\n\n` +
+      `- **Role**: ${sc?.role ?? "Frontend engineering & UI craft"}\n` +
+      `- **Stack**: Next.js 15, TypeScript, Tailwind CSS, Motion, Radix UI\n` +
+      `- **Key Outcome**: An immersive editorial dining portal with real-time seat slot selection, multi-course pairing guides, and fluid menu animations.\n\n` +
       `Read the complete case study on the [Sushi Craft project page](/work/sushi-craft).`
     );
   }
@@ -188,9 +188,9 @@ export function answerFromKnowledgeBase(query: string): string {
     const dc = projectsData.find((p) => p.slug === "derivconnect");
     return (
       `**DerivConnect — Multi-Asset Trading Terminal**\n\n` +
-      `• **Role**: ${dc?.role ?? "Full-stack engineering & real-time systems"}\n` +
-      `• **Stack**: React, TypeScript, WebSockets, Tailwind CSS, lightweight-charts\n` +
-      `• **Key Outcome**: High-throughput tick processing with sub-50ms render latency, resilient connection recovery, and customizable charting workspaces.\n\n` +
+      `- **Role**: ${dc?.role ?? "Full-stack engineering & real-time systems"}\n` +
+      `- **Stack**: React, TypeScript, WebSockets, Tailwind CSS, lightweight-charts\n` +
+      `- **Key Outcome**: High-throughput tick processing with sub-50ms render latency, resilient connection recovery, and customizable charting workspaces.\n\n` +
       `Read the complete case study on the [DerivConnect project page](/work/derivconnect).`
     );
   }
@@ -200,10 +200,10 @@ export function answerFromKnowledgeBase(query: string): string {
     const td = projectsData.find((p) => p.slug === "tipsdeck");
     return (
       `**TipsDeck — Sports Analytics & Prediction Platform**\n\n` +
-      `• **Role**: ${td?.role ?? "Full-stack & product engineering"}\n` +
-      `• **Stack**: React, TypeScript, Tailwind CSS, Supabase, Stripe\n` +
-      `• **Challenge**: Delivering real-time sports probability models and data-dense fixtures without layout shifts or cognitive clutter, coupled with automated subscription access control.\n` +
-      `• **Key Outcome**: High-density match insight cards optimized for quick mobile scanning with automated membership activation.\n\n` +
+      `- **Role**: ${td?.role ?? "Full-stack & product engineering"}\n` +
+      `- **Stack**: React, TypeScript, Tailwind CSS, Supabase, Stripe\n` +
+      `- **Challenge**: Delivering real-time sports probability models and data-dense fixtures without layout shifts or cognitive clutter, coupled with automated subscription access control.\n` +
+      `- **Key Outcome**: High-density match insight cards optimized for quick mobile scanning with automated membership activation.\n\n` +
       `Read the complete case study on the [TipsDeck project page](/work/tipsdeck).`
     );
   }
@@ -211,7 +211,7 @@ export function answerFromKnowledgeBase(query: string): string {
   // 10. Projects general
   if (q.includes("project") || q.includes("work") || q.includes("portfolio") || q.includes("case stud")) {
     const list = projectsData
-      .map((p) => `• **${p.title}** (${p.year}) — ${p.category} [${p.stack.slice(0, 3).join(", ")}] — [View Case Study](/work/${p.slug})`)
+      .map((p) => `- **${p.title}** (${p.year}) — ${p.category} [${p.stack.slice(0, 3).join(", ")}] — [View Case Study](/work/${p.slug})`)
       .join("\n");
     return (
       `Sule has engineered high-impact products across mobile, fintech, and developer tooling:\n\n${list}\n\n` +
@@ -229,8 +229,8 @@ export function answerFromKnowledgeBase(query: string): string {
     q.includes("history")
   ) {
     const exp = experienceData
-      .map((e) => `• **${e.role}** at ${e.org} (${e.period})\n  ${e.note}`)
-      .join("\n\n");
+      .map((e) => `- **${e.role}** at ${e.org} (${e.period}): ${e.note}`)
+      .join("\n");
     return (
       `**Career Summary**\n\n${exp}\n\n` +
       `Sule specializes in bridging design and product engineering—translating intricate business requirements and design intent into robust, accessible, 60fps applications.`
@@ -260,9 +260,9 @@ export function answerFromKnowledgeBase(query: string): string {
   ) {
     return (
       `Sule is currently open to select full-time product engineering roles, high-impact contract engagements, and technical advisory.\n\n` +
-      `• **Email**: [${siteConfig.email}](mailto:${siteConfig.email})\n` +
-      `• **Location**: ${siteConfig.location}\n` +
-      `• **Get in touch**: Fill out the [Contact Form](/contact) or connect via [LinkedIn](${siteConfig.linkedin}).`
+      `- **Email**: [${siteConfig.email}](mailto:${siteConfig.email})\n` +
+      `- **Location**: ${siteConfig.location}\n` +
+      `- **Get in touch**: Fill out the [Contact Form](/contact) or connect via [LinkedIn](${siteConfig.linkedin}).`
     );
   }
 
@@ -276,16 +276,16 @@ export function answerFromKnowledgeBase(query: string): string {
   ) {
     return (
       `Sule is based in **${siteConfig.location}** and works with distributed global teams across Europe, North America, and beyond.\n\n` +
-      `• **Work Mode**: Fully equipped for remote collaboration, asynchronous communication, and distributed sprint rhythms.\n` +
-      `• **Get in touch**: Connect on [LinkedIn](${siteConfig.linkedin}) or visit the [Contact Page](/contact).`
+      `- **Work Mode**: Fully equipped for remote collaboration, asynchronous communication, and distributed sprint rhythms.\n` +
+      `- **Get in touch**: Connect on [LinkedIn](${siteConfig.linkedin}) or visit the [Contact Page](/contact).`
     );
   }
 
   // 15. Intelligent dynamic fallback (acknowledges the query without repeating the static intro)
   return (
     `Thank you for your message! While I'm focused primarily on Sule Malik's engineering portfolio, architecture, and experience, Sule would be happy to discuss your specific question or project idea directly.\n\n` +
-    `• **Discuss a project or custom website**: Share your details on the **[Contact Form](/contact)** or email [${siteConfig.email}](mailto:${siteConfig.email}).\n` +
-    `• **Explore past engineering work**: Review featured case studies on the **[Work](/work)** page.\n` +
-    `• **Ask about Sule's stack**: Feel free to ask about React 19, React Native, TypeScript, Supabase, or production leadership.`
+    `- **Discuss a project or custom website**: Share your details on the **[Contact Form](/contact)** or email [${siteConfig.email}](mailto:${siteConfig.email}).\n` +
+    `- **Explore past engineering work**: Review featured case studies on the **[Work](/work)** page.\n` +
+    `- **Ask about Sule's stack**: Feel free to ask about React 19, React Native, TypeScript, Supabase, or production leadership.`
   );
 }

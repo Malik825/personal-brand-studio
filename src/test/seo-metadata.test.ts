@@ -55,6 +55,7 @@ describe("SEO metadata, social cards, and structured data", () => {
     expect(person?.image).toMatch(/^https:\/\/www\.sulemalik\.com\//);
     expect(person?.jobTitle).toBe("Product-minded Software Engineer");
     expect(person?.sameAs).toEqual([...VERIFIED_PROFILES]);
+    expect(VERIFIED_PROFILES).toContain("https://www.linkedin.com/in/sule-malik-14a8501a9/");
     expect(website?.url).toBe(`${SITE_URL}/`);
   });
 
@@ -65,12 +66,18 @@ describe("SEO metadata, social cards, and structured data", () => {
     expect(new Set(articleSlugs).size).toBe(articleSlugs.length);
   });
 
-  it("verifies public OG image, favicons, and robots.txt exist and point to www canonical sitemap", () => {
+  it("verifies public OG image, favicons, manifest, and robots.txt exist and point to www canonical sitemap", () => {
     const root = process.cwd();
     expect(fs.existsSync(path.join(root, "public/og-image.png"))).toBe(true);
+    expect(fs.existsSync(path.join(root, "public/favicon.ico"))).toBe(true);
     expect(fs.existsSync(path.join(root, "public/favicon.svg"))).toBe(true);
     expect(fs.existsSync(path.join(root, "public/favicon-32x32.png"))).toBe(true);
+    expect(fs.existsSync(path.join(root, "public/favicon-48x48.png"))).toBe(true);
+    expect(fs.existsSync(path.join(root, "public/favicon-96x96.png"))).toBe(true);
     expect(fs.existsSync(path.join(root, "public/apple-touch-icon.png"))).toBe(true);
+    expect(fs.existsSync(path.join(root, "public/icon-192.png"))).toBe(true);
+    expect(fs.existsSync(path.join(root, "public/icon-512.png"))).toBe(true);
+    expect(fs.existsSync(path.join(root, "public/site.webmanifest"))).toBe(true);
 
     const robots = fs.readFileSync(path.join(root, "public/robots.txt"), "utf8");
     expect(robots).toContain("Sitemap: https://www.sulemalik.com/sitemap.xml");

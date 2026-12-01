@@ -1,4 +1,7 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { createElement } from "react";
+import { render } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { AssistantMarkdown } from "@/components/site/AssistantMarkdown";
 import { createThread, openInitialThread, readThreads, updateThread, deleteThread } from "@/lib/chat-history";
 import { portfolioGrounding } from "@/content/assistant";
 import { siteConfig, projectsData, experienceData, aboutContent } from "@/content/providers/static";
@@ -72,5 +75,102 @@ describe("Public chat request", () => {
 
     const pricing = answerFromKnowledgeBase("how much does a website cost?");
     expect(pricing).toContain("Fixed-Scope Websites");
+  });
+
+  it("falls back to the grounded knowledge base when the AI provider returns 401", async () => {
+    const realFetch = globalThis.fetch;
+    vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+      if (url.includes("router.huggingface.co")) {
+        return new Response(JSON.stringify({ error: { message: "Invalid username or password." } }), {
+          status: 401,
+          headers: { "content-type": "application/json" },
+        });
+      }
+      return realFetch(input, init);
+    });
+
+    try {
+      const req = new Request("https://sulemalik.com/api/public/portfolio-chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          threadId: "ec52c40b-6bde-488c-a460-7a20aa2b4a11",
+          messages: [{ id: "msg-1", role: "user", parts: [{ type: "text", text: "What is Sule's tech stack?" }] }],
+        }),
+      });
+
+      const res = await handlePortfolioChat(req, { HF_TOKEN: "hf_invalid_token" });
+      expect(res.status).toBe(200);
+      const body = await res.text();
+      expect(body).toContain('"type":"text-start"');
+      expect(body).toContain('"type":"text-delta"');
+      expect(body).toContain('"type":"text-end"');
+      expect(body).not.toContain("Portfolio answers are currently unavailable.");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("fails over to Groq when Hugging Face returns 401", async () => {
+    const realFetch = globalThis.fetch;
+    const sse =
+      'data: {"id":"chatcmpl-1","object":"chat.completion.chunk","created":1,"model":"llama-3.3-70b-versatile","choices":[{"index":0,"delta":{"role":"assistant","content":"Sule built "},"finish_reason":null}]}\n\n' +
+      'data: {"id":"chatcmpl-1","object":"chat.completion.chunk","created":1,"model":"llama-3.3-70b-versatile","choices":[{"index":0,"delta":{"content":"CyLynk with Angular."},"finish_reason":"stop"}]}\n\n' +
+      "data: [DONE]\n\n";
+
+    vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+      if (url.includes("router.huggingface.co")) {
+        return new Response(JSON.stringify({ error: "Unauthorized" }), {
+          status: 401,
+          headers: { "content-type": "application/json" },
+        });
+      }
+      if (url.includes("api.groq.com")) {
+        return new Response(sse, {
+          status: 200,
+          headers: { "content-type": "text/event-stream" },
+        });
+      }
+      return realFetch(input, init);
+    });
+
+    try {
+      const req = new Request("https://sulemalik.com/api/public/portfolio-chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          threadId: "ec52c40b-6bde-488c-a460-7a20aa2b4a11",
+          messages: [{ id: "msg-1", role: "user", parts: [{ type: "text", text: "What did Sule build for CyLynk?" }] }],
+        }),
+      });
+
+      const res = await handlePortfolioChat(req, {
+        HF_TOKEN: "hf_invalid_token",
+        GROQ_API_KEY: "gsk_valid_token",
+      });
+      expect(res.status).toBe(200);
+      const body = await res.text();
+      expect(body).toContain("Sule built ");
+      expect(body).toContain("CyLynk with Angular.");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("formats knowledge base lists with standard Markdown and renders clean HTML in AssistantMarkdown", () => {
+    const stackReply = answerFromKnowledgeBase("What is Sule's tech stack?");
+    expect(stackReply).toContain("- **Frontend Development**:");
+    expect(stackReply).not.toContain("• ");
+
+    const { container } = render(createElement(AssistantMarkdown, { content: stackReply }));
+    expect(container.querySelector("ul")).not.toBeNull();
+    expect(container.querySelectorAll("li").length).toBeGreaterThanOrEqual(3);
+    expect(container.querySelector("strong")?.textContent).toBe("Frontend Development");
+    const aboutLink = container.querySelector('a[href="/about"]');
+    expect(aboutLink?.textContent).toBe("About Page");
+    expect(container.textContent).not.toContain("**");
+    expect(container.textContent).not.toContain("[About Page](/about)");
   });
 });

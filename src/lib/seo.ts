@@ -10,7 +10,7 @@ export const PERSON_ID = `${SITE_URL}/#person`;
 export const WEBSITE_ID = `${SITE_URL}/#website`;
 
 export const VERIFIED_PROFILES = [
-  "https://www.linkedin.com/in/abdulmalik-suleman-14a8501a9/",
+  "https://www.linkedin.com/in/sule-malik-14a8501a9/",
   "https://github.com/malik825",
 ] as const;
 

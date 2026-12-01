@@ -90,7 +90,7 @@ function ChatWindow({ threadId, thread, threads, refresh }: { threadId: string; 
         </aside>
         <div className="flex h-[min(740px,85dvh)] min-h-[420px] min-w-0 flex-col md:pl-7">
           <div className="flex items-center gap-3 border-b border-border py-4">
-            <img src="/favicon.svg" alt="" className="size-9" />
+            <img src="/favicon-96x96.png" alt="" className="size-9 rounded-full object-cover" />
             <p className="text-sm font-medium">{copy.name}</p>
           </div>
           <Conversation>

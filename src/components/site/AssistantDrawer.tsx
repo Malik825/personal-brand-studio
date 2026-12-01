@@ -1,9 +1,10 @@
 import { useState, useRef, useEffect } from "react";
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "motion/react";
 import { MessageSquareCode, X, Send, RotateCcw, ArrowUpRight, Maximize2 } from "lucide-react";
 import { sendChatMessage } from "@/server/chat";
 import { trackEvent } from "@/lib/analytics/posthog";
+import { AssistantMarkdown } from "./AssistantMarkdown";
 
 interface Message {
   id: string;
@@ -30,6 +31,7 @@ const SUGGESTED_PROMPTS = [
 ];
 
 export function AssistantDrawer() {
+  const router = useRouter();
   const isChat = useRouterState({ select: (s) => s.location.pathname.startsWith("/ask") });
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>(INITIAL_MESSAGES);
@@ -109,7 +111,7 @@ export function AssistantDrawer() {
           id: (Date.now() + 1).toString(),
           role: "assistant",
           content:
-            "I apologize, but I encountered an error while retrieving that answer. You can always reach out directly to Sule at maliksule08@gmail.com.",
+            "I apologize, but I encountered an error while retrieving that answer. You can always reach out directly to Sule at abdulmaliksuleman75@gmail.com.",
         },
       ]);
     } finally {
@@ -250,11 +252,17 @@ export function AssistantDrawer() {
                         : "bg-muted/60 text-foreground border border-border/50 rounded-bl-sm"
                     }`}
                   >
-                    <div className="whitespace-pre-wrap space-y-2">
-                      {m.content.split("\n\n").map((paragraph, idx) => (
-                        <p key={idx}>{paragraph}</p>
-                      ))}
-                    </div>
+                    {m.role === "assistant" ? (
+                      <AssistantMarkdown
+                        content={m.content}
+                        onInternalNavigate={(href) => {
+                          setIsOpen(false);
+                          void router.navigate({ href });
+                        }}
+                      />
+                    ) : (
+                      <p className="whitespace-pre-wrap leading-relaxed">{m.content}</p>
+                    )}
                   </div>
                 </div>
               ))}
