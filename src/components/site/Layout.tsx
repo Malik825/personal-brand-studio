@@ -155,7 +155,18 @@ export function Footer() {
   return (
     <footer className="container-site mt-24 border-t border-foreground/20 pt-10 pb-28 sm:pb-16 text-sm text-muted-foreground">
       <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
-        <p>© {new Date().getFullYear()} {site.name}. {site.role}.</p>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <p>© {new Date().getFullYear()} {site.name}. {site.role}.</p>
+          <span className="hidden sm:inline text-border" aria-hidden="true">·</span>
+          <div className="flex items-center gap-4 text-xs">
+            <Link to="/privacy" className="transition-colors duration-200 hover:text-primary">
+              Privacy
+            </Link>
+            <Link to="/terms" className="transition-colors duration-200 hover:text-primary">
+              Terms
+            </Link>
+          </div>
+        </div>
         <div className="flex flex-wrap items-center gap-6 sm:gap-7 md:pr-48 lg:pr-56">
           <EmailAction email={site.email} variant="inline" label="Email" />
           <a

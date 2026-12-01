@@ -33,6 +33,8 @@ export async function initPostHog(): Promise<PostHogLike | null> {
       const ph = mod.default;
       ph.init(posthogToken, {
         api_host: posthogHost,
+        persistence: "memory",
+        respect_dnt: true,
         person_profiles: "identified_only",
         capture_pageview: true,
         capture_pageleave: true,

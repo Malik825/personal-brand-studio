@@ -19,6 +19,8 @@ export const Route = createFileRoute("/sitemap.xml")({
           { url: `${baseUrl}/about`, priority: "0.8", changefreq: "monthly", lastmod: today },
           { url: `${baseUrl}/writing`, priority: "0.8", changefreq: "weekly", lastmod: today },
           { url: `${baseUrl}/contact`, priority: "0.8", changefreq: "monthly", lastmod: today },
+          { url: `${baseUrl}/privacy`, priority: "0.3", changefreq: "yearly", lastmod: today },
+          { url: `${baseUrl}/terms`, priority: "0.3", changefreq: "yearly", lastmod: today },
         ];
 
         const uniqueProjects = Array.from(

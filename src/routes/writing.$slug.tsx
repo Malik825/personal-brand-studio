@@ -869,6 +869,7 @@ function ArticlePage() {
               </p>
               <Link
                 to="/ask"
+                rel="nofollow"
                 search={{ q: `What are Sule Malik's architectural principles in "${a.title}"?` }}
                 className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-primary/10 border border-primary/25 py-2 text-xs font-mono font-medium text-primary hover:bg-primary/20 transition-colors"
               >

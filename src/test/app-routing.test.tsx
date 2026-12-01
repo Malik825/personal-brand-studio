@@ -14,4 +14,11 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
+
+  it("matches /privacy and /terms legal routes", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    expect(router.matchRoutes("/privacy").at(-1)?.routeId).toBe("/privacy");
+    expect(router.matchRoutes("/terms").at(-1)?.routeId).toBe("/terms");
+  });
 });

@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { motion } from "motion/react";
-import { Eyebrow, Page } from "@/components/site/Layout";
+import { Page } from "@/components/site/Layout";
 import { FadeUp } from "@/components/motion/FadeUp";
 import {
   Dialog,
@@ -11,24 +11,12 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { getSite } from "@/content";
-import { contactCopy, type HelpServiceIcon } from "@/content/contact";
+import { contactCopy } from "@/content/contact";
 import { submitContactInquiry } from "@/server/inquiry";
 import { trackEvent } from "@/lib/analytics/posthog";
 import { buildPageMeta, PERSON_ID, SITE_URL } from "@/lib/seo";
 import { GithubIcon, LinkedinIcon } from "@/components/icons/TechIcons";
-import {
-  ArrowUpRight,
-  Briefcase,
-  Check,
-  Copy,
-  Globe,
-  Layers,
-  LayoutGrid,
-  Mail,
-  MessageSquare,
-  Send,
-  Wrench,
-} from "lucide-react";
+import { ArrowUpRight, Check, Copy, Globe, Mail, Send } from "lucide-react";
 
 export const Route = createFileRoute("/contact")({
   loader: async () => {
@@ -77,21 +65,6 @@ interface SubmittedInquiry {
   company?: string | undefined;
   serviceType: string;
   timeline: string;
-}
-
-function HelpIcon({ icon }: { icon: HelpServiceIcon }) {
-  switch (icon) {
-    case "globe":
-      return <Globe className="size-4" aria-hidden="true" />;
-    case "layout-grid":
-      return <LayoutGrid className="size-4" aria-hidden="true" />;
-    case "layers":
-      return <Layers className="size-4" aria-hidden="true" />;
-    case "wrench":
-      return <Wrench className="size-4" aria-hidden="true" />;
-    case "briefcase":
-      return <Briefcase className="size-4" aria-hidden="true" />;
-  }
 }
 
 export function Contact() {
@@ -171,7 +144,9 @@ export function Contact() {
       setSelectedTimeline(TIMELINE_OPTIONS[0]);
     } catch (err) {
       console.warn("[Contact] Server submission note:", err);
-      setError(err instanceof Error && err.message ? err.message : contactCopy.form.submissionError);
+      setError(
+        err instanceof Error && err.message ? err.message : contactCopy.form.submissionError,
+      );
     } finally {
       setLoading(false);
     }
@@ -179,289 +154,36 @@ export function Contact() {
 
   return (
     <Page>
-      {/* 1. Hero Section */}
-      <header className="container-site pt-12 pb-14 md:pt-16 md:pb-20">
+      {/* Compact Hero */}
+      <header className="container-site pt-8 pb-8 md:pt-12 md:pb-10">
         <FadeUp>
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card/60 px-3.5 py-1.5 text-[11px] font-mono uppercase tracking-[0.14em] font-medium text-foreground backdrop-blur-sm">
-              <span className="relative flex size-2 shrink-0" aria-hidden="true">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
-              </span>
-              <span>{contactCopy.badge}</span>
+          <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card/60 px-3.5 py-1.5 text-[11px] font-mono uppercase tracking-[0.14em] font-medium text-foreground backdrop-blur-sm">
+            <span className="relative flex size-2 shrink-0" aria-hidden="true">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
             </span>
-          </div>
+            <span>{contactCopy.badge}</span>
+          </span>
 
-          <h1 className="mt-8 font-display text-5xl tracking-tight sm:text-7xl lg:text-8xl">
+          <h1 className="mt-5 font-display text-4xl tracking-tight sm:text-5xl lg:text-6xl">
             {contactCopy.titlePrefix}{" "}
             <em className="font-serif italic font-normal text-primary">
               {contactCopy.titleEmphasis}
             </em>
           </h1>
 
-          <p className="mt-6 max-w-3xl text-xl font-medium tracking-tight text-foreground sm:text-2xl">
-            {contactCopy.supportingHeadline}
+          <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+            {contactCopy.subtitle}
           </p>
-
-          <div className="mt-5 max-w-2xl space-y-4 text-base leading-relaxed text-muted-foreground sm:text-lg">
-            {contactCopy.intro.map((paragraph, idx) => (
-              <p
-                key={idx}
-                className={idx === 2 ? "text-foreground/85 font-normal" : ""}
-              >
-                {paragraph}
-              </p>
-            ))}
-          </div>
         </FadeUp>
       </header>
 
-      {/* 2. How I Can Help */}
-      <section
-        aria-labelledby="how-i-help-heading"
-        className="container-site border-t border-border/70 py-14 md:py-16"
-      >
+      {/* Main Grid: Form Front-and-Center + Compact Sticky Sidebar */}
+      <section className="container-site grid gap-10 pb-20 lg:grid-cols-[1.5fr_1fr] lg:items-start lg:gap-12">
+        {/* Interactive Enquiry Form */}
         <FadeUp delay={0.05}>
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <Eyebrow>{contactCopy.howIHelp.eyebrow}</Eyebrow>
-              <h2
-                id="how-i-help-heading"
-                className="mt-3 font-display text-2xl font-medium tracking-tight text-foreground sm:text-3xl"
-              >
-                {contactCopy.howIHelp.heading}
-              </h2>
-            </div>
-          </div>
-
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
-            {contactCopy.howIHelp.items.map((item, idx) => (
-              <div
-                key={item.id}
-                className={`group rounded-2xl border border-border bg-card/45 p-6 backdrop-blur-sm transition-colors hover:border-foreground/20 hover:bg-card/70 ${
-                  idx < 3 ? "lg:col-span-2" : "lg:col-span-3"
-                }`}
-              >
-                <span className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary transition-transform duration-200 group-hover:scale-105">
-                  <HelpIcon icon={item.icon} />
-                </span>
-                <h3 className="mt-4 font-display text-lg font-medium tracking-tight text-foreground">
-                  {item.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  {item.description}
-                </p>
-              </div>
-            ))}
-          </div>
-        </FadeUp>
-      </section>
-
-      {/* Main Grid: Working Together & Direct Channels vs Interactive Enquiry Form */}
-      <section className="container-site grid gap-14 border-t border-border/70 pt-14 pb-20 lg:grid-cols-[1fr_1.45fr] lg:gap-16 lg:pt-16">
-        {/* Left Column: Working Together, Direct Contact, Location, Profiles */}
-        <FadeUp delay={0.1}>
-          <div className="space-y-9">
-            {/* 3. Working Together */}
-            <div className="rounded-2xl border border-border/80 bg-card/35 p-6 backdrop-blur-sm">
-              <div className="flex items-center justify-between">
-                <Eyebrow>{contactCopy.workingTogether.eyebrow}</Eyebrow>
-                <span className="flex size-7 items-center justify-center rounded-full bg-primary/10 text-primary">
-                  <MessageSquare className="size-3.5" aria-hidden="true" />
-                </span>
-              </div>
-              <h2 className="mt-4 font-display text-2xl font-medium tracking-tight text-foreground">
-                {contactCopy.workingTogether.heading}
-              </h2>
-              <div className="mt-3 space-y-3 text-sm leading-relaxed text-muted-foreground">
-                {contactCopy.workingTogether.paragraphs.map((paragraph, idx) => (
-                  <p key={idx} className={idx === 1 ? "text-foreground/85" : ""}>
-                    {paragraph}
-                  </p>
-                ))}
-              </div>
-            </div>
-
-            {/* 4. Direct Contact */}
-            <div className="rounded-2xl border border-border bg-card/45 p-6 backdrop-blur-sm transition-colors hover:border-foreground/20">
-              <div className="flex items-center justify-between">
-                <Eyebrow>{contactCopy.directContact.eyebrow}</Eyebrow>
-                <span className="flex size-7 items-center justify-center rounded-full bg-primary/10 text-primary">
-                  <Mail className="size-3.5" aria-hidden="true" />
-                </span>
-              </div>
-              <p className="mt-4 text-xs font-mono uppercase tracking-widest text-muted-foreground">
-                {contactCopy.directContact.emailLabel}
-              </p>
-              <button
-                type="button"
-                onClick={copyEmail}
-                className="group mt-1.5 flex w-full items-center justify-between rounded-xl p-2 -mx-2 text-left transition-colors hover:bg-card/80 cursor-pointer"
-                aria-label={`Copy email address ${contactEmail}`}
-                title="Click to copy email address"
-              >
-                <span className="text-base font-medium tracking-tight text-foreground sm:text-lg font-mono break-all">
-                  {contactEmail}
-                </span>
-                <span className="text-xs font-mono text-muted-foreground group-hover:text-primary transition-colors flex items-center gap-1 shrink-0 ml-2">
-                  {copiedEmail ? (
-                    <>
-                      <Check className="size-3.5 text-emerald-500" aria-hidden="true" />
-                      <span className="text-emerald-600 dark:text-emerald-400">
-                        {contactCopy.directContact.copiedLabel}!
-                      </span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="size-3.5" aria-hidden="true" />
-                      <span>Copy</span>
-                    </>
-                  )}
-                </span>
-              </button>
-              <div className="mt-4 flex flex-wrap gap-2">
-                <a
-                  href={`mailto:${contactEmail}`}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90"
-                >
-                  <span>{contactCopy.directContact.primaryCta}</span>
-                  <ArrowUpRight className="size-3" aria-hidden="true" />
-                </a>
-                <a
-                  href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(contactEmail)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted"
-                >
-                  <span>{contactCopy.directContact.gmailCta}</span>
-                  <ArrowUpRight className="size-3" aria-hidden="true" />
-                </a>
-                <button
-                  type="button"
-                  onClick={copyEmail}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted cursor-pointer"
-                >
-                  {copiedEmail ? (
-                    <>
-                      <Check className="size-3 text-emerald-500" aria-hidden="true" />
-                      <span className="text-emerald-600 dark:text-emerald-400">
-                        {contactCopy.directContact.copiedLabel}
-                      </span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="size-3 text-muted-foreground" aria-hidden="true" />
-                      <span>{contactCopy.directContact.copyCta}</span>
-                    </>
-                  )}
-                </button>
-              </div>
-            </div>
-
-            {/* 5. Location & Availability */}
-            <div className="border-y border-border py-7">
-              <div className="flex items-start gap-3.5">
-                <Globe className="mt-0.5 size-4 text-primary shrink-0" aria-hidden="true" />
-                <div>
-                  <h2 className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
-                    {contactCopy.location.heading}
-                  </h2>
-                  <p className="mt-1.5 text-sm font-semibold text-foreground">
-                    {contactCopy.location.place}
-                  </p>
-                  <p className="mt-1 text-sm text-muted-foreground leading-relaxed">
-                    {contactCopy.location.availability}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* 6. Professional Profiles */}
-            <div>
-              <Eyebrow>{contactCopy.profiles.eyebrow}</Eyebrow>
-              <ul className="mt-4 divide-y divide-border/60">
-                <li>
-                  <a
-                    href={linkedinUrl}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    aria-label="Sule Malik on LinkedIn (opens in a new tab)"
-                    className="group flex items-center justify-between py-3 text-sm font-medium text-foreground transition-colors hover:text-primary"
-                  >
-                    <span className="inline-flex items-center gap-2.5">
-                      <LinkedinIcon className="size-4 text-muted-foreground group-hover:text-primary transition-colors" />
-                      <span>{contactCopy.profiles.linkedinLabel}</span>
-                    </span>
-                    <span className="flex items-center gap-1 text-xs text-muted-foreground group-hover:text-primary transition-colors">
-                      <span>{contactCopy.profiles.linkedinAction}</span>
-                      <ArrowUpRight
-                        className="size-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                        aria-hidden="true"
-                      />
-                    </span>
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href={githubUrl}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    aria-label="Sule Malik on GitHub (opens in a new tab)"
-                    className="group flex items-center justify-between py-3 text-sm font-medium text-foreground transition-colors hover:text-primary"
-                  >
-                    <span className="inline-flex items-center gap-2.5">
-                      <GithubIcon className="size-4 text-muted-foreground group-hover:text-primary transition-colors" />
-                      <span>{contactCopy.profiles.githubLabel}</span>
-                    </span>
-                    <span className="flex items-center gap-1 text-xs text-muted-foreground group-hover:text-primary transition-colors">
-                      <span>{contactCopy.profiles.githubAction}</span>
-                      <ArrowUpRight
-                        className="size-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                        aria-hidden="true"
-                      />
-                    </span>
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href={contactCopy.profiles.websiteUrl}
-                    aria-label="Sule Malik Website — www.sulemalik.com"
-                    className="group flex items-center justify-between py-3 text-sm font-medium text-foreground transition-colors hover:text-primary"
-                  >
-                    <span className="inline-flex items-center gap-2.5">
-                      <Globe
-                        className="size-4 text-muted-foreground group-hover:text-primary transition-colors"
-                        aria-hidden="true"
-                      />
-                      <span>{contactCopy.profiles.websiteLabel}</span>
-                    </span>
-                    <span className="flex items-center gap-1 text-xs text-muted-foreground group-hover:text-primary transition-colors">
-                      <span>{contactCopy.profiles.websiteAction}</span>
-                      <ArrowUpRight
-                        className="size-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                        aria-hidden="true"
-                      />
-                    </span>
-                  </a>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </FadeUp>
-
-        {/* 7. Enquiry Form */}
-        <FadeUp delay={0.15}>
-          <div className="rounded-3xl border border-border bg-card/70 p-7 md:p-10 backdrop-blur-md shadow-sm">
-            <form onSubmit={onSubmit} className="space-y-8">
-              <div className="border-b border-border/60 pb-6">
-                <h2 className="font-display text-2xl sm:text-3xl font-medium tracking-tight text-foreground">
-                  {contactCopy.form.heading}
-                </h2>
-                <p className="mt-2 text-sm sm:text-base text-muted-foreground leading-relaxed">
-                  {contactCopy.form.subtitle}
-                </p>
-              </div>
-
+          <div className="rounded-3xl border border-border bg-card/70 p-6 md:p-8 backdrop-blur-md shadow-sm">
+            <form onSubmit={onSubmit} className="space-y-6">
               {error && (
                 <div
                   role="alert"
@@ -471,12 +193,12 @@ export function Contact() {
                 </div>
               )}
 
-              {/* Field 1: What brings you here? */}
-              <fieldset className="space-y-3">
+              {/* Topic */}
+              <fieldset className="space-y-2.5">
                 <legend className="block text-xs font-mono font-medium uppercase tracking-widest text-muted-foreground">
                   {contactCopy.form.step1Label}
                 </legend>
-                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
                   {SERVICE_OPTIONS.map((opt) => {
                     const isSelected = selectedService === opt;
                     return (
@@ -485,24 +207,22 @@ export function Contact() {
                         type="button"
                         aria-pressed={isSelected}
                         onClick={() => setSelectedService(opt)}
-                        className={`flex items-start justify-between gap-2.5 rounded-xl border px-4 py-3 text-left text-xs leading-snug font-medium transition-all cursor-pointer ${
+                        className={`flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left text-xs leading-snug font-medium transition-all cursor-pointer ${
                           isSelected
                             ? "border-primary bg-primary text-primary-foreground shadow-sm"
                             : "border-border bg-background/60 text-muted-foreground hover:border-foreground/30 hover:text-foreground"
                         }`}
                       >
                         <span>{opt}</span>
-                        {isSelected && (
-                          <Check className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-                        )}
+                        {isSelected && <Check className="size-3.5 shrink-0" aria-hidden="true" />}
                       </button>
                     );
                   })}
                 </div>
               </fieldset>
 
-              {/* Field 2: When would you like to get started? */}
-              <fieldset className="space-y-3">
+              {/* Timeline */}
+              <fieldset className="space-y-2.5">
                 <legend className="block text-xs font-mono font-medium uppercase tracking-widest text-muted-foreground">
                   {contactCopy.form.step2Label}
                 </legend>
@@ -528,7 +248,7 @@ export function Contact() {
                 </div>
               </fieldset>
 
-              {/* Field 3: Your details */}
+              {/* Details */}
               <div className="space-y-4">
                 <span className="block text-xs font-mono font-medium uppercase tracking-widest text-muted-foreground">
                   {contactCopy.form.step3Label}
@@ -550,7 +270,7 @@ export function Contact() {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder={contactCopy.form.fields.namePlaceholder}
-                      className="w-full rounded-xl border border-input bg-background/80 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary transition-colors"
+                      className="w-full rounded-xl border border-input bg-background/80 px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary transition-colors"
                     />
                   </div>
                   <div>
@@ -568,7 +288,7 @@ export function Contact() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder={contactCopy.form.fields.emailPlaceholder}
-                      className="w-full rounded-xl border border-input bg-background/80 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary transition-colors"
+                      className="w-full rounded-xl border border-input bg-background/80 px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary transition-colors"
                     />
                   </div>
                 </div>
@@ -590,7 +310,7 @@ export function Contact() {
                     value={company}
                     onChange={(e) => setCompany(e.target.value)}
                     placeholder={contactCopy.form.fields.companyPlaceholder}
-                    className="w-full rounded-xl border border-input bg-background/80 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary transition-colors"
+                    className="w-full rounded-xl border border-input bg-background/80 px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary transition-colors"
                   />
                 </div>
 
@@ -610,22 +330,22 @@ export function Contact() {
                   <textarea
                     id="contact-message"
                     required
-                    rows={5}
+                    rows={4}
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder={contactCopy.form.fields.overviewPlaceholder}
                     maxLength={2000}
-                    className="w-full rounded-xl border border-input bg-background/80 p-4 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary transition-colors resize-y leading-relaxed"
+                    className="w-full rounded-xl border border-input bg-background/80 p-3.5 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary transition-colors resize-y leading-relaxed"
                   />
                 </div>
               </div>
 
-              {/* Submit Button */}
-              <div className="pt-2">
+              {/* Submit */}
+              <div className="pt-1">
                 <button
                   type="submit"
                   disabled={loading}
-                  className="group inline-flex w-full items-center justify-center gap-2.5 rounded-xl bg-primary px-6 py-3.5 text-sm font-medium text-primary-foreground shadow-sm transition-all hover:opacity-95 disabled:opacity-50 sm:w-auto cursor-pointer"
+                  className="group inline-flex w-full items-center justify-center gap-2.5 rounded-xl bg-primary px-6 py-3 text-sm font-medium text-primary-foreground shadow-sm transition-all hover:opacity-95 disabled:opacity-50 sm:w-auto cursor-pointer"
                 >
                   <Send
                     className="size-4 transition-transform group-hover:translate-x-0.5"
@@ -636,32 +356,168 @@ export function Contact() {
                   </span>
                 </button>
                 <p className="mt-3 text-xs text-muted-foreground">
-                  {contactCopy.form.closingNote}
+                  {contactCopy.form.closingNote}{" "}
+                  <Link
+                    to="/privacy"
+                    className="underline underline-offset-4 transition-colors hover:text-foreground"
+                  >
+                    {contactCopy.form.privacyNote}
+                  </Link>
                 </p>
               </div>
             </form>
           </div>
         </FadeUp>
-      </section>
 
-      {/* 8. Closing Section */}
-      <section className="container-site border-t border-border/70 py-16 md:py-20">
-        <FadeUp delay={0.05}>
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <h2 className="font-display text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
-              {contactCopy.closing.heading}
-            </h2>
-            <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
-              <span>{contactCopy.closing.emailPrompt}</span>
-              <a
-                href={`mailto:${contactEmail}`}
-                className="inline-flex items-center gap-1.5 font-mono text-foreground underline underline-offset-4 transition-colors hover:text-primary break-all"
+        {/* Compact Sticky Sidebar */}
+        <FadeUp delay={0.1}>
+          <aside className="space-y-6 lg:sticky lg:top-24">
+            {/* Direct Email */}
+            <div className="rounded-2xl border border-border bg-card/45 p-5 backdrop-blur-sm transition-colors hover:border-foreground/20">
+              <div className="flex items-center justify-between">
+                <h2 className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
+                  {contactCopy.directContact.heading}
+                </h2>
+                <span className="flex size-7 items-center justify-center rounded-full bg-primary/10 text-primary">
+                  <Mail className="size-3.5" aria-hidden="true" />
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={copyEmail}
+                className="group mt-3 flex w-full items-center justify-between rounded-xl p-2 -mx-2 text-left transition-colors hover:bg-card/80 cursor-pointer"
+                aria-label={`Copy email address ${contactEmail}`}
+                title="Click to copy email address"
               >
-                <span>{contactEmail}</span>
-                <ArrowUpRight className="size-3.5 shrink-0" aria-hidden="true" />
-              </a>
+                <span className="text-sm font-medium tracking-tight text-foreground sm:text-base font-mono break-all">
+                  {contactEmail}
+                </span>
+                <span className="text-xs font-mono text-muted-foreground group-hover:text-primary transition-colors flex items-center gap-1 shrink-0 ml-2">
+                  {copiedEmail ? (
+                    <>
+                      <Check className="size-3.5 text-emerald-500" aria-hidden="true" />
+                      <span className="text-emerald-600 dark:text-emerald-400">
+                        {contactCopy.directContact.copiedLabel}!
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="size-3.5" aria-hidden="true" />
+                      <span>{contactCopy.directContact.copyCta}</span>
+                    </>
+                  )}
+                </span>
+              </button>
+
+              <div className="mt-3 flex flex-wrap gap-2">
+                <a
+                  href={`mailto:${contactEmail}`}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90"
+                >
+                  <span>{contactCopy.directContact.primaryCta}</span>
+                  <ArrowUpRight className="size-3" aria-hidden="true" />
+                </a>
+                <a
+                  href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(contactEmail)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+                >
+                  <span>{contactCopy.directContact.gmailCta}</span>
+                  <ArrowUpRight className="size-3" aria-hidden="true" />
+                </a>
+                <button
+                  type="button"
+                  onClick={copyEmail}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted cursor-pointer"
+                >
+                  {copiedEmail ? (
+                    <>
+                      <Check className="size-3 text-emerald-500" aria-hidden="true" />
+                      <span className="text-emerald-600 dark:text-emerald-400">
+                        {contactCopy.directContact.copiedLabel}
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="size-3 text-muted-foreground" aria-hidden="true" />
+                      <span>{contactCopy.directContact.copyCta}</span>
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
-          </div>
+
+            {/* Location */}
+            <div className="border-y border-border py-5">
+              <div className="flex items-start gap-3">
+                <Globe className="mt-0.5 size-4 text-primary shrink-0" aria-hidden="true" />
+                <div>
+                  <h2 className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
+                    {contactCopy.location.heading}
+                  </h2>
+                  <p className="mt-1 text-sm font-semibold text-foreground">
+                    {contactCopy.location.place}
+                  </p>
+                  <p className="mt-1 text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                    {contactCopy.location.availability}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Profiles */}
+            <div>
+              <h2 className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
+                {contactCopy.profiles.heading}
+              </h2>
+              <ul className="mt-2 divide-y divide-border/60">
+                <li>
+                  <a
+                    href={linkedinUrl}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    aria-label="Sule Malik on LinkedIn (opens in a new tab)"
+                    className="group flex items-center justify-between py-2.5 text-sm font-medium text-foreground transition-colors hover:text-primary"
+                  >
+                    <span className="inline-flex items-center gap-2.5">
+                      <LinkedinIcon className="size-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                      <span>{contactCopy.profiles.linkedinLabel}</span>
+                    </span>
+                    <span className="flex items-center gap-1 text-xs text-muted-foreground group-hover:text-primary transition-colors">
+                      <span>{contactCopy.profiles.linkedinAction}</span>
+                      <ArrowUpRight
+                        className="size-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                        aria-hidden="true"
+                      />
+                    </span>
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={githubUrl}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    aria-label="Sule Malik on GitHub (opens in a new tab)"
+                    className="group flex items-center justify-between py-2.5 text-sm font-medium text-foreground transition-colors hover:text-primary"
+                  >
+                    <span className="inline-flex items-center gap-2.5">
+                      <GithubIcon className="size-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                      <span>{contactCopy.profiles.githubLabel}</span>
+                    </span>
+                    <span className="flex items-center gap-1 text-xs text-muted-foreground group-hover:text-primary transition-colors">
+                      <span>{contactCopy.profiles.githubAction}</span>
+                      <ArrowUpRight
+                        className="size-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                        aria-hidden="true"
+                      />
+                    </span>
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </aside>
         </FadeUp>
       </section>
 

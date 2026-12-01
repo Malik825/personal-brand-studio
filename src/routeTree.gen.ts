@@ -14,7 +14,9 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as LlmsFullDottxtRouteImport } from './routes/llms-full[.]txt'
 import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as WorkRouteImport } from './routes/work'
 import { Route as WritingRouteImport } from './routes/writing'
 import { Route as AskIndexRouteImport } from './routes/ask.index'
@@ -50,9 +52,19 @@ const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
   path: '/llms.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WorkRoute = WorkRouteImport.update({
@@ -107,7 +119,9 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/llms-full.txt': typeof LlmsFullDottxtRoute
   '/llms.txt': typeof LlmsDottxtRoute
+  '/privacy': typeof PrivacyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/terms': typeof TermsRoute
   '/work': typeof WorkRouteWithChildren
   '/writing': typeof WritingRouteWithChildren
   '/ask/$threadId': typeof AskThreadIdRoute
@@ -124,7 +138,9 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/llms-full.txt': typeof LlmsFullDottxtRoute
   '/llms.txt': typeof LlmsDottxtRoute
+  '/privacy': typeof PrivacyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/terms': typeof TermsRoute
   '/ask/$threadId': typeof AskThreadIdRoute
   '/work/$slug': typeof WorkSlugRoute
   '/writing/$slug': typeof WritingSlugRoute
@@ -140,7 +156,9 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/llms-full.txt': typeof LlmsFullDottxtRoute
   '/llms.txt': typeof LlmsDottxtRoute
+  '/privacy': typeof PrivacyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/terms': typeof TermsRoute
   '/work': typeof WorkRouteWithChildren
   '/writing': typeof WritingRouteWithChildren
   '/ask/$threadId': typeof AskThreadIdRoute
@@ -159,7 +177,9 @@ export interface FileRouteTypes {
     | '/contact'
     | '/llms-full.txt'
     | '/llms.txt'
+    | '/privacy'
     | '/sitemap.xml'
+    | '/terms'
     | '/work'
     | '/writing'
     | '/ask/$threadId'
@@ -176,7 +196,9 @@ export interface FileRouteTypes {
     | '/contact'
     | '/llms-full.txt'
     | '/llms.txt'
+    | '/privacy'
     | '/sitemap.xml'
+    | '/terms'
     | '/ask/$threadId'
     | '/work/$slug'
     | '/writing/$slug'
@@ -191,7 +213,9 @@ export interface FileRouteTypes {
     | '/contact'
     | '/llms-full.txt'
     | '/llms.txt'
+    | '/privacy'
     | '/sitemap.xml'
+    | '/terms'
     | '/work'
     | '/writing'
     | '/ask/$threadId'
@@ -209,7 +233,9 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   LlmsFullDottxtRoute: typeof LlmsFullDottxtRoute
   LlmsDottxtRoute: typeof LlmsDottxtRoute
+  PrivacyRoute: typeof PrivacyRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  TermsRoute: typeof TermsRoute
   WorkRoute: typeof WorkRouteWithChildren
   WritingRoute: typeof WritingRouteWithChildren
   AskThreadIdRoute: typeof AskThreadIdRoute
@@ -254,11 +280,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LlmsDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sitemap.xml': {
       id: '/sitemap.xml'
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/work': {
@@ -358,7 +398,9 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   LlmsFullDottxtRoute: LlmsFullDottxtRoute,
   LlmsDottxtRoute: LlmsDottxtRoute,
+  PrivacyRoute: PrivacyRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  TermsRoute: TermsRoute,
   WorkRoute: WorkRouteWithChildren,
   WritingRoute: WritingRouteWithChildren,
   AskThreadIdRoute: AskThreadIdRoute,
