@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Page } from "@/components/site/Layout";
 import { ArticleListSkeleton } from "@/components/site/Skeletons";
+import { WritingEngagement } from "@/components/site/WritingEngagement";
 import { FadeUp } from "@/components/motion/FadeUp";
 import { cinematicEase } from "@/components/motion/variants";
 import { formatDate, getArticles } from "@/content";
@@ -337,7 +338,7 @@ function Writing() {
             </button>
           </div>
         ) : (
-          <div className="divide-y divide-border/60 border-y border-border/80">
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             <AnimatePresence mode="popLayout">
               {remaining.map((a, idx) => (
                 <motion.article
@@ -347,48 +348,63 @@ function Writing() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.98 }}
                   transition={{ duration: 0.35, delay: 0.03 * idx, ease: cinematicEase }}
+                  className="h-full"
                 >
                   <Link
                     to="/writing/$slug"
                     params={{ slug: a.slug }}
-                    className="group grid gap-5 py-7 sm:py-8 px-3 -mx-3 rounded-2xl transition-all duration-200 hover:bg-card/40 md:grid-cols-[11rem_1fr_auto] md:items-start"
+                    className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border/80 bg-card/35 transition-all duration-200 hover:border-foreground/25 hover:bg-card/60"
                   >
-                    <div className="space-y-3">
-                      <div className="space-y-1">
-                        <span className="block text-xs font-mono text-muted-foreground group-hover:text-foreground transition-colors">
-                          {formatDate(a.date)}
-                        </span>
-                        <span className="inline-flex items-center rounded-full border border-border/70 bg-card/60 px-2.5 py-0.5 text-[11px] font-mono text-muted-foreground">
+                    {a.image ? (
+                      <div className="aspect-[16/10] w-full overflow-hidden border-b border-border/60 bg-muted/20">
+                        <img
+                          src={getOptimizedImageUrl(a.image, 720, 75)}
+                          srcSet={getSanitySrcSet(a.image)}
+                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                          alt={a.title}
+                          className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </div>
+                    ) : (
+                      <div className="flex aspect-[16/10] w-full flex-col justify-between border-b border-border/60 bg-muted/35 p-5">
+                        <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
                           {a.topic}
                         </span>
+                        <span className="font-display text-3xl text-foreground/20 select-none">
+                          SM.
+                        </span>
                       </div>
-                      {a.image && (
-                        <div className="relative overflow-hidden rounded-xl border border-border/60 aspect-[16/10] bg-muted/20 w-32 md:w-full">
-                          <img
-                            src={getOptimizedImageUrl(a.image, 600, 75)}
-                            srcSet={getSanitySrcSet(a.image)}
-                            sizes="(max-width: 768px) 128px, 400px"
-                            alt={a.title}
-                            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                            loading="lazy"
-                            decoding="async"
-                          />
-                        </div>
-                      )}
-                    </div>
+                    )}
 
-                    <div className="space-y-2">
-                      <h2 className="font-display text-2xl sm:text-3xl font-medium tracking-tight text-foreground transition-colors duration-200 group-hover:text-primary">
+                    <div className="flex flex-1 flex-col p-5 sm:p-6">
+                      <div className="flex items-center justify-between gap-2 text-xs font-mono text-muted-foreground">
+                        <span className="inline-flex items-center rounded-full border border-border/70 bg-background/60 px-2.5 py-0.5 text-[11px]">
+                          {a.topic}
+                        </span>
+                        <span className="inline-flex items-center gap-1.5 shrink-0">
+                          <Clock className="size-3" aria-hidden="true" />
+                          <span>{a.readingTime}</span>
+                        </span>
+                      </div>
+
+                      <h2 className="mt-3.5 font-display text-xl sm:text-2xl font-medium leading-snug tracking-tight text-foreground transition-colors duration-200 group-hover:text-primary">
                         {a.title}
                       </h2>
-                      <p className="line-clamp-2 max-w-2xl text-sm sm:text-base text-muted-foreground leading-relaxed font-sans">
+
+                      <p className="mt-2.5 line-clamp-3 text-sm leading-relaxed text-muted-foreground font-sans">
                         {a.excerpt}
                       </p>
-                    </div>
 
-                    <div className="flex items-center gap-1.5 text-xs font-mono text-muted-foreground group-hover:text-primary transition-colors md:pt-1">
-                      <Clock className="size-3" aria-hidden="true" />
-                      <span>{a.readingTime}</span>
+                      <div className="mt-auto pt-5">
+                        <div className="flex items-center justify-between border-t border-border/50 pt-3.5 text-xs font-mono text-muted-foreground">
+                          <span>{formatDate(a.date)}</span>
+                          <span className="inline-flex items-center justify-center rounded-full border border-border bg-background px-3.5 py-1.5 font-sans text-xs font-medium text-foreground transition-colors group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground">
+                            Read essay
+                          </span>
+                        </div>
+                      </div>
                     </div>
                   </Link>
                 </motion.article>
@@ -398,23 +414,24 @@ function Writing() {
         )}
       </section>
 
-      {/* Restrained Closing Prompt */}
-      <section className="container-site border-t border-border/70 py-14 sm:py-16">
+      {/* Newsletter Subscribe & Reader Feedback */}
+      <section className="container-site pb-20 sm:pb-24">
         <FadeUp>
-          <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h2 className="font-display text-2xl sm:text-3xl font-normal tracking-tight text-foreground">
-                Have a question about any of these essays?
-              </h2>
-              <p className="mt-2 text-sm sm:text-base text-muted-foreground">
-                Ask the portfolio assistant or reach out directly.
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
-              <Link to="/ask" rel="nofollow" className="btn-solid">
+          <WritingEngagement source="writing_index" />
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
+            <span>Have a specific question about an essay or project?</span>
+            <div className="flex flex-wrap items-center gap-4 font-medium">
+              <Link
+                to="/ask"
+                rel="nofollow"
+                className="text-foreground underline underline-offset-4 transition-colors hover:text-primary"
+              >
                 Ask the assistant
               </Link>
-              <Link to="/contact" className="btn-outline">
+              <Link
+                to="/contact"
+                className="text-foreground underline underline-offset-4 transition-colors hover:text-primary"
+              >
                 Get in touch
               </Link>
             </div>

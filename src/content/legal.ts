@@ -37,10 +37,10 @@ export const privacyPolicy: LegalDocument = {
     },
     {
       id: "contact-enquiries",
-      heading: "Contact form enquiries",
+      heading: "Contact, newsletter & feedback",
       paragraphs: [
         "When you submit the form on /contact, we collect only the details you enter: your name, email address, optional company name, selected service or timeline, and your message.",
-        "Those details are delivered by email via Resend and saved in Supabase solely to read and reply to your enquiry or discuss potential work together.",
+        "If you subscribe for new essays or send reader feedback on /writing, your email address or feedback note is likewise delivered by email via Resend and stored in Supabase solely to send new writing updates or read and reply to your note.",
       ],
     },
     {

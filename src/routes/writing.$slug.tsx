@@ -4,6 +4,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { Page } from "@/components/site/Layout";
 import { ReadingProgress } from "@/components/site/ReadingProgress";
+import { WritingEngagement } from "@/components/site/WritingEngagement";
 import { FadeUp } from "@/components/motion/FadeUp";
 import { formatDate, getArticle, getArticles, getProject, site } from "@/content";
 import { ProjectVisual } from "@/components/site/ProjectVisual";
@@ -819,6 +820,14 @@ function ArticlePage() {
                   "Product-minded software engineer specializing in React 19, TypeScript, React Native, and high-performance web systems."}
               </p>
             </div>
+
+            <div className="mt-10">
+              <WritingEngagement
+                source="article_page"
+                articleSlug={a.slug}
+                articleTitle={a.title}
+              />
+            </div>
           </article>
 
           {/* ================= RIGHT STICKY RAIL (Contextual Case Study & AI Probe) ================= */}
@@ -929,9 +938,10 @@ function ArticlePage() {
                   <p className="mt-2 text-xs text-muted-foreground line-clamp-2 leading-relaxed">
                     {rel.excerpt}
                   </p>
-                  <div className="mt-4 flex items-center gap-1.5 text-xs font-medium text-primary">
-                    <span>Read essay</span>
-                    <ArrowRight className="size-3 transition-transform group-hover:translate-x-1" />
+                  <div className="mt-4">
+                    <span className="inline-flex items-center justify-center rounded-full border border-border bg-background px-3.5 py-1.5 font-sans text-xs font-medium text-foreground transition-colors group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground">
+                      Read essay
+                    </span>
                   </div>
                 </Link>
               ))}

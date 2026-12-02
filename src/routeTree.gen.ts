@@ -26,6 +26,8 @@ import { Route as WorkSlugRouteImport } from './routes/work.$slug'
 import { Route as WritingIndexRouteImport } from './routes/writing.index'
 import { Route as WritingSlugRouteImport } from './routes/writing.$slug'
 import { Route as ApiPublicPortfolioChatRouteImport } from './routes/api.public.portfolio-chat'
+import { Route as ApiPublicUnsubscribeRouteImport } from './routes/api.public.unsubscribe'
+import { Route as ApiWebhooksSanityArticlePublishedRouteImport } from './routes/api.webhooks.sanity-article-published'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -112,6 +114,17 @@ const ApiPublicPortfolioChatRoute = ApiPublicPortfolioChatRouteImport.update({
   path: '/api/public/portfolio-chat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicUnsubscribeRoute = ApiPublicUnsubscribeRouteImport.update({
+  id: '/api/public/unsubscribe',
+  path: '/api/public/unsubscribe',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiWebhooksSanityArticlePublishedRoute =
+  ApiWebhooksSanityArticlePublishedRouteImport.update({
+    id: '/api/webhooks/sanity-article-published',
+    path: '/api/webhooks/sanity-article-published',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -131,6 +144,8 @@ export interface FileRoutesByFullPath {
   '/work/': typeof WorkIndexRoute
   '/writing/': typeof WritingIndexRoute
   '/api/public/portfolio-chat': typeof ApiPublicPortfolioChatRoute
+  '/api/public/unsubscribe': typeof ApiPublicUnsubscribeRoute
+  '/api/webhooks/sanity-article-published': typeof ApiWebhooksSanityArticlePublishedRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -148,6 +163,8 @@ export interface FileRoutesByTo {
   '/work': typeof WorkIndexRoute
   '/writing': typeof WritingIndexRoute
   '/api/public/portfolio-chat': typeof ApiPublicPortfolioChatRoute
+  '/api/public/unsubscribe': typeof ApiPublicUnsubscribeRoute
+  '/api/webhooks/sanity-article-published': typeof ApiWebhooksSanityArticlePublishedRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -168,6 +185,8 @@ export interface FileRoutesById {
   '/work/': typeof WorkIndexRoute
   '/writing/': typeof WritingIndexRoute
   '/api/public/portfolio-chat': typeof ApiPublicPortfolioChatRoute
+  '/api/public/unsubscribe': typeof ApiPublicUnsubscribeRoute
+  '/api/webhooks/sanity-article-published': typeof ApiWebhooksSanityArticlePublishedRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -189,6 +208,8 @@ export interface FileRouteTypes {
     | '/work/'
     | '/writing/'
     | '/api/public/portfolio-chat'
+    | '/api/public/unsubscribe'
+    | '/api/webhooks/sanity-article-published'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -206,6 +227,8 @@ export interface FileRouteTypes {
     | '/work'
     | '/writing'
     | '/api/public/portfolio-chat'
+    | '/api/public/unsubscribe'
+    | '/api/webhooks/sanity-article-published'
   id:
     | '__root__'
     | '/'
@@ -225,6 +248,8 @@ export interface FileRouteTypes {
     | '/work/'
     | '/writing/'
     | '/api/public/portfolio-chat'
+    | '/api/public/unsubscribe'
+    | '/api/webhooks/sanity-article-published'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -241,6 +266,8 @@ export interface RootRouteChildren {
   AskThreadIdRoute: typeof AskThreadIdRoute
   AskIndexRoute: typeof AskIndexRoute
   ApiPublicPortfolioChatRoute: typeof ApiPublicPortfolioChatRoute
+  ApiPublicUnsubscribeRoute: typeof ApiPublicUnsubscribeRoute
+  ApiWebhooksSanityArticlePublishedRoute: typeof ApiWebhooksSanityArticlePublishedRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -364,6 +391,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPortfolioChatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/unsubscribe': {
+      id: '/api/public/unsubscribe'
+      path: '/api/public/unsubscribe'
+      fullPath: '/api/public/unsubscribe'
+      preLoaderRoute: typeof ApiPublicUnsubscribeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/webhooks/sanity-article-published': {
+      id: '/api/webhooks/sanity-article-published'
+      path: '/api/webhooks/sanity-article-published'
+      fullPath: '/api/webhooks/sanity-article-published'
+      preLoaderRoute: typeof ApiWebhooksSanityArticlePublishedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -406,6 +447,9 @@ const rootRouteChildren: RootRouteChildren = {
   AskThreadIdRoute: AskThreadIdRoute,
   AskIndexRoute: AskIndexRoute,
   ApiPublicPortfolioChatRoute: ApiPublicPortfolioChatRoute,
+  ApiPublicUnsubscribeRoute: ApiPublicUnsubscribeRoute,
+  ApiWebhooksSanityArticlePublishedRoute:
+    ApiWebhooksSanityArticlePublishedRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
