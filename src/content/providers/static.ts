@@ -325,7 +325,7 @@ export const projectsData: Project[] = [
     },
     summary:
       "An artisanal culinary storefront and online ordering platform featuring interactive menu curation, cart drawer management, and live order tracking.",
-    url: "https://sushi-website-rust.vercel.app",
+    url: "https://sushi-website-rust.vercel.app/meals",
     githubUrl: "https://github.com/malik825/sushi-craft",
     stack: ["SvelteKit", "Svelte 5", "TypeScript", "Prisma", "PostgreSQL", "Tailwind CSS"],
     tone: "ink",

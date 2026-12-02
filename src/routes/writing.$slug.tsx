@@ -7,6 +7,7 @@ import { ReadingProgress } from "@/components/site/ReadingProgress";
 import { WritingEngagement } from "@/components/site/WritingEngagement";
 import { FadeUp } from "@/components/motion/FadeUp";
 import { formatDate, getArticle, getArticles, getProject, site } from "@/content";
+import { countArticleWords, parseArticleBlocks } from "@/lib/article-blocks";
 import { ProjectVisual } from "@/components/site/ProjectVisual";
 import { getOptimizedImageUrl, getSanitySrcSet } from "@/lib/images";
 import { buildPageMeta, PERSON_ID, SITE_NAME, SITE_URL } from "@/lib/seo";
@@ -19,7 +20,6 @@ import {
   ArrowRight,
   ListChecks,
   Bot,
-  Bookmark,
   MessageSquare,
   ListTree,
   Quote,
@@ -57,11 +57,39 @@ function formatReadingTime(value?: string): string {
   return `${trimmed} min read`;
 }
 
-/** Lightweight inline formatter for *italics*, **bold**, and `inline code` inside CMS paragraphs. */
+/** Lightweight inline formatter for [links](href), *italics*, **bold**, and `inline code` inside CMS paragraphs. */
 function renderInlineText(text: string) {
-  const tokenRegex = /(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g;
+  const tokenRegex = /(\[[^\]]+\]\([^)]+\)|\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g;
   const parts = text.split(tokenRegex);
   return parts.map((part, i) => {
+    if (part.startsWith("[") && part.includes("](") && part.endsWith(")")) {
+      const splitIdx = part.indexOf("](");
+      const label = part.slice(1, splitIdx);
+      const href = part.slice(splitIdx + 2, -1).trim();
+      const linkClass =
+        "font-medium text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-primary transition-colors";
+      if (href.startsWith("/") && !href.startsWith("//")) {
+        return (
+          <Link key={i} to={href as never} className={linkClass}>
+            {label}
+          </Link>
+        );
+      }
+      if (href.startsWith("https://") || href.startsWith("http://")) {
+        return (
+          <a
+            key={i}
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={linkClass}
+          >
+            {label}
+          </a>
+        );
+      }
+      return <Fragment key={i}>{label}</Fragment>;
+    }
     if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
       return (
         <strong key={i} className="font-semibold text-foreground">
@@ -300,12 +328,12 @@ function ArticlePage() {
 
   const wordCount = useMemo(() => {
     const sectionWords = normalizedSections.reduce(
-      (acc, s) => acc + s.paragraphs.join(" ").split(/\s+/).filter(Boolean).length,
+      (acc, s) => acc + countArticleWords(s.paragraphs),
       0,
     );
     const introWords =
       normalizedSections.length === 0 || hasDistinctIntro
-        ? introParagraphs.join(" ").split(/\s+/).filter(Boolean).length
+        ? countArticleWords(introParagraphs)
         : 0;
     return sectionWords + introWords;
   }, [normalizedSections, introParagraphs, hasDistinctIntro]);
@@ -337,9 +365,9 @@ function ArticlePage() {
     <Page>
       <ReadingProgress />
 
-      <div className="container-site max-w-7xl pt-10 sm:pt-14 pb-24">
-        {/* Mobile / Top Header Breadcrumb */}
-        <div className="mb-8 flex items-center justify-between border-b border-border/50 pb-4">
+      <div className="container-site max-w-6xl pt-8 sm:pt-12 pb-24">
+        {/* Top Breadcrumb Bar */}
+        <div className="mb-6 sm:mb-8 flex items-center justify-between border-b border-border/50 pb-4">
           <Link
             to="/writing"
             className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-muted-foreground transition-colors hover:text-foreground group"
@@ -357,65 +385,165 @@ function ArticlePage() {
           </Link>
         </div>
 
-        {/* 3-Column Editorial Dossier Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-[15.5rem_1fr] xl:grid-cols-[16.5rem_minmax(0,1fr)_18rem] gap-10 xl:gap-14 items-start">
-          
-          {/* ================= LEFT STICKY RAIL (Metadata, Scroll-Spy ToC, Share) ================= */}
-          <aside className="hidden lg:flex lg:flex-col sticky top-24 max-h-[calc(100vh-7.5rem)] overflow-y-auto pr-1 space-y-5">
-            {/* Compact Author & Telemetry Capsule */}
-            <div className="rounded-2xl border border-border/70 bg-card/40 p-4 space-y-3.5">
-              <div className="flex items-center gap-3">
-                {a.author?.image ? (
-                  <img
-                    src={getOptimizedImageUrl(a.author.image, 160, 80)}
-                    alt={a.author.name}
-                    className="size-9 rounded-full object-cover border border-primary/25 shadow-xs shrink-0"
-                    loading="eager"
-                    decoding="async"
-                  />
-                ) : (
-                  <div className="flex size-9 items-center justify-center rounded-full bg-primary/15 text-primary font-bold text-xs border border-primary/20 shrink-0">
-                    {a.author?.name ? a.author.name.slice(0, 2).toUpperCase() : "SM"}
-                  </div>
-                )}
-                <div className="min-w-0">
-                  <p className="font-sans font-semibold text-foreground text-sm leading-tight truncate">
-                    {a.author?.name || site.name}
-                  </p>
-                  <p className="text-[11px] text-muted-foreground mt-0.5 truncate">
-                    {a.author?.role || site.role}
-                  </p>
-                </div>
-              </div>
+        {/* Split Editorial Hero Header */}
+        <header className="space-y-6">
+          <div
+            className={
+              a.image
+                ? "grid grid-cols-1 lg:grid-cols-[1.15fr_1fr] gap-8 lg:gap-10 items-center pb-8 border-b border-border/60"
+                : "max-w-4xl pb-8 border-b border-border/60"
+            }
+          >
+            <div className="space-y-5 min-w-0">
+              <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-normal tracking-tight text-foreground leading-[1.12]">
+                {a.title}
+              </h1>
 
-              <div className="grid grid-cols-2 gap-2 border-t border-border/50 pt-3">
-                <div>
-                  <span className="block font-mono text-[9.5px] uppercase tracking-wider text-muted-foreground/75">
-                    Published
-                  </span>
-                  <span className="mt-0.5 block text-xs font-medium text-foreground">
-                    {formatDate(a.date)}
-                  </span>
+              <p className="text-base sm:text-lg leading-relaxed text-muted-foreground font-sans">
+                {renderInlineText(a.excerpt)}
+              </p>
+
+              {/* Compact Author, Telemetry & Share Bar */}
+              <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-border/50">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2">
+                  <div className="flex items-center gap-2.5">
+                    {a.author?.image ? (
+                      <img
+                        src={getOptimizedImageUrl(a.author.image, 160, 80)}
+                        alt={a.author.name}
+                        className="size-8 rounded-full object-cover border border-primary/25 shadow-xs shrink-0"
+                        loading="eager"
+                        decoding="async"
+                      />
+                    ) : (
+                      <div className="flex size-8 items-center justify-center rounded-full bg-primary/15 text-primary font-bold text-xs border border-primary/20 shrink-0">
+                        {a.author?.name ? a.author.name.slice(0, 2).toUpperCase() : "SM"}
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <p className="font-sans font-semibold text-foreground text-xs leading-tight">
+                        {a.author?.name || site.name}
+                      </p>
+                      <p className="text-[11px] text-muted-foreground mt-0.5">
+                        {a.author?.role || site.role}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="hidden sm:block h-4 w-px bg-border/60" aria-hidden="true" />
+
+                  <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-muted-foreground">
+                    <span>{formatDate(a.date)}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="inline-flex items-center gap-1">
+                      <Clock className="size-3 shrink-0" aria-hidden />
+                      {formattedReadTime}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span>{wordCount.toLocaleString()} words</span>
+                  </div>
                 </div>
-                <div>
-                  <span className="block font-mono text-[9.5px] uppercase tracking-wider text-muted-foreground/75">
-                    Read Time
-                  </span>
-                  <span className="mt-0.5 block text-xs font-medium text-foreground">
-                    {formattedReadTime}
-                  </span>
-                </div>
-                <div className="col-span-2 pt-1 flex items-center justify-between border-t border-border/40">
-                  <span className="font-mono text-[9.5px] uppercase tracking-wider text-muted-foreground/75">
-                    Volume
-                  </span>
-                  <span className="font-mono text-[11px] font-medium text-foreground/85">
-                    {wordCount.toLocaleString()} words
-                  </span>
+
+                <div className="flex items-center gap-1.5 pt-2">
+                  <Share2 className="size-3.5 text-muted-foreground mr-0.5 hidden sm:inline shrink-0" aria-hidden />
+                  <button
+                    type="button"
+                    onClick={handleCopyLink}
+                    className="inline-flex items-center justify-center gap-1 rounded-full border border-border/70 bg-background/70 px-2.5 py-1 text-[11px] font-medium text-muted-foreground hover:border-primary/40 hover:text-foreground transition-colors cursor-pointer"
+                    title="Copy link to essay"
+                  >
+                    {copied ? <Check className="size-3 text-emerald-500" /> : <Copy className="size-3" />}
+                    <span>{copied ? "Copied" : "Copy"}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={shareOnTwitter}
+                    className="inline-flex items-center justify-center rounded-full border border-border/70 bg-background/70 px-2.5 py-1 text-[11px] font-medium text-muted-foreground hover:border-primary/40 hover:text-foreground transition-colors cursor-pointer"
+                    title="Share on X / Twitter"
+                  >
+                    <span>X</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={shareOnLinkedIn}
+                    className="inline-flex items-center justify-center rounded-full border border-border/70 bg-background/70 px-2.5 py-1 text-[11px] font-medium text-muted-foreground hover:border-primary/40 hover:text-foreground transition-colors cursor-pointer"
+                    title="Share on LinkedIn"
+                  >
+                    <span>LinkedIn</span>
+                  </button>
                 </div>
               </div>
             </div>
 
+            {a.image && (
+              <figure className="overflow-hidden rounded-2xl border border-border/80 bg-muted/20 shadow-sm aspect-[16/9]">
+                <img
+                  src={getOptimizedImageUrl(a.image, 1200, 84)}
+                  srcSet={getSanitySrcSet(a.image)}
+                  sizes="(max-width: 1024px) 100vw, 520px"
+                  alt={a.title}
+                  className="h-full w-full object-cover"
+                  loading="eager"
+                  decoding="async"
+                />
+              </figure>
+            )}
+          </div>
+
+          {/* Mobile / Tablet Collapsible Table of Contents */}
+          {tocItems.length > 0 && (
+            <div className="lg:hidden mt-6 rounded-2xl border border-border/70 bg-card/40 overflow-hidden">
+              <button
+                type="button"
+                onClick={() => setMobileTocOpen((prev) => !prev)}
+                aria-expanded={mobileTocOpen}
+                className="flex w-full items-center justify-between px-4 py-3 text-left text-xs font-mono uppercase tracking-wider text-foreground cursor-pointer"
+              >
+                <span className="flex items-center gap-2">
+                  <ListTree className="size-3.5 text-primary" />
+                  <span>On This Page ({tocItems.length})</span>
+                </span>
+                <ChevronDown
+                  className={`size-4 text-muted-foreground transition-transform duration-200 ${
+                    mobileTocOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+              {mobileTocOpen && (
+                <nav className="border-t border-border/50 px-3 py-2 space-y-0.5">
+                  {tocItems.map((item) => {
+                    const isActive = activeSectionId === item.id;
+                    return (
+                      <a
+                        key={item.id}
+                        href={`#${item.id}`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          scrollToSection(item.id);
+                        }}
+                        className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-sans transition-colors ${
+                          isActive
+                            ? "bg-primary/10 text-foreground font-semibold"
+                            : "text-muted-foreground hover:text-foreground"
+                        }`}
+                      >
+                        <span className="font-mono text-[11px] text-primary/80 w-5 shrink-0">
+                          {item.number ?? "★"}
+                        </span>
+                        <span className="leading-snug">{item.label}</span>
+                      </a>
+                    );
+                  })}
+                </nav>
+              )}
+            </div>
+          )}
+        </header>
+
+        {/* 2-Column Magazine Layout: Left Sticky Rail + Wide Reading Body */}
+        <div className="mt-10 sm:mt-12 grid grid-cols-1 lg:grid-cols-[17.5rem_minmax(0,1fr)] xl:grid-cols-[19rem_minmax(0,1fr)] gap-12 xl:gap-16 items-start">
+          {/* ================= LEFT STICKY RAIL (ToC, Case Study & AI Assistant) ================= */}
+          <aside className="hidden lg:flex lg:flex-col sticky top-24 max-h-[calc(100vh-7.5rem)] overflow-y-auto pr-1 space-y-5">
             {/* Table of Contents with Live Scroll-Spy Active Indicator */}
             {tocItems.length > 0 && (
               <div className="rounded-2xl border border-border/70 bg-card/35 p-4">
@@ -463,7 +591,6 @@ function ArticlePage() {
                                 : "text-muted-foreground hover:bg-muted/40 hover:text-foreground"
                             }`}
                           >
-                            {/* Sliding Active Indicator Bar */}
                             {isActive ? (
                               <motion.span
                                 layoutId="toc-active-indicator"
@@ -518,320 +645,6 @@ function ArticlePage() {
               </div>
             )}
 
-            {/* Compact Share Action Row */}
-            <div className="rounded-2xl border border-border/60 bg-card/25 p-3">
-              <p className="flex items-center gap-1.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-muted-foreground/80 font-semibold mb-2 px-0.5">
-                <Share2 className="size-3 text-primary/75" />
-                <span>Share Essay</span>
-              </p>
-              <div className="grid grid-cols-3 gap-1.5">
-                <button
-                  type="button"
-                  onClick={handleCopyLink}
-                  className="inline-flex items-center justify-center gap-1 rounded-lg border border-border/70 bg-background/70 px-2 py-1.5 text-[11px] font-medium text-muted-foreground hover:border-primary/40 hover:text-foreground transition-colors cursor-pointer"
-                  title="Copy link to essay"
-                >
-                  {copied ? <Check className="size-3 text-emerald-500" /> : <Copy className="size-3" />}
-                  <span>{copied ? "Copied" : "Copy"}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={shareOnTwitter}
-                  className="inline-flex items-center justify-center gap-1 rounded-lg border border-border/70 bg-background/70 px-2 py-1.5 text-[11px] font-medium text-muted-foreground hover:border-primary/40 hover:text-foreground transition-colors cursor-pointer"
-                  title="Share on X / Twitter"
-                >
-                  <span>X</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={shareOnLinkedIn}
-                  className="inline-flex items-center justify-center gap-1 rounded-lg border border-border/70 bg-background/70 px-2 py-1.5 text-[11px] font-medium text-muted-foreground hover:border-primary/40 hover:text-foreground transition-colors cursor-pointer"
-                  title="Share on LinkedIn"
-                >
-                  <span>LinkedIn</span>
-                </button>
-              </div>
-            </div>
-          </aside>
-
-          {/* ================= CENTER COLUMN (Main Editorial Body) ================= */}
-          <article className="min-w-0 max-w-3xl">
-            {/* Header Standfirst & Title */}
-            <header className="space-y-6">
-              <div className="inline-flex items-center gap-2 text-xs font-mono text-muted-foreground">
-                <Bookmark className="size-3.5 text-primary" />
-                <span>Field Note & Architectural Essay</span>
-              </div>
-
-              <h1 className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-[2.75rem] font-normal tracking-tight text-foreground leading-[1.12]">
-                {a.title}
-              </h1>
-
-              <p className="text-lg sm:text-xl leading-relaxed text-muted-foreground font-sans">
-                {renderInlineText(a.excerpt)}
-              </p>
-
-              {/* Mobile / Tablet Telemetry Row */}
-              <div className="flex lg:hidden flex-wrap items-center justify-between gap-3 border-y border-border/60 py-3 text-xs font-mono text-muted-foreground">
-                <span>{formatDate(a.date)}</span>
-                <span>·</span>
-                <span className="flex items-center gap-1">
-                  <Clock className="size-3" />
-                  {formattedReadTime}
-                </span>
-                <span>·</span>
-                <span>{wordCount.toLocaleString()} words</span>
-              </div>
-
-              {/* Mobile Collapsible Table of Contents */}
-              {tocItems.length > 0 && (
-                <div className="lg:hidden rounded-2xl border border-border/70 bg-card/40 overflow-hidden">
-                  <button
-                    type="button"
-                    onClick={() => setMobileTocOpen((prev) => !prev)}
-                    aria-expanded={mobileTocOpen}
-                    className="flex w-full items-center justify-between px-4 py-3 text-left text-xs font-mono uppercase tracking-wider text-foreground cursor-pointer"
-                  >
-                    <span className="flex items-center gap-2">
-                      <ListTree className="size-3.5 text-primary" />
-                      <span>On This Page ({tocItems.length})</span>
-                    </span>
-                    <ChevronDown
-                      className={`size-4 text-muted-foreground transition-transform duration-200 ${
-                        mobileTocOpen ? "rotate-180" : ""
-                      }`}
-                    />
-                  </button>
-                  {mobileTocOpen && (
-                    <nav className="border-t border-border/50 px-3 py-2 space-y-0.5">
-                      {tocItems.map((item) => {
-                        const isActive = activeSectionId === item.id;
-                        return (
-                          <a
-                            key={item.id}
-                            href={`#${item.id}`}
-                            onClick={(e) => {
-                              e.preventDefault();
-                              scrollToSection(item.id);
-                            }}
-                            className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-sans transition-colors ${
-                              isActive
-                                ? "bg-primary/10 text-foreground font-semibold"
-                                : "text-muted-foreground hover:text-foreground"
-                            }`}
-                          >
-                            <span className="font-mono text-[11px] text-primary/80 w-5 shrink-0">
-                              {item.number ?? "★"}
-                            </span>
-                            <span className="leading-snug">{item.label}</span>
-                          </a>
-                        );
-                      })}
-                    </nav>
-                  )}
-                </div>
-              )}
-            </header>
-
-            {/* Feature Cover Image */}
-            {a.image && (
-              <figure className="my-10 overflow-hidden rounded-2xl sm:rounded-3xl border border-border/80 shadow-sm aspect-[16/9] bg-muted/20">
-                <img
-                  src={getOptimizedImageUrl(a.image, 1200, 80)}
-                  srcSet={getSanitySrcSet(a.image)}
-                  sizes="(max-width: 1024px) 100vw, 840px"
-                  alt={a.title}
-                  className="h-full w-full object-cover"
-                  loading="eager"
-                  decoding="async"
-                />
-              </figure>
-            )}
-
-            {/* Distinct Editorial Introduction (when body introduces structured sections) */}
-            {hasDistinctIntro && (
-              <section id="introduction" className="scroll-mt-28 mt-10">
-                <div className="space-y-5 text-[16.5px] sm:text-[17.5px] leading-[1.82] text-foreground/85 font-sans">
-                  {introParagraphs.map((p, idx) => (
-                    <p
-                      key={idx}
-                      className={
-                        idx === 0
-                          ? "first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:font-display first-letter:text-[3.25rem] first-letter:font-medium first-letter:leading-[0.82] first-letter:text-primary"
-                          : ""
-                      }
-                    >
-                      {renderInlineText(p)}
-                    </p>
-                  ))}
-                </div>
-                <div className="my-12 flex items-center justify-center gap-3 text-muted-foreground/40" aria-hidden="true">
-                  <span className="h-px w-12 bg-border/80" />
-                  <span className="font-mono text-xs tracking-[0.4em]">···</span>
-                  <span className="h-px w-12 bg-border/80" />
-                </div>
-              </section>
-            )}
-
-            {/* Structured Sections or Fallback Paragraphs */}
-            {normalizedSections.length > 0 ? (
-              <div className={hasDistinctIntro ? "space-y-16" : "mt-10 space-y-16"}>
-                {normalizedSections.map((sec, secIdx) => (
-                  <section key={sec.id} id={sec.id} className="scroll-mt-28 space-y-6">
-                    <div className="border-b border-border/50 pb-4">
-                      <h2 className="mt-1.5 font-display text-2xl sm:text-[1.95rem] font-medium tracking-tight text-foreground leading-[1.2]">
-                        {sec.title}
-                      </h2>
-                    </div>
-
-                    <div className="space-y-5 text-[16.5px] sm:text-[17.5px] leading-[1.82] text-foreground/85 font-sans">
-                      {sec.paragraphs.map((p, pIdx) => (
-                        <p
-                          key={pIdx}
-                          className={
-                            !hasDistinctIntro && secIdx === 0 && pIdx === 0
-                              ? "first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:font-display first-letter:text-[3.25rem] first-letter:font-medium first-letter:leading-[0.82] first-letter:text-primary"
-                              : ""
-                          }
-                        >
-                          {renderInlineText(p)}
-                        </p>
-                      ))}
-                    </div>
-
-                    {/* Section Callout Box */}
-                    {sec.callout && sec.callout.text && (
-                      <aside className="my-7 rounded-2xl border border-primary/20 bg-primary/[0.04] p-5 sm:p-6">
-                        <div className="flex items-center gap-2 text-primary font-mono text-[11px] uppercase tracking-[0.15em] font-semibold mb-2.5">
-                          <span className="size-1.5 rounded-full bg-primary shrink-0" />
-                          <span>{sec.callout.label || "Key Insight"}</span>
-                        </div>
-                        <p className="text-[15px] sm:text-base text-foreground/90 leading-relaxed font-sans">
-                          {renderInlineText(sec.callout.text)}
-                        </p>
-                      </aside>
-                    )}
-
-                    {/* Section Pull Quote */}
-                    {sec.quote && (
-                      <blockquote className="my-8 rounded-2xl border border-border/70 bg-card/40 p-6 sm:p-7 shadow-xs">
-                        <Quote className="size-5 text-primary/45 mb-2.5" />
-                        <p className="font-display text-xl sm:text-[1.4rem] text-foreground italic leading-[1.4]">
-                          “{cleanQuote(sec.quote)}”
-                        </p>
-                        <cite className="mt-3.5 block text-xs font-mono text-muted-foreground not-italic">
-                          — {a.author?.name || "Sule Malik"}, Engineering Note
-                        </cite>
-                      </blockquote>
-                    )}
-                  </section>
-                ))}
-              </div>
-            ) : (
-              /* Fallback for articles with flat body paragraphs */
-              <div className="mt-10 space-y-6 text-[16.5px] sm:text-[17.5px] leading-[1.82] text-foreground/85 font-sans">
-                {introParagraphs.map((p, idx) => (
-                  <p
-                    key={idx}
-                    className={
-                      idx === 0
-                        ? "first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:font-display first-letter:text-[3.25rem] first-letter:font-medium first-letter:leading-[0.82] first-letter:text-primary"
-                        : ""
-                    }
-                  >
-                    {renderInlineText(p)}
-                  </p>
-                ))}
-              </div>
-            )}
-
-            {/* Key Takeaways Section */}
-            {a.takeaways && a.takeaways.length > 0 && (
-              <section id="key-takeaways" className="scroll-mt-28 mt-16 rounded-3xl border border-primary/30 bg-primary/[0.03] p-7 sm:p-9 shadow-sm">
-                <div className="flex items-center gap-2 text-primary text-xs font-mono uppercase tracking-widest font-semibold mb-5">
-                  <ListChecks className="size-4" />
-                  <span>Executive Takeaways & Heuristics</span>
-                </div>
-                <ul className="space-y-4">
-                  {a.takeaways.map((item, i) => (
-                    <li key={i} className="flex gap-3 text-base sm:text-lg text-foreground/90 items-start">
-                      <span className="font-mono text-primary font-bold text-sm shrink-0 pt-0.5">
-                        ✓
-                      </span>
-                      <span className="leading-relaxed">{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
-
-            {/* Tags */}
-            {a.tags && a.tags.length > 0 && (
-              <div className="mt-10 flex flex-wrap items-center gap-2 pt-6 border-t border-border/60">
-                <span className="text-xs font-mono text-muted-foreground mr-1">Filed under:</span>
-                {a.tags.map((t) => (
-                  <span
-                    key={t}
-                    className="inline-flex items-center gap-1 rounded-md border border-border/60 bg-muted/30 px-2.5 py-1 text-xs font-mono text-muted-foreground"
-                  >
-                    <Tag className="size-3" />
-                    {t}
-                  </span>
-                ))}
-              </div>
-            )}
-
-            {/* Author Bio Box */}
-            <div className="mt-16 rounded-3xl border border-border/80 bg-card/40 p-6 sm:p-8 md:p-9 shadow-xs">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 pb-5 border-b border-border/60">
-                <div className="flex items-center gap-4 sm:gap-5 min-w-0">
-                  {a.author?.image && (
-                    <img
-                      src={getOptimizedImageUrl(a.author.image, 160, 80)}
-                      alt={a.author.name}
-                      className="size-14 sm:size-16 rounded-2xl object-cover border border-border/80 shadow-xs shrink-0"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  )}
-                  <div className="min-w-0">
-                    <span className="text-[11px] font-mono uppercase tracking-widest text-primary font-medium">
-                      Written by
-                    </span>
-                    <h3 className="font-display text-xl sm:text-2xl font-medium text-foreground">
-                      {a.author?.name || "Sule Malik"}
-                    </h3>
-                    <p className="text-xs font-mono text-muted-foreground mt-0.5">
-                      {a.author?.role || "Software Engineer"}{a.author?.location ? ` · ${a.author.location}` : ""}
-                    </p>
-                  </div>
-                </div>
-
-                <Link
-                  to="/contact"
-                  className="inline-flex items-center justify-center whitespace-nowrap rounded-full bg-foreground px-5 py-2.5 text-xs font-medium text-background transition-opacity hover:opacity-90 shrink-0 self-start sm:self-center"
-                >
-                  Start a conversation →
-                </Link>
-              </div>
-
-              <p className="mt-5 text-sm sm:text-base text-muted-foreground leading-relaxed max-w-2xl">
-                {a.author?.bio ||
-                  "Product-minded software engineer specializing in React 19, TypeScript, React Native, and high-performance web systems."}
-              </p>
-            </div>
-
-            <div className="mt-10">
-              <WritingEngagement
-                source="article_page"
-                articleSlug={a.slug}
-                articleTitle={a.title}
-              />
-            </div>
-          </article>
-
-          {/* ================= RIGHT STICKY RAIL (Contextual Case Study & AI Probe) ================= */}
-          <aside className="hidden xl:block sticky top-28 space-y-6">
             {/* Connected Production Case Study */}
             {relatedProject ? (
               <div className="rounded-2xl border border-border/80 bg-card/40 p-4 space-y-3">
@@ -887,6 +700,298 @@ function ArticlePage() {
               </Link>
             </div>
           </aside>
+
+          {/* ================= PRIMARY READING COLUMN ================= */}
+          <article className="min-w-0 w-full">
+            {/* Distinct Editorial Introduction (when body introduces structured sections) */}
+            {hasDistinctIntro && (
+              <section id="introduction" className="scroll-mt-28">
+                <div className="space-y-5 text-[17px] sm:text-[18.5px] leading-[1.86] text-foreground/88 font-sans">
+                  {introParagraphs.map((p, idx) => (
+                    <p
+                      key={idx}
+                      className={
+                        idx === 0
+                          ? "first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:font-display first-letter:text-[3.25rem] first-letter:font-medium first-letter:leading-[0.82] first-letter:text-primary"
+                          : ""
+                      }
+                    >
+                      {renderInlineText(p)}
+                    </p>
+                  ))}
+                </div>
+                <div className="my-12 flex items-center justify-center gap-3 text-muted-foreground/40" aria-hidden="true">
+                  <span className="h-px w-12 bg-border/80" />
+                  <span className="font-mono text-xs tracking-[0.4em]">···</span>
+                  <span className="h-px w-12 bg-border/80" />
+                </div>
+              </section>
+            )}
+
+            {/* Structured Sections or Fallback Paragraphs */}
+            {normalizedSections.length > 0 ? (
+              <div className="space-y-16">
+                {normalizedSections.map((sec, secIdx) => (
+                  <section key={sec.id} id={sec.id} className="scroll-mt-28 space-y-6">
+                    <div className="border-b border-border/50 pb-4">
+                      <h2 className="mt-1.5 font-display text-2xl sm:text-[2.1rem] font-medium tracking-tight text-foreground leading-[1.18]">
+                        {sec.title}
+                      </h2>
+                    </div>
+
+                    <div className="space-y-5 text-[17px] sm:text-[18.5px] leading-[1.86] text-foreground/88 font-sans">
+                      {parseArticleBlocks(sec.paragraphs).map((block, blockIdx) => {
+                        if (block.type === "subheading") {
+                          return (
+                            <h3
+                              key={blockIdx}
+                              className="pt-3 font-display text-xl sm:text-[1.45rem] font-medium tracking-tight text-foreground leading-snug"
+                            >
+                              {renderInlineText(block.text)}
+                            </h3>
+                          );
+                        }
+                        if (block.type === "figure") {
+                          return (
+                            <figure
+                              key={blockIdx}
+                              className="my-8 overflow-hidden rounded-2xl border border-border/75 bg-card/30 shadow-xs"
+                            >
+                              <div className="aspect-[16/9] w-full overflow-hidden bg-muted/20">
+                                <img
+                                  src={getOptimizedImageUrl(block.src, 1400, 84)}
+                                  srcSet={getSanitySrcSet(block.src)}
+                                  sizes="(max-width: 1024px) 100vw, 840px"
+                                  alt={block.alt}
+                                  className="h-full w-full object-cover"
+                                  loading="lazy"
+                                  decoding="async"
+                                />
+                              </div>
+                              {block.caption ? (
+                                <figcaption className="border-t border-border/50 px-4 py-3 text-xs font-sans text-muted-foreground leading-relaxed">
+                                  {block.caption}
+                                </figcaption>
+                              ) : null}
+                            </figure>
+                          );
+                        }
+                        if (block.type === "ul") {
+                          return (
+                            <ul
+                              key={blockIdx}
+                              className="my-4 space-y-2.5 pl-5 list-disc marker:text-primary/70"
+                            >
+                              {block.items.map((item, i) => (
+                                <li key={i} className="pl-1 leading-[1.78]">
+                                  {renderInlineText(item)}
+                                </li>
+                              ))}
+                            </ul>
+                          );
+                        }
+                        if (block.type === "ol") {
+                          return (
+                            <ol
+                              key={blockIdx}
+                              className="my-4 space-y-2.5 pl-5 list-decimal marker:font-mono marker:text-xs marker:font-semibold marker:text-primary"
+                            >
+                              {block.items.map((item, i) => (
+                                <li key={i} className="pl-1 leading-[1.78]">
+                                  {renderInlineText(item)}
+                                </li>
+                              ))}
+                            </ol>
+                          );
+                        }
+                        return (
+                          <p
+                            key={blockIdx}
+                            className={
+                              !hasDistinctIntro && secIdx === 0 && blockIdx === 0
+                                ? "first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:font-display first-letter:text-[3.25rem] first-letter:font-medium first-letter:leading-[0.82] first-letter:text-primary"
+                                : ""
+                            }
+                          >
+                            {renderInlineText(block.text)}
+                          </p>
+                        );
+                      })}
+                    </div>
+
+                    {/* Section Callout Box */}
+                    {sec.callout && sec.callout.text && (
+                      <aside className="my-7 rounded-2xl border border-primary/20 bg-primary/[0.04] p-5 sm:p-6">
+                        <div className="flex items-center gap-2 text-primary font-mono text-[11px] uppercase tracking-[0.15em] font-semibold mb-2.5">
+                          <span className="size-1.5 rounded-full bg-primary shrink-0" />
+                          <span>{sec.callout.label || "Key Insight"}</span>
+                        </div>
+                        <p className="text-[15px] sm:text-base text-foreground/90 leading-relaxed font-sans">
+                          {renderInlineText(sec.callout.text)}
+                        </p>
+                      </aside>
+                    )}
+
+                    {/* Section Pull Quote */}
+                    {sec.quote && (
+                      <blockquote className="my-8 rounded-2xl border border-border/70 bg-card/40 p-6 sm:p-7 shadow-xs">
+                        <Quote className="size-5 text-primary/45 mb-2.5" />
+                        <p className="font-display text-xl sm:text-[1.4rem] text-foreground italic leading-[1.4]">
+                          “{cleanQuote(sec.quote)}”
+                        </p>
+                        <cite className="mt-3.5 block text-xs font-mono text-muted-foreground not-italic">
+                          — {a.author?.name || "Sule Malik"}, Engineering Note
+                        </cite>
+                      </blockquote>
+                    )}
+                  </section>
+                ))}
+              </div>
+            ) : (
+              /* Fallback for articles with flat body paragraphs */
+              <div className="space-y-6 text-[17px] sm:text-[18.5px] leading-[1.86] text-foreground/88 font-sans">
+                {introParagraphs.map((p, idx) => (
+                  <p
+                    key={idx}
+                    className={
+                      idx === 0
+                        ? "first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:font-display first-letter:text-[3.25rem] first-letter:font-medium first-letter:leading-[0.82] first-letter:text-primary"
+                        : ""
+                    }
+                  >
+                    {renderInlineText(p)}
+                  </p>
+                ))}
+              </div>
+            )}
+
+            {/* Key Takeaways Section */}
+            {a.takeaways && a.takeaways.length > 0 && (
+              <section id="key-takeaways" className="scroll-mt-28 mt-16 rounded-3xl border border-primary/30 bg-primary/[0.03] p-7 sm:p-9 shadow-sm">
+                <div className="flex items-center gap-2 text-primary text-xs font-mono uppercase tracking-widest font-semibold mb-5">
+                  <ListChecks className="size-4" />
+                  <span>Executive Takeaways & Heuristics</span>
+                </div>
+                <ul className="space-y-4">
+                  {a.takeaways.map((item, i) => (
+                    <li key={i} className="flex gap-3 text-base sm:text-lg text-foreground/90 items-start">
+                      <span className="font-mono text-primary font-bold text-sm shrink-0 pt-0.5">
+                        ✓
+                      </span>
+                      <span className="leading-relaxed">{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {/* Tags */}
+            {a.tags && a.tags.length > 0 && (
+              <div className="mt-10 flex flex-wrap items-center gap-2 pt-6 border-t border-border/60">
+                <span className="text-xs font-mono text-muted-foreground mr-1">Filed under:</span>
+                {a.tags.map((t) => (
+                  <span
+                    key={t}
+                    className="inline-flex items-center gap-1 rounded-md border border-border/60 bg-muted/30 px-2.5 py-1 text-xs font-mono text-muted-foreground"
+                  >
+                    <Tag className="size-3" />
+                    {t}
+                  </span>
+                ))}
+              </div>
+            )}
+
+            {/* Responsive Production Case Study Conversion Card (Mobile / Tablet) */}
+            {relatedProject ? (
+              <div className="lg:hidden mt-12 rounded-2xl border border-border/80 bg-card/40 p-5 sm:p-6 space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-widest text-primary font-semibold">
+                    <Layers className="size-3.5" />
+                    <span>Production Case Study</span>
+                  </div>
+                  {relatedProject.metric && (
+                    <span className="font-mono text-xs font-bold text-primary">
+                      {relatedProject.metric.value}
+                    </span>
+                  )}
+                </div>
+                <div className="grid gap-5 sm:grid-cols-[13rem_1fr] sm:items-center">
+                  <div className="overflow-hidden rounded-xl border border-border/60 aspect-[16/10] bg-muted/20">
+                    <ProjectVisual project={relatedProject} eager={false} className="border-0" />
+                  </div>
+                  <div className="min-w-0 space-y-2.5">
+                    <p className="text-[11px] font-mono text-muted-foreground">
+                      {relatedProject.category}
+                    </p>
+                    <h3 className="font-display text-xl font-medium text-foreground leading-snug">
+                      {relatedProject.title}
+                    </h3>
+                    <p className="text-sm text-muted-foreground leading-relaxed line-clamp-2">
+                      {relatedProject.summary}
+                    </p>
+                    <div className="pt-1">
+                      <Link
+                        to="/work/$slug"
+                        params={{ slug: relatedProject.slug }}
+                        className="inline-flex items-center justify-center gap-1.5 rounded-full border border-border bg-background px-4 py-2 text-xs font-medium text-foreground transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground"
+                      >
+                        <span>Explore Case Study</span>
+                        <ArrowRight className="size-3" />
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ) : null}
+
+            {/* Author Bio Box */}
+            <div className="mt-16 rounded-3xl border border-border/80 bg-card/40 p-6 sm:p-8 md:p-9 shadow-xs">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 pb-5 border-b border-border/60">
+                <div className="flex items-center gap-4 sm:gap-5 min-w-0">
+                  {a.author?.image && (
+                    <img
+                      src={getOptimizedImageUrl(a.author.image, 160, 80)}
+                      alt={a.author.name}
+                      className="size-14 sm:size-16 rounded-2xl object-cover border border-border/80 shadow-xs shrink-0"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  )}
+                  <div className="min-w-0">
+                    <span className="text-[11px] font-mono uppercase tracking-widest text-primary font-medium">
+                      Written by
+                    </span>
+                    <h3 className="font-display text-xl sm:text-2xl font-medium text-foreground">
+                      {a.author?.name || "Sule Malik"}
+                    </h3>
+                    <p className="text-xs font-mono text-muted-foreground mt-0.5">
+                      {a.author?.role || "Software Engineer"}{a.author?.location ? ` · ${a.author.location}` : ""}
+                    </p>
+                  </div>
+                </div>
+
+                <Link
+                  to="/contact"
+                  className="inline-flex items-center justify-center whitespace-nowrap rounded-full bg-foreground px-5 py-2.5 text-xs font-medium text-background transition-opacity hover:opacity-90 shrink-0 self-start sm:self-center"
+                >
+                  Start a conversation →
+                </Link>
+              </div>
+
+              <p className="mt-5 text-sm sm:text-base text-muted-foreground leading-relaxed max-w-2xl">
+                {a.author?.bio ||
+                  "Product-minded software engineer specializing in React 19, TypeScript, React Native, and high-performance web systems."}
+              </p>
+            </div>
+
+            <div className="mt-10">
+              <WritingEngagement
+                source="article_page"
+                articleSlug={a.slug}
+                articleTitle={a.title}
+              />
+            </div>
+          </article>
         </div>
 
         {/* Read Next Recommendations Footer */}
@@ -898,7 +1003,7 @@ function ArticlePage() {
                   Continue Reading
                 </span>
                 <h3 className="font-display text-2xl font-normal text-foreground mt-1">
-                  Further Field Notes & Essays
+                  More essays
                 </h3>
               </div>
               <Link to="/writing" className="text-xs font-mono text-primary hover:underline">
