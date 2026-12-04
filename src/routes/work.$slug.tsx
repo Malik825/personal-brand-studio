@@ -115,7 +115,7 @@ function CaseStudy() {
             </p>
 
             {/* Live Website & Source Code Actions */}
-            {(p.url || p.githubUrl) && (
+            {(p.url || p.caseStudyUrl || p.githubUrl) && (
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 {p.url && (
                   <a
@@ -134,6 +134,25 @@ function CaseStudy() {
                   >
                     <span>Visit live website</span>
                     <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </a>
+                )}
+                {p.caseStudyUrl && (
+                  <a
+                    href={p.caseStudyUrl}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    onClick={() =>
+                      trackEvent("outbound_project_clicked", {
+                        project: p.title,
+                        type: "webaddict_case_study",
+                        url: p.caseStudyUrl,
+                      })
+                    }
+                    className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-card/60 px-4 py-2 text-xs font-medium text-foreground transition-all duration-200 hover:border-foreground/30 hover:bg-card group"
+                    aria-label={`Read detailed case study for ${p.title} on WebAddict (opens in a new tab)`}
+                  >
+                    <span>Full case study on WebAddict</span>
+                    <ArrowUpRight className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 text-muted-foreground group-hover:text-foreground" />
                   </a>
                 )}
                 {p.githubUrl && (

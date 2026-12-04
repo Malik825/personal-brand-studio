@@ -30,12 +30,12 @@ export const Route = createFileRoute("/writing/")({
   },
   head: () => {
     const seo = buildPageMeta({
-      title: "Engineering Articles & Frontend Notes | Sule Malik",
+      title: "Writing & Engineering Insights | Sule Malik",
       description:
-        "Articles by Sule Malik on frontend engineering, React architecture, web usability, API integrations, and building maintainable digital products.",
+        "Essays and reflections by Sule Malik on product thinking, software engineering, usability, and lessons from building real digital products.",
       path: "/writing",
       type: "website",
-      imageAlt: "Engineering Articles & Frontend Notes by Sule Malik",
+      imageAlt: "Writing & Engineering Insights by Sule Malik",
     });
 
     return {

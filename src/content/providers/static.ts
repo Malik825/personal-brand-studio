@@ -271,6 +271,7 @@ export const projectsData: Project[] = [
     summary:
       "Full-stack commerce platform and Supabase-backed admin dashboard for Phenson Lumber Furniture Co. Ltd in Accra, unifying custom furniture manufacturing, industrial woodworking machinery catalogs, and quote workflows.",
     url: "https://www.phensonlumber.com/",
+    caseStudyUrl: "https://www.webaddict.me/projects/phensolumber",
     stack: ["TanStack Start", "React 19", "TypeScript", "Tailwind CSS", "Supabase"],
     tone: "sand",
     challenge:
@@ -302,6 +303,7 @@ export const projectsData: Project[] = [
     summary:
       "A comprehensive personal operating system tracking engineering goals, learning progress, financial metrics, and daily reflection habits.",
     url: "https://life-compass-rose.vercel.app",
+    caseStudyUrl: "https://www.webaddict.me/projects/life-compass",
     githubUrl: "https://github.com/malik825/life-compass",
     stack: ["React 19", "TanStack Start", "TypeScript", "Tailwind CSS", "Supabase", "Recharts"],
     tone: "navy",
@@ -360,6 +362,7 @@ export const projectsData: Project[] = [
     summary:
       "A learning management and SaaS platform built for organisations that need to deliver structured training at scale.",
     url: "https://cylynk.com",
+    caseStudyUrl: "https://www.webaddict.me/projects/cyberlynk",
     stack: ["Angular", "TypeScript", "REST APIs"],
     tone: "ink",
     challenge:
@@ -416,6 +419,7 @@ export const projectsData: Project[] = [
     summary:
       "A booking and business management platform helping beauty professionals manage appointments, services and clients.",
     url: "https://glovera.beauty",
+    caseStudyUrl: "https://www.webaddict.me/projects/glovera",
     stack: ["Next.js", "React", "TypeScript"],
     tone: "rose",
     challenge:
@@ -472,6 +476,7 @@ export const projectsData: Project[] = [
     summary:
       "A subscription-based sports analytics and prediction platform delivering algorithmic probability metrics, daily football insights, and automated membership tiers.",
     url: "https://a1-tipsdeck.com",
+    caseStudyUrl: "https://www.webaddict.me/projects/a1predictions",
     stack: ["React", "TypeScript", "Tailwind CSS", "Supabase", "Stripe"],
     tone: "navy",
     challenge:
@@ -531,6 +536,7 @@ export const projectsData: Project[] = [
     summary:
       "A recurring expense intelligence and subscription management platform tracking upcoming billing dates, cash burn rate, and eliminating zombie subscriptions.",
     url: "https://smartaura.app",
+    caseStudyUrl: "https://www.webaddict.me/projects/smartaura",
     githubUrl: "https://github.com/malik825/smart-aura-tracker",
     stack: ["React 19", "Next.js", "TypeScript", "Tailwind CSS", "Supabase", "Stripe"],
     tone: "navy",

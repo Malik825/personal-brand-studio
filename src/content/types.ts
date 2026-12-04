@@ -49,6 +49,7 @@ export type Project = {
   order?: number;
   featured?: boolean;
   url?: string | undefined;
+  caseStudyUrl?: string | undefined;
   githubUrl?: string | undefined;
   metric?: {
     value: string;

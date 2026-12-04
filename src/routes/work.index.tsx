@@ -30,12 +30,12 @@ export const Route = createFileRoute("/work/")({
   },
   head: () => {
     const seo = buildPageMeta({
-      title: "Software Engineering Projects & Case Studies | Sule Malik",
+      title: "Selected Work & Product Notes | Sule Malik",
       description:
-        "Explore web applications, SaaS platforms, dashboards, and e-commerce systems built by Sule Malik with React, Next.js, TypeScript and Angular.",
+        "A curated selection of web applications, mobile products, and digital commerce platforms shipped by Sule Malik, with links to full case studies on WebAddict.",
       path: "/work",
       type: "website",
-      imageAlt: "Software Engineering Projects & Case Studies by Sule Malik",
+      imageAlt: "Selected Work by Sule Malik",
     });
 
     return {

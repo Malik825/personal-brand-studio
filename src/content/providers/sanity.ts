@@ -117,6 +117,7 @@ export class SanityContentProvider implements ContentProvider {
         outcome,
         order,
         url,
+        caseStudyUrl,
         githubUrl,
         "image": image.asset->url,
         "imageAlt": image.alt
@@ -166,6 +167,7 @@ export class SanityContentProvider implements ContentProvider {
         approach,
         outcome,
         url,
+        caseStudyUrl,
         githubUrl,
         "image": image.asset->url,
         "imageAlt": image.alt

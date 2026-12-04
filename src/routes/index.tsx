@@ -139,8 +139,7 @@ function Home() {
                 <em className="italic">thinking.</em>
               </h1>
               <p className="mt-4 max-w-md text-sm sm:text-base leading-relaxed text-white/85">
-                A product-minded software engineer based in Asante Mampong, Ghana, architecting
-                high-performance web systems, fluid mobile apps, and scalable commerce platforms.
+                A product-minded software engineer based in Asante Mampong, Ghana, turning business problems into reliable web applications, mobile experiences, and digital commerce products.
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 <Link
@@ -214,7 +213,7 @@ function Home() {
               transition={{ duration: 0.7, delay: 0.56, ease: cinematicEase }}
               className="mt-6 max-w-xl text-base leading-relaxed text-foreground/85"
             >
-              I'm Sule Malik — a product-minded software engineer based in Asante Mampong, Ghana. I architect and engineer high-performance web systems, fluid mobile apps, and scalable digital commerce platforms that solve real business problems.
+              I'm Sule Malik — a product-minded software engineer based in Asante Mampong, Ghana. I turn real business problems into reliable, high-performance web applications, mobile experiences, and digital commerce products.
             </motion.p>
 
             <motion.ul

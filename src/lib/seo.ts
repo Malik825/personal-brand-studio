@@ -3,6 +3,7 @@
 // ---------------------------------------------------------------------------
 
 export const SITE_URL = "https://www.sulemalik.com";
+export const PORTFOLIO_URL = "https://www.webaddict.me";
 export const SITE_NAME = "Sule Malik";
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.png`;
 export const PERSON_IMAGE = `${SITE_URL}/images/profile.webp`;
@@ -10,12 +11,13 @@ export const PERSON_ID = `${SITE_URL}/#person`;
 export const WEBSITE_ID = `${SITE_URL}/#website`;
 
 export const VERIFIED_PROFILES = [
+  PORTFOLIO_URL,
   "https://www.linkedin.com/in/sule-malik-14a8501a9/",
   "https://github.com/malik825",
 ] as const;
 
 export const BRAND_DESCRIPTION =
-  "Sule Malik is a Software Engineer building scalable web applications and digital products with React, Next.js, TypeScript and Angular.";
+  "Sule Malik is a product-minded software engineer building reliable web applications, mobile experiences, and digital commerce products.";
 
 /** Strip lightweight inline markdown (*italic*, **bold**, `code`) and collapse whitespace. */
 export function stripMarkdown(text: string): string {

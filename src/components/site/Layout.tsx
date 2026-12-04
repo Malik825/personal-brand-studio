@@ -170,6 +170,15 @@ export function Footer() {
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-6 sm:gap-7 md:pr-48 lg:pr-56">
+          <a
+            href="https://www.webaddict.me"
+            target="_blank"
+            rel="noreferrer noopener"
+            className="inline-flex items-center gap-1.5 transition-colors duration-200 hover:text-primary"
+            aria-label="Engineering portfolio on WebAddict (opens in a new tab)"
+          >
+            <span>Portfolio</span>
+          </a>
           <EmailAction email={site.email} variant="inline" label="Email" />
           <a
             href={site.linkedin}

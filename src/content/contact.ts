@@ -7,7 +7,7 @@ export const contactCopy = {
   titlePrefix: "Let's work",
   titleEmphasis: "together.",
   subtitle:
-    "Share what you're building, whether it's a business website, custom web app, or an engineering role. No technical spec needed.",
+    "Connect professionally to discuss engineering roles, collaborations, or a product problem you're working through. Looking for structured project scoping and pricing? Visit webaddict.me.",
   directContact: {
     heading: "Direct email",
     primaryCta: "Email",

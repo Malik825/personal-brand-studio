@@ -46,7 +46,7 @@ export const Route = createFileRoute("/about")({
     const seo = buildPageMeta({
       title: "About Sule Malik | Product-minded Software Engineer",
       description:
-        "Learn about Sule Malik, a Frontend-focused Software Engineer building scalable SaaS, dashboards, and web apps with React, Next.js, TypeScript and Angular.",
+        "Sule Malik's background, engineering philosophy, and approach to usability, performance, and maintainable digital products.",
       path: "/about",
       type: "profile",
       image: PERSON_IMAGE,
