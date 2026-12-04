@@ -1,5 +1,6 @@
 import { QueryClient } from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
+import { NotFoundPage } from "@/components/site/NotFoundPage";
 import { routeTree } from "./routeTree.gen";
 
 export const getRouter = () => {
@@ -18,6 +19,7 @@ export const getRouter = () => {
     defaultPendingMs: 800,
     defaultPendingMinMs: 500,
     defaultPreloadStaleTime: 30_000,
+    defaultNotFoundComponent: NotFoundPage,
   });
 
   return router;

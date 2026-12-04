@@ -12,7 +12,6 @@ import {
   aboutContent as staticAbout,
   articlesData as staticArticles,
   experienceData as staticExperience,
-  projectsData as staticProjects,
   siteConfig as staticSite,
   testimonialsData as staticTestimonials,
 } from "./static";
@@ -59,7 +58,7 @@ export class SanityContentProvider implements ContentProvider {
       projectId,
       dataset,
       apiVersion,
-      useCdn: true,
+      useCdn: false,
     });
   }
 
@@ -131,24 +130,20 @@ export class SanityContentProvider implements ContentProvider {
           return true;
         });
         return unique.map((p) => {
-          const fallback = staticProjects.find((sp) => sp.slug === p.slug);
-          const image = p.image || fallback?.image;
-          const imageAlt = p.imageAlt || fallback?.imageAlt;
-          const { image: _image, imageAlt: _imageAlt, ...fields } = p;
+          const { image, imageAlt, ...fields } = p;
           return {
-            ...fallback,
             ...fields,
-            stack: Array.isArray(p.stack) && p.stack.length > 0 ? p.stack : (fallback?.stack || []),
-            approach: Array.isArray(p.approach) && p.approach.length > 0 ? p.approach : (fallback?.approach || []),
+            stack: Array.isArray(p.stack) ? p.stack : [],
+            approach: Array.isArray(p.approach) ? p.approach : [],
             ...(image ? { image } : {}),
             ...(imageAlt ? { imageAlt } : {}),
           };
         });
       }
-      return staticProjects;
+      return [];
     } catch (err) {
-      console.warn("[Sanity] Failed to fetch projects, falling back to static:", err);
-      return staticProjects;
+      console.warn("[Sanity] Failed to fetch projects:", err);
+      return [];
     }
   }
 
@@ -173,22 +168,20 @@ export class SanityContentProvider implements ContentProvider {
         "imageAlt": image.alt
       }`;
       const data = await this.client.fetch<Project | null>(query, { slug });
-      const fallback = staticProjects.find((p) => p.slug === slug);
       if (data) {
-        const image = data.image || fallback?.image;
-        const imageAlt = data.imageAlt || fallback?.imageAlt;
-        const { image: _image, imageAlt: _imageAlt, ...fields } = data;
+        const { image, imageAlt, ...fields } = data;
         return {
-          ...fallback,
           ...fields,
+          stack: Array.isArray(data.stack) ? data.stack : [],
+          approach: Array.isArray(data.approach) ? data.approach : [],
           ...(image ? { image } : {}),
           ...(imageAlt ? { imageAlt } : {}),
         };
       }
-      return fallback;
+      return undefined;
     } catch (err) {
-      console.warn(`[Sanity] Failed to fetch project "${slug}", falling back to static:`, err);
-      return staticProjects.find((p) => p.slug === slug);
+      console.warn(`[Sanity] Failed to fetch project "${slug}":`, err);
+      return undefined;
     }
   }
 

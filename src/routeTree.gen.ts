@@ -15,6 +15,7 @@ import { Route as ContactRouteImport } from './routes/contact'
 import { Route as LlmsFullDottxtRouteImport } from './routes/llms-full[.]txt'
 import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as SearchRouteImport } from './routes/search'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as WorkRouteImport } from './routes/work'
@@ -27,6 +28,7 @@ import { Route as WritingIndexRouteImport } from './routes/writing.index'
 import { Route as WritingSlugRouteImport } from './routes/writing.$slug'
 import { Route as ApiPublicArticleViewsRouteImport } from './routes/api.public.article-views'
 import { Route as ApiPublicPortfolioChatRouteImport } from './routes/api.public.portfolio-chat'
+import { Route as ApiPublicSearchRouteImport } from './routes/api.public.search'
 import { Route as ApiPublicUnsubscribeRouteImport } from './routes/api.public.unsubscribe'
 import { Route as ApiWebhooksSanityArticlePublishedRouteImport } from './routes/api.webhooks.sanity-article-published'
 
@@ -58,6 +60,11 @@ const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SearchRoute = SearchRouteImport.update({
+  id: '/search',
+  path: '/search',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -120,6 +127,11 @@ const ApiPublicPortfolioChatRoute = ApiPublicPortfolioChatRouteImport.update({
   path: '/api/public/portfolio-chat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicSearchRoute = ApiPublicSearchRouteImport.update({
+  id: '/api/public/search',
+  path: '/api/public/search',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicUnsubscribeRoute = ApiPublicUnsubscribeRouteImport.update({
   id: '/api/public/unsubscribe',
   path: '/api/public/unsubscribe',
@@ -139,6 +151,7 @@ export interface FileRoutesByFullPath {
   '/llms-full.txt': typeof LlmsFullDottxtRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/privacy': typeof PrivacyRoute
+  '/search': typeof SearchRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/work': typeof WorkRouteWithChildren
@@ -151,6 +164,7 @@ export interface FileRoutesByFullPath {
   '/writing/': typeof WritingIndexRoute
   '/api/public/article-views': typeof ApiPublicArticleViewsRoute
   '/api/public/portfolio-chat': typeof ApiPublicPortfolioChatRoute
+  '/api/public/search': typeof ApiPublicSearchRoute
   '/api/public/unsubscribe': typeof ApiPublicUnsubscribeRoute
   '/api/webhooks/sanity-article-published': typeof ApiWebhooksSanityArticlePublishedRoute
 }
@@ -161,6 +175,7 @@ export interface FileRoutesByTo {
   '/llms-full.txt': typeof LlmsFullDottxtRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/privacy': typeof PrivacyRoute
+  '/search': typeof SearchRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/ask/$threadId': typeof AskThreadIdRoute
@@ -171,6 +186,7 @@ export interface FileRoutesByTo {
   '/writing': typeof WritingIndexRoute
   '/api/public/article-views': typeof ApiPublicArticleViewsRoute
   '/api/public/portfolio-chat': typeof ApiPublicPortfolioChatRoute
+  '/api/public/search': typeof ApiPublicSearchRoute
   '/api/public/unsubscribe': typeof ApiPublicUnsubscribeRoute
   '/api/webhooks/sanity-article-published': typeof ApiWebhooksSanityArticlePublishedRoute
 }
@@ -182,6 +198,7 @@ export interface FileRoutesById {
   '/llms-full.txt': typeof LlmsFullDottxtRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/privacy': typeof PrivacyRoute
+  '/search': typeof SearchRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/work': typeof WorkRouteWithChildren
@@ -194,6 +211,7 @@ export interface FileRoutesById {
   '/writing/': typeof WritingIndexRoute
   '/api/public/article-views': typeof ApiPublicArticleViewsRoute
   '/api/public/portfolio-chat': typeof ApiPublicPortfolioChatRoute
+  '/api/public/search': typeof ApiPublicSearchRoute
   '/api/public/unsubscribe': typeof ApiPublicUnsubscribeRoute
   '/api/webhooks/sanity-article-published': typeof ApiWebhooksSanityArticlePublishedRoute
 }
@@ -206,6 +224,7 @@ export interface FileRouteTypes {
     | '/llms-full.txt'
     | '/llms.txt'
     | '/privacy'
+    | '/search'
     | '/sitemap.xml'
     | '/terms'
     | '/work'
@@ -218,6 +237,7 @@ export interface FileRouteTypes {
     | '/writing/'
     | '/api/public/article-views'
     | '/api/public/portfolio-chat'
+    | '/api/public/search'
     | '/api/public/unsubscribe'
     | '/api/webhooks/sanity-article-published'
   fileRoutesByTo: FileRoutesByTo
@@ -228,6 +248,7 @@ export interface FileRouteTypes {
     | '/llms-full.txt'
     | '/llms.txt'
     | '/privacy'
+    | '/search'
     | '/sitemap.xml'
     | '/terms'
     | '/ask/$threadId'
@@ -238,6 +259,7 @@ export interface FileRouteTypes {
     | '/writing'
     | '/api/public/article-views'
     | '/api/public/portfolio-chat'
+    | '/api/public/search'
     | '/api/public/unsubscribe'
     | '/api/webhooks/sanity-article-published'
   id:
@@ -248,6 +270,7 @@ export interface FileRouteTypes {
     | '/llms-full.txt'
     | '/llms.txt'
     | '/privacy'
+    | '/search'
     | '/sitemap.xml'
     | '/terms'
     | '/work'
@@ -260,6 +283,7 @@ export interface FileRouteTypes {
     | '/writing/'
     | '/api/public/article-views'
     | '/api/public/portfolio-chat'
+    | '/api/public/search'
     | '/api/public/unsubscribe'
     | '/api/webhooks/sanity-article-published'
   fileRoutesById: FileRoutesById
@@ -271,6 +295,7 @@ export interface RootRouteChildren {
   LlmsFullDottxtRoute: typeof LlmsFullDottxtRoute
   LlmsDottxtRoute: typeof LlmsDottxtRoute
   PrivacyRoute: typeof PrivacyRoute
+  SearchRoute: typeof SearchRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
   WorkRoute: typeof WorkRouteWithChildren
@@ -279,6 +304,7 @@ export interface RootRouteChildren {
   AskIndexRoute: typeof AskIndexRoute
   ApiPublicArticleViewsRoute: typeof ApiPublicArticleViewsRoute
   ApiPublicPortfolioChatRoute: typeof ApiPublicPortfolioChatRoute
+  ApiPublicSearchRoute: typeof ApiPublicSearchRoute
   ApiPublicUnsubscribeRoute: typeof ApiPublicUnsubscribeRoute
   ApiWebhooksSanityArticlePublishedRoute: typeof ApiWebhooksSanityArticlePublishedRoute
 }
@@ -325,6 +351,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/search': {
+      id: '/search'
+      path: '/search'
+      fullPath: '/search'
+      preLoaderRoute: typeof SearchRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -411,6 +444,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPortfolioChatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/search': {
+      id: '/api/public/search'
+      path: '/api/public/search'
+      fullPath: '/api/public/search'
+      preLoaderRoute: typeof ApiPublicSearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/unsubscribe': {
       id: '/api/public/unsubscribe'
       path: '/api/public/unsubscribe'
@@ -460,6 +500,7 @@ const rootRouteChildren: RootRouteChildren = {
   LlmsFullDottxtRoute: LlmsFullDottxtRoute,
   LlmsDottxtRoute: LlmsDottxtRoute,
   PrivacyRoute: PrivacyRoute,
+  SearchRoute: SearchRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
   WorkRoute: WorkRouteWithChildren,
@@ -468,6 +509,7 @@ const rootRouteChildren: RootRouteChildren = {
   AskIndexRoute: AskIndexRoute,
   ApiPublicArticleViewsRoute: ApiPublicArticleViewsRoute,
   ApiPublicPortfolioChatRoute: ApiPublicPortfolioChatRoute,
+  ApiPublicSearchRoute: ApiPublicSearchRoute,
   ApiPublicUnsubscribeRoute: ApiPublicUnsubscribeRoute,
   ApiWebhooksSanityArticlePublishedRoute:
     ApiWebhooksSanityArticlePublishedRoute,

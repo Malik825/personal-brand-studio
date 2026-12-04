@@ -23,7 +23,7 @@ export function ProjectVisual({
   fit?: "cover" | "contain";
 }) {
   const [imageError, setImageError] = useState(false);
-  const frame = fill ? "h-full w-full" : "aspect-[4/3] rounded-2xl border border-foreground/10";
+  const frame = fill ? "h-full w-full" : "aspect-[4/3] rounded-2xl";
 
   if (project.image && !imageError) {
     const optimizedSrc = getOptimizedImageUrl(project.image, 800, 75);

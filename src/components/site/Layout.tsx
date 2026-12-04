@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { Search } from "lucide-react";
 import { site } from "@/content";
 import { cn } from "@/lib/utils";
 import { EmailAction } from "./EmailAction";
@@ -108,21 +109,14 @@ export function Header() {
             ))}
           </nav>
           <div className="flex items-center gap-2 sm:gap-3">
-            <button
-              type="button"
-              onClick={() => {
-                document.dispatchEvent(
-                  new KeyboardEvent("keydown", { key: "k", metaKey: true, bubbles: true })
-                );
-              }}
-              className="hidden sm:inline-flex items-center gap-2 rounded-full border border-border bg-card/60 px-3 py-1.5 text-xs text-muted-foreground transition-all duration-200 hover:border-foreground/30 hover:text-foreground cursor-pointer"
-              aria-label="Open command palette"
+            <Link
+              to="/search"
+              className="inline-flex size-9 items-center justify-center rounded-full border border-border bg-card/60 text-muted-foreground transition-colors duration-200 hover:border-foreground/30 hover:text-foreground"
+              aria-label="Search site (⌘K)"
+              title="Search (⌘K)"
             >
-              <span>Search</span>
-              <kbd className="rounded bg-secondary px-1.5 py-0.5 text-[10px] font-mono text-muted-foreground">
-                ⌘K
-              </kbd>
-            </button>
+              <Search className="size-4" aria-hidden="true" />
+            </Link>
             <ThemeToggle />
             <Link to="/contact" className="btn-solid group">
               <span>Let&apos;s talk</span>

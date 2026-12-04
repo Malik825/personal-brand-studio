@@ -549,7 +549,7 @@ function Work() {
                       <Link
                         to="/work/$slug"
                         params={{ slug: p.slug }}
-                        className="block overflow-hidden rounded-2xl border border-border/80 shadow-lg transition-all duration-300 group-hover:border-primary/40 group-hover:shadow-2xl"
+                        className="block overflow-hidden rounded-2xl shadow-lg transition-all duration-300 group-hover:shadow-2xl"
                       >
                         <ProjectVisual project={p} />
                       </Link>
@@ -678,13 +678,13 @@ function Work() {
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.95 }}
                   transition={{ duration: 0.35, ease: cinematicEase }}
-                  className="group flex flex-col justify-between rounded-3xl border border-border/80 bg-card/30 p-6 sm:p-7 shadow-sm transition-all duration-300 hover:bg-card/60 hover:border-border hover:shadow-xl"
+                  className="group flex flex-col justify-between rounded-3xl bg-card/45 p-6 sm:p-7 shadow-sm transition-all duration-300 hover:bg-card/75 hover:shadow-xl"
                 >
                   <div>
                     <Link
                       to="/work/$slug"
                       params={{ slug: p.slug }}
-                      className="block overflow-hidden rounded-2xl border border-border/70 bg-muted/20"
+                      className="block overflow-hidden rounded-2xl bg-muted/20"
                     >
                       <ProjectVisual project={p} className="aspect-[16/10]" />
                     </Link>

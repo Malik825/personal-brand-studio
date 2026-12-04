@@ -1,7 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
-  Link,
   createRootRouteWithContext,
   useRouter,
   useRouterState,
@@ -12,11 +11,9 @@ import {
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { PostHogClientProvider } from "@/lib/analytics/posthog";
+import { NotFoundPage } from "@/components/site/NotFoundPage";
 import { BRAND_DESCRIPTION, buildHomeJsonLd, DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from "@/lib/seo";
 
-const LazyCommandPalette = lazy(() =>
-  import("@/components/site/CommandPalette").then((m) => ({ default: m.CommandPalette })),
-);
 const LazyAssistantDrawer = lazy(() =>
   import("@/components/site/AssistantDrawer").then((m) => ({ default: m.AssistantDrawer })),
 );
@@ -25,28 +22,6 @@ const GOOGLE_FONTS_HREF =
   "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&display=swap";
 
 import appCss from "../styles.css?url";
-
-function NotFoundComponent() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
-        </p>
-        <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Go home
-          </Link>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
@@ -148,7 +123,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   }),
   shellComponent: RootShell,
   component: RootComponent,
-  notFoundComponent: NotFoundComponent,
+  notFoundComponent: NotFoundPage,
   errorComponent: ErrorComponent,
 });
 
@@ -190,22 +165,23 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function DeferredWidgets() {
   const [ready, setReady] = useState(false);
-  const [paletteOpen, setPaletteOpen] = useState<boolean | undefined>(undefined);
+  const router = useRouter();
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.key === "k" || e.key === "K") && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        void router.navigate({ to: "/search" });
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [router]);
 
   useEffect(() => {
     if (ready) return;
 
     const activate = () => setReady(true);
-
-    // Activate & open immediately if user triggers Cmd/Ctrl+K before idle fires
-    const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.key === "k" || e.key === "K") && (e.metaKey || e.ctrlKey)) {
-        e.preventDefault();
-        setReady(true);
-        setPaletteOpen(true);
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
 
     const ric = (
       window as Window & {
@@ -217,7 +193,6 @@ function DeferredWidgets() {
     if (ric) {
       const id = ric(activate, { timeout: 1200 });
       return () => {
-        window.removeEventListener("keydown", onKeyDown);
         (
           window as Window & { cancelIdleCallback?: (id: number) => void }
         ).cancelIdleCallback?.(id);
@@ -226,7 +201,6 @@ function DeferredWidgets() {
 
     const timer = window.setTimeout(activate, 700);
     return () => {
-      window.removeEventListener("keydown", onKeyDown);
       window.clearTimeout(timer);
     };
   }, [ready]);
@@ -235,11 +209,6 @@ function DeferredWidgets() {
 
   return (
     <Suspense fallback={null}>
-      <LazyCommandPalette
-        {...(paletteOpen !== undefined
-          ? { open: paletteOpen, onOpenChange: setPaletteOpen }
-          : {})}
-      />
       <LazyAssistantDrawer />
     </Suspense>
   );

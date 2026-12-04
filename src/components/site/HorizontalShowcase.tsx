@@ -144,7 +144,7 @@ function Panel({
         </div>
 
         {/* Image with inner parallax */}
-        <div className="relative min-h-0 flex-1 overflow-hidden rounded-2xl border border-border bg-card">
+        <div className="relative min-h-0 flex-1 overflow-hidden rounded-2xl bg-card">
           <motion.div style={{ x: imageShift }} className="absolute inset-y-0 -left-[6%] -right-[6%]">
             <ProjectVisual project={p} fill />
           </motion.div>
@@ -191,7 +191,7 @@ function SwipeTrack({ projects, alwaysVisible }: { projects: Project[]; alwaysVi
             <Link
               to="/work/$slug"
               params={{ slug: p.slug }}
-              className="group block rounded-3xl border border-border bg-card p-2.5 outline-none transition-colors duration-300 hover:border-foreground/25 focus-visible:ring-2 focus-visible:ring-ring"
+              className="group block rounded-3xl bg-card p-2.5 outline-none transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-ring"
             >
               <div className="overflow-hidden rounded-2xl">
                 <ProjectVisual project={p} eager={false} className="border-0" />

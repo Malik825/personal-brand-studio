@@ -271,7 +271,7 @@ export const projectsData: Project[] = [
     summary:
       "Full-stack commerce platform and Supabase-backed admin dashboard for Phenson Lumber Furniture Co. Ltd in Accra, unifying custom furniture manufacturing, industrial woodworking machinery catalogs, and quote workflows.",
     url: "https://www.phensonlumber.com/",
-    caseStudyUrl: "https://www.webaddict.me/projects/phensolumber",
+    caseStudyUrl: "https://www.webaddict.me/projects/a84fc0e0-41f9-4e7c-8e4e-f57a4139bed6",
     stack: ["TanStack Start", "React 19", "TypeScript", "Tailwind CSS", "Supabase"],
     tone: "sand",
     challenge:
@@ -303,7 +303,7 @@ export const projectsData: Project[] = [
     summary:
       "A comprehensive personal operating system tracking engineering goals, learning progress, financial metrics, and daily reflection habits.",
     url: "https://life-compass-rose.vercel.app",
-    caseStudyUrl: "https://www.webaddict.me/projects/life-compass",
+    caseStudyUrl: "https://www.webaddict.me/projects/f5e40258-cc17-4637-b9aa-cc3f8293dab9",
     githubUrl: "https://github.com/malik825/life-compass",
     stack: ["React 19", "TanStack Start", "TypeScript", "Tailwind CSS", "Supabase", "Recharts"],
     tone: "navy",
@@ -333,6 +333,7 @@ export const projectsData: Project[] = [
     summary:
       "An artisanal culinary storefront and online ordering platform featuring interactive menu curation, cart drawer management, and live order tracking.",
     url: "https://sushi-website-rust.vercel.app/meals",
+    caseStudyUrl: "https://www.webaddict.me/projects/7b0bf854-b9c5-4034-8fd7-57dcdafa2576",
     githubUrl: "https://github.com/malik825/sushi-craft",
     stack: ["SvelteKit", "Svelte 5", "TypeScript", "Prisma", "PostgreSQL", "Tailwind CSS"],
     tone: "ink",
@@ -362,7 +363,7 @@ export const projectsData: Project[] = [
     summary:
       "A learning management and SaaS platform built for organisations that need to deliver structured training at scale.",
     url: "https://cylynk.com",
-    caseStudyUrl: "https://www.webaddict.me/projects/cyberlynk",
+    caseStudyUrl: "https://www.webaddict.me/projects/b5e60098-3ceb-44bc-8cf4-7f2433946bb3",
     stack: ["Angular", "TypeScript", "REST APIs"],
     tone: "ink",
     challenge:
@@ -419,7 +420,7 @@ export const projectsData: Project[] = [
     summary:
       "A booking and business management platform helping beauty professionals manage appointments, services and clients.",
     url: "https://glovera.beauty",
-    caseStudyUrl: "https://www.webaddict.me/projects/glovera",
+    caseStudyUrl: "https://www.webaddict.me/projects/26a2b978-cd37-42bd-ba81-fc1f8b272b3b",
     stack: ["Next.js", "React", "TypeScript"],
     tone: "rose",
     challenge:
@@ -476,7 +477,6 @@ export const projectsData: Project[] = [
     summary:
       "A subscription-based sports analytics and prediction platform delivering algorithmic probability metrics, daily football insights, and automated membership tiers.",
     url: "https://a1-tipsdeck.com",
-    caseStudyUrl: "https://www.webaddict.me/projects/a1predictions",
     stack: ["React", "TypeScript", "Tailwind CSS", "Supabase", "Stripe"],
     tone: "navy",
     challenge:
@@ -536,7 +536,7 @@ export const projectsData: Project[] = [
     summary:
       "A recurring expense intelligence and subscription management platform tracking upcoming billing dates, cash burn rate, and eliminating zombie subscriptions.",
     url: "https://smartaura.app",
-    caseStudyUrl: "https://www.webaddict.me/projects/smartaura",
+    caseStudyUrl: "https://www.webaddict.me/projects/4be8a32d-5b91-4aa0-a1e0-a52b4cf08e5d",
     githubUrl: "https://github.com/malik825/smart-aura-tracker",
     stack: ["React 19", "Next.js", "TypeScript", "Tailwind CSS", "Supabase", "Stripe"],
     tone: "navy",
