@@ -255,35 +255,6 @@ export const aboutContent: AboutContent = {
 
 export const projectsData: Project[] = [
   {
-    slug: "roam",
-    title: "Roam",
-    category: "Mobile travel & stay platform",
-    year: "2025",
-    role: "Mobile & frontend engineering",
-    featured: true,
-    order: 1,
-    metric: {
-      value: "60fps",
-      label: "Native Fluidity",
-    },
-    summary:
-      "A cross-platform mobile stay booking and travel exploration application with fluid gesture-driven navigation and real-time reservation workflows.",
-    url: "https://roam-stays.vercel.app",
-    githubUrl: "https://github.com/malik825/roam-mobile",
-    stack: ["React Native", "Expo", "NativeWind", "TypeScript", "Clerk", "PostHog"],
-    tone: "sand",
-    challenge:
-      "Delivering a 60fps native feel across iOS and Android with complex gesture interactions, shared element transitions, and offline-resilient auth state.",
-    approach: [
-      "Engineered fluid screen transitions and bottom-sheet filters using React Native Reanimated and Gesture Handler.",
-      "Implemented secure biometric and session persistence via Clerk and Expo SecureStore.",
-      "Unified the design token system using NativeWind and Tailwind CSS for rapid styling consistency.",
-    ],
-    outcome:
-      "A responsive, production-ready mobile application delivering frictionless stay discovery and booking journeys across both iOS and Android.",
-    image: "/images/roam.jpg",
-  },
-  {
     slug: "life-compass",
     title: "Life Compass",
     category: "Personal OS & developer productivity",
@@ -606,7 +577,7 @@ export const articlesData: Article[] = [
     readingTime: "8 min",
     featured: false,
     image: "/images/articles/component-libraries.jpg",
-    relatedProjectSlug: "roam",
+    relatedProjectSlug: "cylynk",
     author: suleMalikAuthor,
     tags: ["Design Systems", "React 19", "TypeScript", "Accessibility"],
     excerpt:
@@ -769,63 +740,6 @@ export const articlesData: Article[] = [
       "Implement optimistic mutations with automatic rollback to provide instant tactile feedback on user actions.",
       "Pre-allocate UI dimensions with explicit container sizing to maintain a Cumulative Layout Shift (CLS) score of 0.00.",
       "Design connection heartbeats with exponential jitter to prevent connection storms when networks recover.",
-    ],
-  },
-  {
-    slug: "high-performance-react-native-craft",
-    title: "60 FPS by default: The nuances of native mobile craft",
-    topic: "Mobile",
-    date: "2026-06-20",
-    readingTime: "8 min",
-    featured: false,
-    image: "/images/articles/react-native-60fps.jpg",
-    relatedProjectSlug: "roam",
-    author: suleMalikAuthor,
-    tags: ["React Native", "Expo", "Reanimated 3", "Gestures"],
-    excerpt:
-      "Lessons from engineering Roam: native gesture physics, UI thread animations, and bridging design token parity across iOS and Android.",
-    body: [
-      "Mobile users possess an innate, subconscious sensitivity to lag. A dropped frame or 80-millisecond gesture delay that goes unnoticed on a desktop browser feels broken and clumsy on a touchscreen. Achieving true native fidelity in React Native requires treating every interaction as a physical simulation.",
-      "In Roam—a mobile travel and stay booking application—we established a strict engineering rule: zero gesture animations across the asynchronous JavaScript bridge. By leveraging React Native Reanimated 3 and Gesture Handler, every pan gesture, swipe-to-dismiss modal, and card scale transformation runs entirely as worklets on the native UI thread.",
-      "Physics-based spring animations (`withSpring`) consistently outperform duration-based easing (`withTiming`). Real objects in the physical world do not decelerate in fixed 300ms intervals; their movement depends on the velocity and mass imparted by the user's finger. Integrating haptic feedback pulses at threshold detents transforms a digital interaction into a tactile pleasure.",
-      "Memory management is equally critical. Heavy list views with unoptimized images quickly trigger out-of-memory crashes on mid-range Android devices. Implementing FlashList with aggressive image downsampling and pre-cached SQLite storage ensured smooth scrolling through thousands of property listings with minimal heap footprint.",
-    ],
-    sections: [
-      {
-        id: "ui-thread-worklets",
-        title: "Worklets and the death of bridge crossing",
-        paragraphs: [
-          "In early React Native architectures, finger touches on the screen had to be serialized into JSON, transmitted across the asynchronous C++ bridge to the JavaScript engine, processed in state, and transmitted back to the native view layer. If the JS thread was busy rendering a list, gesture animations stuttered noticeably.",
-          "In modern React Native with Reanimated 3, gestures execute directly on the native UI thread via worklets. The touch event never crosses the bridge; transforms update in 16ms intervals locked to the device's hardware refresh rate.",
-        ],
-        callout: {
-          label: "Rule of Thumb",
-          text: "Any gesture-driven animation that depends on continuous user finger tracking must run 100% on the native thread.",
-        },
-      },
-      {
-        id: "spring-physics",
-        title: "Physics-based springs vs arbitrary easing",
-        paragraphs: [
-          "Human perception instinctively identifies synthetic animation. In the physical universe, objects carry mass, encounter friction, and preserve momentum. When a user flings a bottom sheet upwards with rapid finger velocity, it should not decelerate at a fixed 300ms duration curve.",
-          "By employing `withSpring` with velocity inheritance (`velocity: event.velocityY`), the UI respects the kinetic energy of the user's gesture. Adding subtle haptic ticks at snap points reinforces the physical illusion.",
-        ],
-        quote: "Tactile haptics paired with spring velocity turn digital pixels into tangible glass and metal.",
-      },
-      {
-        id: "memory-footprint",
-        title: "Aggressive list recycling and memory discipline",
-        paragraphs: [
-          "While flagship iPhones can absorb unoptimized React Native code through sheer CPU brute force, mid-tier Android devices running with 3GB of RAM will crash with out-of-memory errors on un-recycled lists.",
-          "Migrating from React Native FlatList to Shopify's FlashList reduced view hierarchy allocations by 70%. Pairing this with Expo Image's aggressive disk caching and downsampled thumbnail dimensions allowed Roam to scroll 5,000 property cards at 60 FPS without dropping frames.",
-        ],
-      },
-    ],
-    takeaways: [
-      "Execute gesture-driven animations exclusively on the native thread using Reanimated 3 worklets.",
-      "Use physics-based springs with velocity inheritance instead of arbitrary linear duration curves.",
-      "Incorporate tactile haptic feedback at key interaction detents to reinforce physical metaphors.",
-      "Profile real Android memory footprints using Xcode Instruments and Android Studio Profiler, not just iOS simulators.",
     ],
   },
   {

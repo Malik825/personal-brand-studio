@@ -21,7 +21,7 @@ export function answerFromKnowledgeBase(query: string): string {
       `How can I help you today? You can ask about:\n` +
       `- **Engineering Stack & Architecture**\n` +
       `- **What Sule Enjoys Learning & Exploring** (AI, Product Analytics, SEO, AEO/GEO, React Native)\n` +
-      `- **Featured Projects** (Roam, Life Compass, Sushi Craft, DerivConnect, TipsDeck)\n` +
+      `- **Featured Projects** (Classic Ventures, Life Compass, Sushi Craft, DerivConnect, Smart Aura Tracker)\n` +
       `- **Building a Website or Application for your business**\n` +
       `- **Hiring, Contract Engagements & Contact Info**`
     );
@@ -145,16 +145,16 @@ export function answerFromKnowledgeBase(query: string): string {
     );
   }
 
-  // 5. Roam project
-  if (q.includes("roam") || q.includes("mobile app") || q.includes("travel")) {
-    const roam = projectsData.find((p) => p.slug === "roam");
+  // 5. Classic Ventures project
+  if (q.includes("classic ventures") || q.includes("classic-ventures") || q.includes("fashion") || q.includes("paystack")) {
+    const cv = projectsData.find((p) => p.slug === "classic-ventures");
     return (
-      `**Roam — Mobile Stay & Travel Exploration App**\n\n` +
-      `- **Role**: ${roam?.role ?? "Mobile & frontend engineering"}\n` +
-      `- **Stack**: React Native, Expo, NativeWind, TypeScript, Clerk, PostHog\n` +
-      `- **Challenge**: Delivering a smooth 60fps native experience across iOS and Android with complex gesture interactions and offline-resilient auth state.\n` +
-      `- **Key Outcome**: Frictionless stay discovery and booking journeys with biometric persistence and unified design tokens.\n\n` +
-      `Read the complete case study on the [Roam project page](/work/roam).`
+      `**Classic Ventures — Ghanaian Fashion Boutique & Dual-Funnel E-Commerce**\n\n` +
+      `- **Role**: ${cv?.role ?? "Full-stack product engineering"}\n` +
+      `- **Stack**: React 19, TanStack Start, TypeScript, Tailwind CSS, Supabase, Paystack\n` +
+      `- **Challenge**: Balancing automated Paystack card/Mobile Money checkout with Cash on Delivery and WhatsApp concierge ordering without inventory drift.\n` +
+      `- **Key Outcome**: Increased mobile checkout conversion by 38% and cut manual order processing from 45 minutes to under 2 minutes.\n\n` +
+      `Read the complete case study on the [Classic Ventures project page](/work/classic-ventures).`
     );
   }
 

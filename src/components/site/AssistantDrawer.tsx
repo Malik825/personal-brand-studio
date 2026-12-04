@@ -25,7 +25,7 @@ const INITIAL_MESSAGES: Message[] = [
 
 const SUGGESTED_PROMPTS = [
   "What is Sule's core tech stack?",
-  "Tell me about the Roam mobile app",
+  "Tell me about Classic Ventures",
   "How does Life Compass handle data?",
   "Is Sule open to new roles?",
 ];

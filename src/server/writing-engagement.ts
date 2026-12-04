@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
 import { FEEDBACK_CATEGORIES, type FeedbackCategory } from "@/content/writing";
+import { cleanEnvValue } from "@/lib/article-views.server";
 import { DEFAULT_RECIPIENT_EMAIL } from "@/lib/inquiry-email";
 import {
   sendFeedbackEmailViaResend,
@@ -20,15 +21,17 @@ export interface EngagementResponse {
 
 function getDeliveryEnv() {
   const env = process.env;
-  const resendApiKey = env["RESEND_API_KEY"]?.trim();
-  const resendFrom = env["RESEND_FROM_EMAIL"]?.trim();
-  const recipientEmail = env["CONTACT_TO_EMAIL"]?.trim() || DEFAULT_RECIPIENT_EMAIL;
+  const resendApiKey = cleanEnvValue(env["RESEND_API_KEY"]) || undefined;
+  const resendFrom = cleanEnvValue(env["RESEND_FROM_EMAIL"]) || undefined;
+  const recipientEmail = cleanEnvValue(env["CONTACT_TO_EMAIL"]) || DEFAULT_RECIPIENT_EMAIL;
 
-  const supabaseUrl = env["SUPABASE_URL"] || env["VITE_SUPABASE_URL"];
+  const supabaseUrl = cleanEnvValue(env["SUPABASE_URL"] || env["VITE_SUPABASE_URL"]) || undefined;
   const supabaseKey =
-    env["SUPABASE_SERVICE_ROLE_KEY"] ||
-    env["SUPABASE_PUBLISHABLE_KEY"] ||
-    env["VITE_SUPABASE_PUBLISHABLE_KEY"];
+    cleanEnvValue(
+      env["SUPABASE_SERVICE_ROLE_KEY"] ||
+        env["SUPABASE_PUBLISHABLE_KEY"] ||
+        env["VITE_SUPABASE_PUBLISHABLE_KEY"],
+    ) || undefined;
 
   return {
     resendApiKey,

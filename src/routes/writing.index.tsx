@@ -9,7 +9,7 @@ import { cinematicEase } from "@/components/motion/variants";
 import { formatDate, getArticles } from "@/content";
 import { getOptimizedImageUrl, getSanitySrcSet } from "@/lib/images";
 import { buildPageMeta, PERSON_ID, SITE_URL } from "@/lib/seo";
-import { Search, BookOpen, Clock, RotateCcw } from "lucide-react";
+import { Search, BookOpen, Clock, RotateCcw, Eye, ChevronDown } from "lucide-react";
 
 type WritingSearchParams = {
   topic?: string | undefined;
@@ -71,6 +71,39 @@ function Writing() {
 
   const selectedTopic = searchParams.topic || "All";
   const [searchQuery, setSearchQuery] = useState<string>(searchParams.q || "");
+  const [viewCounts, setViewCounts] = useState<Record<string, number>>({});
+
+  useEffect(() => {
+    const slugs = (articles || []).map((a) => a.slug).filter(Boolean);
+    if (slugs.length === 0) return;
+
+    let cancelled = false;
+    fetch(`/api/public/article-views?slugs=${encodeURIComponent(slugs.join(","))}`, {
+      headers: { Accept: "application/json" },
+    })
+      .then((res) =>
+        res.ok
+          ? (res.json() as Promise<{
+              ok?: boolean;
+              configured?: boolean;
+              views?: Record<string, number>;
+            }>)
+          : null,
+      )
+      .then((data) => {
+        if (cancelled || !data || data.ok === false || data.configured === false || !data.views) {
+          return;
+        }
+        setViewCounts(data.views);
+      })
+      .catch(() => {
+        // Non-critical telemetry UI
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [articles]);
 
   useEffect(() => {
     if (searchParams.q !== undefined && searchParams.q !== searchQuery) {
@@ -201,6 +234,16 @@ function Writing() {
                     </button>
                     <span className="font-mono text-xs text-muted-foreground">
                       {formatDate(featured.date)} · {featured.readingTime} read
+                      {typeof viewCounts[featured.slug] === "number" && viewCounts[featured.slug]! > 0 ? (
+                        <>
+                          {" · "}
+                          <span className="inline-flex items-center gap-1 tabular-nums">
+                            <Eye className="inline size-3" aria-hidden="true" />
+                            {viewCounts[featured.slug]!.toLocaleString()}{" "}
+                            {viewCounts[featured.slug] === 1 ? "view" : "views"}
+                          </span>
+                        </>
+                      ) : null}
                     </span>
                   </div>
 
@@ -251,53 +294,80 @@ function Writing() {
       )}
 
       {/* Sticky Topic Tabs & Search */}
-      <section className="sticky top-16 z-20 border-y border-border bg-background/90 backdrop-blur-md py-3 transition-colors">
+      <section className="sticky top-16 z-20 border-y border-border/80 bg-background/92 backdrop-blur-md py-2.5 transition-colors">
         <div className="container-site">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <div className="flex items-center justify-between gap-2 md:gap-4">
+            {/* Desktop: Single-row topic tabs */}
+            <div
+              role="tablist"
+              aria-label="Filter essays by topic"
+              className="hidden md:flex flex-nowrap items-center gap-1 overflow-x-auto min-w-0 flex-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
               {topics.map((t) => {
                 const isSelected = selectedTopic === t.name;
                 return (
                   <button
                     key={t.name}
                     type="button"
+                    role="tab"
+                    aria-selected={isSelected}
                     onClick={() => handleSelectTopic(t.name)}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-mono transition-all duration-200 cursor-pointer ${
+                    className={`inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-sans font-medium transition-colors cursor-pointer ${
                       isSelected
-                        ? "bg-foreground text-background font-medium shadow-sm"
-                        : "border border-border/70 bg-card/40 text-muted-foreground hover:border-foreground/30 hover:text-foreground"
+                        ? "bg-foreground text-background"
+                        : "text-muted-foreground hover:bg-muted/70 hover:text-foreground"
                     }`}
                   >
                     <span>{t.name}</span>
                     <span
-                      className={`text-[10px] ${
-                        isSelected ? "text-background/70" : "text-muted-foreground/70"
+                      className={`text-[11px] font-mono tabular-nums ${
+                        isSelected ? "text-background/65" : "text-muted-foreground/65"
                       }`}
                     >
-                      ({t.count})
+                      {t.count}
                     </span>
                   </button>
                 );
               })}
             </div>
 
-            <div className="flex items-center gap-2">
-              <div className="relative min-w-[200px] sm:w-64">
-                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
+            {/* Mobile: Compact topic dropdown */}
+            <div className="relative md:hidden shrink-0">
+              <select
+                aria-label="Filter essays by topic"
+                value={selectedTopic}
+                onChange={(e) => handleSelectTopic(e.target.value)}
+                className="appearance-none rounded-full border border-border/80 bg-background/90 pl-3.5 pr-8 py-1.5 text-xs font-sans font-medium text-foreground focus:outline-none focus:border-foreground/35 focus:ring-1 focus:ring-primary/35 max-w-[152px] truncate cursor-pointer"
+              >
+                {topics.map((t) => (
+                  <option key={t.name} value={t.name}>
+                    {t.name} ({t.count})
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground"
+                aria-hidden="true"
+              />
+            </div>
+
+            <div className="flex flex-1 md:flex-none items-center gap-2 min-w-0 shrink-0">
+              <div className="relative flex-1 md:flex-none md:w-56 lg:w-64 min-w-0">
+                <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
                 <input
                   type="text"
                   aria-label="Search essays"
                   placeholder="Search essays, tags..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full rounded-full border border-border/80 bg-card/40 pl-9 pr-7 py-1.5 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/50 transition-all"
+                  className="w-full rounded-full border border-border/80 bg-background/80 pl-8.5 pr-7 py-1.5 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-foreground/35 focus:ring-1 focus:ring-primary/35 transition-all"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     aria-label="Clear search"
                     onClick={() => setSearchQuery("")}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-mono text-muted-foreground hover:text-foreground cursor-pointer"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-mono text-muted-foreground hover:text-foreground cursor-pointer"
                   >
                     ✕
                   </button>
@@ -309,10 +379,11 @@ function Writing() {
                   type="button"
                   onClick={handleResetFilters}
                   title="Reset filters"
-                  className="inline-flex items-center gap-1 rounded-full border border-border/80 bg-card/40 px-2.5 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-colors cursor-pointer"
+                  aria-label="Reset filters"
+                  className="inline-flex shrink-0 whitespace-nowrap items-center justify-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted/70 hover:text-foreground transition-colors cursor-pointer"
                 >
-                  <RotateCcw className="size-3" />
-                  <span className="hidden sm:inline">Reset</span>
+                  <RotateCcw className="size-3.5" />
+                  <span className="hidden md:inline">Reset</span>
                 </button>
               )}
             </div>
@@ -383,9 +454,17 @@ function Writing() {
                         <span className="inline-flex items-center rounded-full border border-border/70 bg-background/60 px-2.5 py-0.5 text-[11px]">
                           {a.topic}
                         </span>
-                        <span className="inline-flex items-center gap-1.5 shrink-0">
-                          <Clock className="size-3" aria-hidden="true" />
-                          <span>{a.readingTime}</span>
+                        <span className="inline-flex items-center gap-2 shrink-0">
+                          <span className="inline-flex items-center gap-1">
+                            <Clock className="size-3" aria-hidden="true" />
+                            <span>{a.readingTime}</span>
+                          </span>
+                          {typeof viewCounts[a.slug] === "number" && viewCounts[a.slug]! > 0 ? (
+                            <span className="inline-flex items-center gap-1 tabular-nums">
+                              <Eye className="size-3" aria-hidden="true" />
+                              <span>{viewCounts[a.slug]!.toLocaleString()}</span>
+                            </span>
+                          ) : null}
                         </span>
                       </div>
 

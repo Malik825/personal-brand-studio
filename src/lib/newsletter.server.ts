@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
+import { cleanEnvValue } from "@/lib/article-views.server";
 import { sendNewArticleEmailViaResend } from "@/lib/writing-engagement-email";
 
 export interface ActiveSubscriber {
@@ -16,7 +17,7 @@ export interface NewsletterStore {
 }
 
 const TOKEN_RE = /^[a-f0-9]{16,128}$/i;
-const WEBHOOK_REPLAY_WINDOW_MS = 5 * 60 * 1000;
+const WEBHOOK_REPLAY_WINDOW_MS = 30 * 60 * 1000;
 
 function safeEqualString(a: string, b: string): boolean {
   const aBuf = Buffer.from(a);
@@ -78,8 +79,8 @@ export function verifySanityWebhookAuth(
 export function createSupabaseNewsletterStore(
   env: Record<string, string | undefined>,
 ): NewsletterStore | undefined {
-  const supabaseUrl = env["SUPABASE_URL"] || env["VITE_SUPABASE_URL"];
-  const serviceKey = env["SUPABASE_SERVICE_ROLE_KEY"]?.trim();
+  const supabaseUrl = cleanEnvValue(env["SUPABASE_URL"] || env["VITE_SUPABASE_URL"]);
+  const serviceKey = cleanEnvValue(env["SUPABASE_SERVICE_ROLE_KEY"]);
   if (!supabaseUrl || !serviceKey) return undefined;
 
   const supabase = createClient(supabaseUrl, serviceKey, {
@@ -155,6 +156,7 @@ interface SanityArticleWebhookPayload {
   readingTime?: string;
   imageUrl?: string;
   image?: { asset?: { url?: string } };
+  document?: Omit<SanityArticleWebhookPayload, "document">;
 }
 
 function jsonResponse(body: Record<string, unknown>, status = 200): Response {
@@ -176,7 +178,7 @@ export async function handleSanityArticleWebhook(
     nowMs?: number;
   },
 ): Promise<Response> {
-  const secret = env["SANITY_WEBHOOK_SECRET"]?.trim();
+  const secret = cleanEnvValue(env["SANITY_WEBHOOK_SECRET"]);
   if (!secret) {
     return jsonResponse({ ok: false, error: "Webhook secret is not configured." }, 503);
   }
@@ -186,12 +188,14 @@ export async function handleSanityArticleWebhook(
     return jsonResponse({ ok: false, error: "Unauthorized" }, 401);
   }
 
-  let payload: SanityArticleWebhookPayload;
+  let parsed: SanityArticleWebhookPayload;
   try {
-    payload = JSON.parse(rawBody) as SanityArticleWebhookPayload;
+    parsed = JSON.parse(rawBody) as SanityArticleWebhookPayload;
   } catch {
     return jsonResponse({ ok: false, error: "Invalid JSON payload." }, 400);
   }
+
+  const payload = parsed.document ?? parsed;
 
   if (payload._id?.startsWith("drafts.")) {
     return jsonResponse({ ok: true, skipped: "draft" });
@@ -207,8 +211,8 @@ export async function handleSanityArticleWebhook(
     return jsonResponse({ ok: false, error: "Missing article slug or title." }, 400);
   }
 
-  const resendApiKey = env["RESEND_API_KEY"]?.trim();
-  const resendFrom = env["RESEND_FROM_EMAIL"]?.trim();
+  const resendApiKey = cleanEnvValue(env["RESEND_API_KEY"]);
+  const resendFrom = cleanEnvValue(env["RESEND_FROM_EMAIL"]) || undefined;
   const store = deps?.store ?? createSupabaseNewsletterStore(env);
   if (!store || !resendApiKey) {
     return jsonResponse(
@@ -217,19 +221,20 @@ export async function handleSanityArticleWebhook(
     );
   }
 
+  const subscribers = await store.listActiveSubscribers();
+  if (subscribers.length === 0) {
+    return jsonResponse({ ok: true, skipped: "no_subscribers", slug, sent: 0, failed: 0 });
+  }
+
   const { alreadySent } = await store.claimBroadcast(slug, title);
   if (alreadySent) {
     return jsonResponse({ ok: true, skipped: "already_sent", slug });
   }
 
-  const subscribers = await store.listActiveSubscribers();
-  if (subscribers.length === 0) {
-    return jsonResponse({ ok: true, slug, sent: 0, failed: 0 });
-  }
-
   const imageUrl = payload.imageUrl || payload.image?.asset?.url;
   let sent = 0;
   let failed = 0;
+  const errors: string[] = [];
 
   for (let i = 0; i < subscribers.length; i += 5) {
     const batch = subscribers.slice(i, i + 5);
@@ -256,18 +261,30 @@ export async function handleSanityArticleWebhook(
     );
 
     for (const res of results) {
-      if (res.status === "fulfilled") sent += 1;
-      else failed += 1;
+      if (res.status === "fulfilled") {
+        sent += 1;
+      } else {
+        failed += 1;
+        const msg = res.reason instanceof Error ? res.reason.message : String(res.reason);
+        console.error("[SanityWebhook] Resend delivery failed:", msg);
+        if (errors.length < 3) errors.push(msg.slice(0, 200));
+      }
     }
   }
 
   if (sent === 0 && failed > 0) {
     await store.releaseBroadcast(slug);
-    return jsonResponse({ ok: false, slug, sent, failed }, 502);
+    return jsonResponse({ ok: false, slug, sent, failed, errors }, 502);
   }
 
   await store.updateBroadcastCount(slug, sent);
-  return jsonResponse({ ok: true, slug, sent, failed });
+  return jsonResponse({
+    ok: true,
+    slug,
+    sent,
+    failed,
+    ...(errors.length > 0 ? { errors } : {}),
+  });
 }
 
 function unsubscribeHtmlPage(title: string, body: string, status = 200): Response {

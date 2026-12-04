@@ -4,6 +4,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { Page } from "@/components/site/Layout";
 import { ReadingProgress } from "@/components/site/ReadingProgress";
+import { ArticleViewCounter } from "@/components/site/ArticleViewCounter";
 import { WritingEngagement } from "@/components/site/WritingEngagement";
 import { FadeUp } from "@/components/motion/FadeUp";
 import { formatDate, getArticle, getArticles, getProject, site } from "@/content";
@@ -441,6 +442,7 @@ function ArticlePage() {
                     </span>
                     <span aria-hidden="true">·</span>
                     <span>{wordCount.toLocaleString()} words</span>
+                    <ArticleViewCounter slug={a.slug} />
                   </div>
                 </div>
 
