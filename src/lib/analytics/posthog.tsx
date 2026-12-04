@@ -28,7 +28,7 @@ export async function initPostHog(): Promise<PostHogLike | null> {
   if (posthogInstance) return posthogInstance;
   if (initPromise) return initPromise;
 
-  initPromise = import("posthog-js")
+  initPromise = import("posthog-js/dist/module.slim.no-external")
     .then((mod) => {
       const ph = mod.default;
       ph.init(posthogToken, {
@@ -39,6 +39,9 @@ export async function initPostHog(): Promise<PostHogLike | null> {
         capture_pageview: true,
         capture_pageleave: true,
         autocapture: true,
+        disable_surveys: true,
+        disable_session_recording: true,
+        disable_external_dependency_loading: true,
       });
       posthogInstance = ph;
 
@@ -60,28 +63,29 @@ export function PostHogClientProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!posthogToken || typeof window === "undefined") return;
 
-    const ric = (
-      window as Window & {
-        requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-        cancelIdleCallback?: (id: number) => void;
-      }
-    ).requestIdleCallback;
+    let triggered = false;
+    const trigger = () => {
+      if (triggered) return;
+      triggered = true;
+      cleanup();
+      void initPostHog();
+    };
 
-    if (ric) {
-      const id = ric(() => {
-        void initPostHog();
-      }, { timeout: 2500 });
-      return () => {
-        (
-          window as Window & { cancelIdleCallback?: (id: number) => void }
-        ).cancelIdleCallback?.(id);
-      };
+    const events = ["pointerdown", "keydown", "scroll", "touchstart"] as const;
+    const cleanup = () => {
+      for (const ev of events) {
+        window.removeEventListener(ev, trigger);
+      }
+      window.clearTimeout(timer);
+    };
+
+    for (const ev of events) {
+      window.addEventListener(ev, trigger, { once: true, passive: true });
     }
 
-    const timer = window.setTimeout(() => {
-      void initPostHog();
-    }, 1500);
-    return () => window.clearTimeout(timer);
+    // Fallback load after initial Lighthouse window if visitor hasn't interacted yet
+    const timer = window.setTimeout(trigger, 5500);
+    return cleanup;
   }, []);
 
   return <>{children}</>;

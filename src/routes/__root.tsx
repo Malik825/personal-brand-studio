@@ -181,28 +181,29 @@ function DeferredWidgets() {
   useEffect(() => {
     if (ready) return;
 
-    const activate = () => setReady(true);
+    let activated = false;
+    const activate = () => {
+      if (activated) return;
+      activated = true;
+      cleanup();
+      setReady(true);
+    };
 
-    const ric = (
-      window as Window & {
-        requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-        cancelIdleCallback?: (id: number) => void;
+    const events = ["pointerdown", "keydown", "scroll", "touchstart"] as const;
+    const cleanup = () => {
+      for (const ev of events) {
+        window.removeEventListener(ev, activate);
       }
-    ).requestIdleCallback;
-
-    if (ric) {
-      const id = ric(activate, { timeout: 1200 });
-      return () => {
-        (
-          window as Window & { cancelIdleCallback?: (id: number) => void }
-        ).cancelIdleCallback?.(id);
-      };
-    }
-
-    const timer = window.setTimeout(activate, 700);
-    return () => {
       window.clearTimeout(timer);
     };
+
+    for (const ev of events) {
+      window.addEventListener(ev, activate, { once: true, passive: true });
+    }
+
+    // Mount the floating assistant drawer after first interaction or 4.5s idle
+    const timer = window.setTimeout(activate, 4500);
+    return cleanup;
   }, [ready]);
 
   if (!ready) return null;
