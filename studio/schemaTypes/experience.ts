@@ -13,5 +13,11 @@ export const experienceType = defineType({
     defineField({ name: "role", title: "Job Role", type: "string" }),
     defineField({ name: "org", title: "Organization / Company", type: "string" }),
     defineField({ name: "note", title: "Description / Note", type: "text" }),
+    defineField({
+      name: "order",
+      title: "Display Order",
+      type: "number",
+      description: "Lower numbers appear first.",
+    }),
   ],
 });

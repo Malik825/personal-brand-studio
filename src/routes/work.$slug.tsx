@@ -43,7 +43,7 @@ export const Route = createFileRoute("/work/$slug")({
       path: `/work/${p.slug}`,
       type: "article",
       ...(p.image ? { image: p.image } : {}),
-      imageAlt: `${p.title} — ${p.category} case study preview`,
+      imageAlt: p.imageAlt || `${p.title} — ${p.category} case study preview`,
     });
 
     return {

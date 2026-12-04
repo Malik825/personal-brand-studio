@@ -45,6 +45,7 @@ export type Project = {
   approach: string[];
   outcome: string;
   image?: string;
+  imageAlt?: string;
   order?: number;
   featured?: boolean;
   url?: string | undefined;
@@ -95,6 +96,27 @@ export type Experience = {
   role: string;
   org: string;
   note: string;
+};
+
+/** A client or stakeholder testimonial. */
+export type Testimonial = {
+  id: string;
+  name: string;
+  role: string;
+  company: string;
+  quote: string;
+  companyLogo?: string | undefined;
+  companyLogoAlt?: string | undefined;
+  projectSlug?: string | undefined;
+  order?: number | undefined;
+};
+
+/** Section copy for the Testimonials block. */
+export type TestimonialsCopy = {
+  eyebrow: string;
+  heading: string;
+  subheading: string;
+  caseStudyLabel: string;
 };
 
 /** A section on the About page. */
@@ -153,5 +175,6 @@ export interface ContentProvider {
   getArticles(): Promise<Article[]>;
   getArticle(slug: string): Promise<Article | undefined>;
   getExperience(): Promise<Experience[]>;
+  getTestimonials(): Promise<Testimonial[]>;
   getAbout(): Promise<AboutContent>;
 }

@@ -13,7 +13,8 @@ import { InfiniteMarquee } from "@/components/site/InfiniteMarquee";
 import { FadeUp } from "@/components/motion/FadeUp";
 import { cinematicEase } from "@/components/motion/variants";
 import { HomeSkeleton } from "@/components/site/Skeletons";
-import { getExperience, getProjects, getSite } from "@/content";
+import { TestimonialsSection } from "@/components/site/TestimonialsSection";
+import { getExperience, getProjects, getSite, getTestimonials } from "@/content";
 import { closingScrollType, philosophyMarquee, techMarquee } from "@/content/marquees";
 import { getTechIcon } from "@/components/icons/TechIcons";
 import { EmailAction } from "@/components/site/EmailAction";
@@ -21,12 +22,13 @@ import { BRAND_DESCRIPTION, buildPageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/")({
   loader: async () => {
-    const [site, projects, experience] = await Promise.all([
+    const [site, projects, experience, testimonials] = await Promise.all([
       getSite(),
       getProjects(),
       getExperience(),
+      getTestimonials(),
     ]);
-    return { site, projects, experience };
+    return { site, projects, experience, testimonials };
   },
   head: () => {
     const seo = buildPageMeta({
@@ -65,7 +67,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Home() {
-  const { site, projects, experience } = Route.useLoaderData();
+  const { site, projects, experience, testimonials } = Route.useLoaderData();
   const heroRef = useRef<HTMLDivElement>(null);
   const shouldReduceMotion = useReducedMotion();
 
@@ -89,13 +91,13 @@ function Home() {
         {/* Thin parallax ring */}
         {!shouldReduceMotion && (
           <motion.div
-              style={{ y: ringParallaxY }}
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 1.6, delay: 0.5, ease: cinematicEase }}
-              className="pointer-events-none absolute -right-24 top-1/3 -z-10 hidden size-[28rem] rounded-full border border-primary/15 lg:block"
-              aria-hidden
-            />
+            style={{ y: ringParallaxY }}
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 1.6, delay: 0.5, ease: cinematicEase }}
+            className="pointer-events-none absolute -right-24 top-1/3 -z-10 hidden size-[28rem] rounded-full border border-primary/15 lg:block"
+            aria-hidden
+          />
         )}
 
         {/* ---------------- MOBILE HERO: IMMERSIVE PORTRAIT CARD (< lg) ---------------- */}
@@ -210,7 +212,7 @@ function Home() {
               initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.56, ease: cinematicEase }}
-              className="mt-6 max-w-xl text-base sm:text-lg leading-relaxed text-foreground/85"
+              className="mt-6 max-w-xl text-base leading-relaxed text-foreground/85"
             >
               I'm Sule Malik — a product-minded software engineer based in Asante Mampong, Ghana. I architect and engineer high-performance web systems, fluid mobile apps, and scalable digital commerce platforms that solve real business problems.
             </motion.p>
@@ -369,6 +371,9 @@ function Home() {
           </ol>
         </div>
       </section>
+
+      {/* ================= TESTIMONIALS SECTION ================= */}
+      <TestimonialsSection testimonials={testimonials} />
 
       {/* ================= DECORATIVE SCROLL TYPE ================= */}
       <ScrollType text={closingScrollType} className="pt-20" />

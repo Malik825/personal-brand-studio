@@ -6,6 +6,7 @@ import type {
   Experience,
   Project,
   SiteConfig,
+  Testimonial,
 } from "../types";
 import {
   aboutContent as staticAbout,
@@ -13,6 +14,7 @@ import {
   experienceData as staticExperience,
   projectsData as staticProjects,
   siteConfig as staticSite,
+  testimonialsData as staticTestimonials,
 } from "./static";
 
 const projectId =
@@ -116,7 +118,8 @@ export class SanityContentProvider implements ContentProvider {
         order,
         url,
         githubUrl,
-        "image": image.asset->url
+        "image": image.asset->url,
+        "imageAlt": image.alt
       }`;
       const data = await this.client.fetch<Project[]>(query);
       if (data && data.length > 0) {
@@ -129,13 +132,15 @@ export class SanityContentProvider implements ContentProvider {
         return unique.map((p) => {
           const fallback = staticProjects.find((sp) => sp.slug === p.slug);
           const image = p.image || fallback?.image;
-          const { image: _image, ...fields } = p;
+          const imageAlt = p.imageAlt || fallback?.imageAlt;
+          const { image: _image, imageAlt: _imageAlt, ...fields } = p;
           return {
             ...fallback,
             ...fields,
             stack: Array.isArray(p.stack) && p.stack.length > 0 ? p.stack : (fallback?.stack || []),
             approach: Array.isArray(p.approach) && p.approach.length > 0 ? p.approach : (fallback?.approach || []),
             ...(image ? { image } : {}),
+            ...(imageAlt ? { imageAlt } : {}),
           };
         });
       }
@@ -162,17 +167,20 @@ export class SanityContentProvider implements ContentProvider {
         outcome,
         url,
         githubUrl,
-        "image": image.asset->url
+        "image": image.asset->url,
+        "imageAlt": image.alt
       }`;
       const data = await this.client.fetch<Project | null>(query, { slug });
       const fallback = staticProjects.find((p) => p.slug === slug);
       if (data) {
         const image = data.image || fallback?.image;
-        const { image: _image, ...fields } = data;
+        const imageAlt = data.imageAlt || fallback?.imageAlt;
+        const { image: _image, imageAlt: _imageAlt, ...fields } = data;
         return {
           ...fallback,
           ...fields,
           ...(image ? { image } : {}),
+          ...(imageAlt ? { imageAlt } : {}),
         };
       }
       return fallback;
@@ -322,7 +330,7 @@ export class SanityContentProvider implements ContentProvider {
 
   async getExperience(): Promise<Experience[]> {
     try {
-      const query = `*[_type == "experience"]{
+      const query = `*[_type == "experience"] | order(coalesce(order, 999) asc){
         period,
         role,
         org,
@@ -333,6 +341,30 @@ export class SanityContentProvider implements ContentProvider {
     } catch (err) {
       console.warn("[Sanity] Failed to fetch experience, falling back to static:", err);
       return staticExperience;
+    }
+  }
+
+  async getTestimonials(): Promise<Testimonial[]> {
+    try {
+      const query = `*[_type == "testimonial"] | order(coalesce(order, 999) asc){
+        "id": _id,
+        name,
+        role,
+        company,
+        quote,
+        "companyLogo": companyLogo.asset->url,
+        "companyLogoAlt": companyLogo.alt,
+        projectSlug,
+        order
+      }`;
+      const data = await this.client.fetch<Testimonial[]>(query);
+      if (data && data.length > 0) {
+        return data.filter((t) => t.name && t.company && t.quote);
+      }
+      return staticTestimonials;
+    } catch (err) {
+      console.warn("[Sanity] Failed to fetch testimonials, falling back to static:", err);
+      return staticTestimonials;
     }
   }
 

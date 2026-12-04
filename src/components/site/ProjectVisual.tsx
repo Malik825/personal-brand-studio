@@ -29,6 +29,7 @@ export function ProjectVisual({
     const optimizedSrc = getOptimizedImageUrl(project.image, 800, 75);
     const srcSet = getSanitySrcSet(project.image);
     const sizes = srcSet ? "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 800px" : undefined;
+    const altText = project.imageAlt || `${project.title} — ${project.category}`;
 
     if (fit === "contain") {
       return (
@@ -37,7 +38,7 @@ export function ProjectVisual({
             src={optimizedSrc}
             srcSet={srcSet}
             sizes={sizes}
-            alt={project.title}
+            alt={altText}
             loading={eager ? "eager" : "lazy"}
             decoding="async"
             onError={() => setImageError(true)}
@@ -63,7 +64,7 @@ export function ProjectVisual({
           src={optimizedSrc}
           srcSet={srcSet}
           sizes={sizes}
-          alt={project.title}
+          alt={altText}
           loading={eager ? "eager" : "lazy"}
           decoding="async"
           onError={() => setImageError(true)}

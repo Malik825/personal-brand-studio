@@ -3,6 +3,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { site } from "@/content";
 import { cn } from "@/lib/utils";
 import { EmailAction } from "./EmailAction";
+import { ThemeToggle } from "./ThemeToggle";
 import { GithubIcon, LinkedinIcon } from "@/components/icons/TechIcons";
 
 const nav = [
@@ -122,6 +123,7 @@ export function Header() {
                 ⌘K
               </kbd>
             </button>
+            <ThemeToggle />
             <Link to="/contact" className="btn-solid group">
               <span>Let&apos;s talk</span>
             </Link>

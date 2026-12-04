@@ -4,6 +4,7 @@ import { authorType } from "./author";
 import { experienceType } from "./experience";
 import { projectType } from "./project";
 import { siteSettingsType } from "./siteSettings";
+import { testimonialType } from "./testimonial";
 
 export const schemaTypes = [
   authorType,
@@ -11,5 +12,6 @@ export const schemaTypes = [
   articleType,
   siteSettingsType,
   experienceType,
+  testimonialType,
   aboutType,
 ];

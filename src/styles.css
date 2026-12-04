@@ -73,6 +73,7 @@
 }
 
 :root {
+  color-scheme: light;
   --radius: 0.25rem;
   --background: oklch(0.968 0.012 80);
   --foreground: oklch(0.17 0.01 60);
@@ -99,6 +100,34 @@
   --sidebar-accent: var(--accent); --sidebar-accent-foreground: var(--foreground); --sidebar-border: var(--border); --sidebar-ring: var(--ring);
 }
 
+/* Warm editorial dark theme (#171816 / #20211E / #292A26 / #F1EFE9 / #AAA99F / #383933 / #D8CBB1) */
+.dark {
+  color-scheme: dark;
+  --background: oklch(0.2071 0.0042 128.7);
+  --foreground: oklch(0.9520 0.0083 91.5);
+  --card: oklch(0.2456 0.0058 121.9);
+  --card-foreground: oklch(0.9520 0.0083 91.5);
+  --popover: oklch(0.2825 0.0073 118.3);
+  --popover-foreground: oklch(0.9520 0.0083 91.5);
+  --primary: oklch(0.8459 0.0379 84.6);
+  --primary-foreground: oklch(0.2071 0.0042 128.7);
+  --secondary: oklch(0.2456 0.0058 121.9);
+  --secondary-foreground: oklch(0.9520 0.0083 91.5);
+  --muted: oklch(0.2456 0.0058 121.9);
+  --muted-foreground: oklch(0.7327 0.0142 102.1);
+  --accent: oklch(0.2825 0.0073 118.3);
+  --accent-foreground: oklch(0.9520 0.0083 91.5);
+  --destructive: oklch(0.68 0.19 25);
+  --destructive-foreground: oklch(0.2071 0.0042 128.7);
+  --border: oklch(0.3415 0.0103 114.6);
+  --input: oklch(0.3415 0.0103 114.6);
+  --ring: oklch(0.8459 0.0379 84.6);
+  --success: oklch(0.72 0.15 150);
+  --chart-1: oklch(0.8459 0.0379 84.6); --chart-2: oklch(0.72 0.09 55); --chart-3: oklch(0.65 0.06 120); --chart-4: oklch(0.78 0.05 90); --chart-5: oklch(0.68 0.08 30);
+  --sidebar: var(--card); --sidebar-foreground: var(--foreground); --sidebar-primary: var(--primary); --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent); --sidebar-accent-foreground: var(--foreground); --sidebar-border: var(--border); --sidebar-ring: var(--ring);
+}
+
 @theme inline {
   --font-display: "Newsreader", Georgia, serif;
   --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
@@ -110,6 +139,11 @@
 .tone-rose { background: oklch(0.9 0.04 20); --tone-surface: oklch(0.97 0.015 20); --tone-line: oklch(0.88 0.03 20); --tone-accent: oklch(0.7 0.1 20); }
 .tone-navy { background: oklch(0.25 0.05 262); --tone-surface: oklch(0.32 0.06 262); --tone-line: oklch(0.42 0.06 262); --tone-accent: oklch(0.65 0.15 250); }
 .tone-sand { background: oklch(0.88 0.03 75); --tone-surface: oklch(0.96 0.015 80); --tone-line: oklch(0.86 0.03 75); --tone-accent: oklch(0.35 0.03 60); }
+
+.dark .tone-ink { background: oklch(0.2456 0.0058 121.9); --tone-surface: oklch(0.2825 0.0073 118.3); --tone-line: oklch(0.3415 0.0103 114.6); --tone-accent: oklch(0.8459 0.0379 84.6); }
+.dark .tone-rose { background: oklch(0.25 0.025 25); --tone-surface: oklch(0.29 0.03 25); --tone-line: oklch(0.36 0.03 25); --tone-accent: oklch(0.82 0.07 45); }
+.dark .tone-navy { background: oklch(0.23 0.025 255); --tone-surface: oklch(0.28 0.03 255); --tone-line: oklch(0.36 0.035 255); --tone-accent: oklch(0.8459 0.0379 84.6); }
+.dark .tone-sand { background: oklch(0.26 0.018 85); --tone-surface: oklch(0.30 0.02 85); --tone-line: oklch(0.38 0.02 85); --tone-accent: oklch(0.8459 0.0379 84.6); }
 
 @utility container-site { margin-inline: auto; width: 100%; max-width: 88rem; padding-inline: 1.25rem; @media (width >= 48rem) { padding-inline: 5rem; } }
 @utility btn-solid {
@@ -225,7 +259,7 @@
   background: linear-gradient(
     90deg,
     var(--color-muted) 0%,
-    oklch(0.982 0.008 80) 50%,
+    var(--color-card) 50%,
     var(--color-muted) 100%
   );
   background-size: 200% 100%;

@@ -13,6 +13,7 @@ export const getRouter = () => {
     // Preload route bundles and loader data on hover/focus for instant 0ms SPA transitions
     defaultPreload: "intent",
     defaultPreloadDelay: 50,
+    defaultStaleTime: 60_000,
     // Prevent skeleton flickers on quick client navigations (only show if loading exceeds 800ms)
     defaultPendingMs: 800,
     defaultPendingMinMs: 500,

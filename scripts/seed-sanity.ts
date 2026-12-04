@@ -6,6 +6,7 @@ import {
   projectsData,
   siteConfig,
   suleMalikAuthor,
+  testimonialsData,
 } from "../src/content/providers/static";
 
 const projectId = process.env["VITE_SANITY_PROJECT_ID"] || "wcfopvjq";
@@ -156,6 +157,21 @@ async function seed() {
       role: exp.role,
       org: exp.org,
       note: exp.note,
+    });
+  }
+
+  // 6. Testimonials
+  console.log("Creating Testimonials...");
+  for (const t of testimonialsData) {
+    await client.createOrReplace({
+      _id: `testimonial-${t.id}`,
+      _type: "testimonial",
+      name: t.name,
+      role: t.role,
+      company: t.company,
+      quote: t.quote,
+      projectSlug: t.projectSlug,
+      order: t.order,
     });
   }
 

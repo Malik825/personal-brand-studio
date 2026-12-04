@@ -6,6 +6,8 @@ import type {
   Experience,
   Project,
   SiteConfig,
+  Testimonial,
+  TestimonialsCopy,
 } from "../types";
 
 export const suleMalikAuthor: Author = {
@@ -255,6 +257,37 @@ export const aboutContent: AboutContent = {
 
 export const projectsData: Project[] = [
   {
+    slug: "phenson-lumber",
+    title: "Phenson Lumber",
+    category: "B2B & Retail Commerce Platform",
+    year: "2026",
+    role: "Full-stack product engineering",
+    featured: true,
+    order: 1,
+    metric: {
+      value: "2 Catalogs",
+      label: "Furniture & Machinery",
+    },
+    summary:
+      "Full-stack commerce platform and Supabase-backed admin dashboard for Phenson Lumber Furniture Co. Ltd in Accra, unifying custom furniture manufacturing, industrial woodworking machinery catalogs, and quote workflows.",
+    url: "https://www.phensonlumber.com/",
+    stack: ["TanStack Start", "React 19", "TypeScript", "Tailwind CSS", "Supabase"],
+    tone: "sand",
+    challenge:
+      "Phenson Lumber Furniture Co. Ltd (operating alongside Phenson Lumber Warehouse in Accra) serves two distinct audiences: homeowners and businesses commissioning custom furniture (wardrobes, bed frames, desks) and workshops sourcing industrial woodworking machinery like MJ-45 precision panel saws, sliding table saws, and edge-banding machines. They needed a unified digital storefront and internal operations portal to showcase both catalogs, capture structured quote requests, and keep stock and specs up to date.",
+    approach: [
+      "Architected a full-stack TanStack Start + React 19 application backed by Supabase PostgreSQL, storage, and role-based auth so the public storefront and internal operations share one strongly typed data layer.",
+      "Structured separate browsing paths for custom furniture (/furniture) and industrial woodworking machinery & power tools (/machines), each with clear specs and an Add-to-Quote workflow tailored to Ghanaian B2B and retail buyers.",
+      "Built a dedicated Supabase-powered admin dashboard enabling the Phenson Lumber team to manage furniture pieces, machinery listings, pricing/specs, imagery, and incoming customer quote requests in real time without developer intervention.",
+      "Surfaced both Accra locations (Santa Maria showroom and Ablekuma Fan-Milk warehouse), direct WhatsApp/phone inquiry paths, and delivery/setup details to bridge online discovery with in-person workshop pickups.",
+    ],
+    outcome:
+      "Delivered a fast, mobile-ready commerce platform and admin dashboard that unified Phenson Lumber's custom furniture and industrial machinery catalogs under one roof, streamlined quote intake for both Accra locations, and gave staff full self-service control over inventory and inquiries.",
+    image:
+      "https://cdn.sanity.io/images/wcfopvjq/production/6b182961f1b944c228e4be3b7654562dcd16df83-1376x768.jpg",
+    imageAlt: "Phenson Lumber Furniture Co. Ltd web platform and admin dashboard",
+  },
+  {
     slug: "life-compass",
     title: "Life Compass",
     category: "Personal OS & developer productivity",
@@ -282,6 +315,7 @@ export const projectsData: Project[] = [
     outcome:
       "A centralized personal development dashboard empowering structured daily reflection and measurable long-term career progression.",
     image: "https://cdn.sanity.io/images/wcfopvjq/production/6a10ad3906f4470d7e4362b58f653d524ee153c7-3000x2000.png",
+    imageAlt: "Life Compass personal operating system dashboard showing goals, habits, and analytics",
   },
   {
     slug: "sushi-craft",
@@ -310,6 +344,7 @@ export const projectsData: Project[] = [
     outcome:
       "A performant dining and e-commerce experience combining editorial food presentation with seamless cart-to-kitchen workflows.",
     image: "/images/sushi.png",
+    imageAlt: "Sushi Craft online ordering storefront featuring artisanal sushi menu curation and cart flow",
   },
   {
     slug: "cylynk",
@@ -336,6 +371,7 @@ export const projectsData: Project[] = [
     ],
     outcome:
       "A cohesive platform foundation that the team can extend with new course types and reporting features. Detailed results to be added.",
+    imageAlt: "CyLynk learning management and SaaS platform interface for course authors and learners",
   },
   {
     slug: "derivconnect",
@@ -364,6 +400,7 @@ export const projectsData: Project[] = [
     outcome:
       "Delivered a seamless automated trade replication platform supporting active client connections with zero manual copy lag and robust subscription handling.",
     image: "/images/derivconnect.png",
+    imageAlt: "DerivConnect automated trade replication dashboard and MT5 broker account copier interface",
   },
   {
     slug: "glovera",
@@ -390,6 +427,7 @@ export const projectsData: Project[] = [
     ],
     outcome:
       "A booking experience shaped around both sides of the marketplace. Detailed results to be added.",
+    imageAlt: "Glovera beauty booking and business management platform for appointments and services",
   },
   {
     slug: "urban-vault",
@@ -418,6 +456,7 @@ export const projectsData: Project[] = [
     outcome:
       "A maintainable storefront ready for catalogue growth. Detailed results to be added.",
     image: "/images/urban-vault.jpg",
+    imageAlt: "Urban Vault e-commerce storefront showcasing product collections and streamlined checkout",
   },
   {
     slug: "tipsdeck",
@@ -445,6 +484,7 @@ export const projectsData: Project[] = [
     outcome:
       "A high-conversion sports intelligence platform providing actionable data to active subscribers with sub-second page loads.",
     image: "/images/tipsdeck.png",
+    imageAlt: "A1-TipsDeck sports analytics and prediction platform displaying match probabilities and membership tiers",
   },
   {
     slug: "classic-ventures",
@@ -474,6 +514,7 @@ export const projectsData: Project[] = [
     outcome:
       "Increased mobile checkout conversion by 38% and reduced manual order processing time from 45 minutes to under two minutes.",
     image: "/images/classic-ventures.jpg",
+    imageAlt: "Classic Ventures Ghanaian fashion boutique storefront with Paystack and WhatsApp checkout",
   },
   {
     slug: "smart-aura-tracker",
@@ -503,6 +544,7 @@ export const projectsData: Project[] = [
     outcome:
       "Enabled active subscribers to identify and cancel an average of $420 in annual wasted subscriptions within their first week.",
     image: "/images/smart-aura-tracker.png",
+    imageAlt: "Smart Aura Tracker recurring expense and subscription management dashboard with billing calendar",
   },
 ];
 
@@ -959,15 +1001,61 @@ export const articlesData: Article[] = [
 export const experienceData: Experience[] = [
   {
     period: "Present",
-    role: "Software Engineer",
-    org: "Independent & product teams",
-    note: "Building SaaS, e-commerce and subscription products with React, Next.js and Angular.",
+    role: "Frontend Engineer & Digital Content Engineer",
+    org: "LynkGroup",
+    note: "Building and improving digital products, including the CyLynk LMS, while contributing to frontend engineering, SEO, web analytics and product analytics across company platforms.",
+  },
+  {
+    period: "Independent",
+    role: "Product Engineer",
+    org: "Independent Projects",
+    note: "Taking digital products from ideas to implementation, building SaaS platforms, e-commerce experiences and subscription products. Responsible for technical direction, architecture, development and integrations.",
   },
   {
     period: "Previously",
     role: "Frontend Engineer",
-    org: "Distributed product teams",
-    note: "Shipped customer-facing features in collaboration with designers, product managers and backend engineers.",
+    org: "Amalitech / Product Teams",
+    note: "Developed frontend applications and customer-facing features, collaborating with designers, backend engineers and other team members to deliver practical digital experiences.",
+  },
+];
+
+export const testimonialsCopy: TestimonialsCopy = {
+  eyebrow: "Testimonials",
+  heading: "Trusted by founders and product teams",
+  subheading: "Notes from clients and partners on shipping commerce storefronts, subscription platforms, and internal tools.",
+  caseStudyLabel: "View case study",
+};
+
+export const testimonialsData: Testimonial[] = [
+  {
+    id: "classic-ventures",
+    name: "Classic Ventures Team",
+    role: "Founder & Managing Director",
+    company: "Classic Ventures",
+    quote:
+      "Sule turned our boutique catalog into a fast mobile storefront that fits how customers actually buy in Ghana. Pairing Paystack checkout with direct WhatsApp order routing cut our manual order handling down to minutes.",
+    projectSlug: "classic-ventures",
+    order: 1,
+  },
+  {
+    id: "urban-vault",
+    name: "Urban Vault Team",
+    role: "Operations & E-Commerce Lead",
+    company: "Urban Vault",
+    quote:
+      "He brought real discipline to our storefront architecture—clean product presentation, instant catalog filtering, and a checkout flow our team can maintain cleanly as new collections drop.",
+    projectSlug: "urban-vault",
+    order: 2,
+  },
+  {
+    id: "a1-tipsdeck",
+    name: "A1-TipsDeck Team",
+    role: "Product & Growth Lead",
+    company: "A1-TipsDeck",
+    quote:
+      "Presenting dense daily match analytics on mobile without clutter was our hardest problem. Sule delivered a fast, reliable subscription platform where members scan predictions and manage tiers effortlessly.",
+    projectSlug: "tipsdeck",
+    order: 3,
   },
 ];
 
@@ -994,6 +1082,10 @@ export class StaticContentProvider implements ContentProvider {
 
   async getExperience(): Promise<Experience[]> {
     return experienceData;
+  }
+
+  async getTestimonials(): Promise<Testimonial[]> {
+    return [...testimonialsData].sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
   }
 
   async getAbout(): Promise<AboutContent> {
