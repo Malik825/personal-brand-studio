@@ -1,4 +1,6 @@
 import { useEffect, type ReactNode } from "react";
+import { shouldTrackClient } from "./guard";
+import { trackGaEvent } from "./ga4";
 
 export const posthogToken =
   (typeof import.meta !== "undefined" &&
@@ -24,7 +26,7 @@ const queuedEvents: Array<{ name: string; properties?: Record<string, unknown> }
  * so initial paint, LCP, and TBT remain unaffected by analytics bundles.
  */
 export async function initPostHog(): Promise<PostHogLike | null> {
-  if (typeof window === "undefined" || !posthogToken) return null;
+  if (!posthogToken || !shouldTrackClient()) return null;
   if (posthogInstance) return posthogInstance;
   if (initPromise) return initPromise;
 
@@ -61,7 +63,7 @@ export async function initPostHog(): Promise<PostHogLike | null> {
 
 export function PostHogClientProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
-    if (!posthogToken || typeof window === "undefined") return;
+    if (!posthogToken || !shouldTrackClient()) return;
 
     let triggered = false;
     const trigger = () => {
@@ -96,7 +98,9 @@ export function PostHogClientProvider({ children }: { children: ReactNode }) {
  * Queues events fired before PostHog finishes idle initialization.
  */
 export function trackEvent(eventName: string, properties?: Record<string, unknown>) {
-  if (typeof window === "undefined" || !posthogToken) return;
+  if (!shouldTrackClient()) return;
+  trackGaEvent(eventName, properties);
+  if (!posthogToken) return;
   try {
     if (posthogInstance) {
       posthogInstance.capture(eventName, properties);

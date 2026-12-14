@@ -11,6 +11,7 @@ import {
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { PostHogClientProvider } from "@/lib/analytics/posthog";
+import { GoogleAnalyticsProvider } from "@/lib/analytics/ga4";
 import { NotFoundPage } from "@/components/site/NotFoundPage";
 import { BRAND_DESCRIPTION, buildHomeJsonLd, DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from "@/lib/seo";
 
@@ -264,14 +265,16 @@ function RootComponent() {
 
   return (
     <PostHogClientProvider>
-      <QueryClientProvider client={queryClient}>
-        <TopRouteProgressBar />
-        <DeferredWidgets />
-        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-        <PageTransitionContainer>
-          <Outlet />
-        </PageTransitionContainer>
-      </QueryClientProvider>
+      <GoogleAnalyticsProvider>
+        <QueryClientProvider client={queryClient}>
+          <TopRouteProgressBar />
+          <DeferredWidgets />
+          {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+          <PageTransitionContainer>
+            <Outlet />
+          </PageTransitionContainer>
+        </QueryClientProvider>
+      </GoogleAnalyticsProvider>
     </PostHogClientProvider>
   );
 }
