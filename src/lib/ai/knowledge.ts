@@ -16,14 +16,13 @@ export function answerFromKnowledgeBase(query: string): string {
     q === "good evening"
   ) {
     return (
-      `Hello! Great to meet you. I'm Sule Malik's portfolio companion.\n\n` +
-      `Sule is a product-minded software engineer specializing in high-performance web applications (React 19, TypeScript, Next.js, TanStack Start) and mobile apps (React Native, Expo).\n\n` +
-      `How can I help you today? You can ask about:\n` +
-      `- **Engineering Stack & Architecture**\n` +
-      `- **What Sule Enjoys Learning & Exploring** (AI, Product Analytics, SEO, AEO/GEO, React Native)\n` +
-      `- **Featured Projects** (Classic Ventures, Life Compass, Sushi Craft, DerivConnect, Smart Aura Tracker)\n` +
-      `- **Building a Website or Application for your business**\n` +
-      `- **Hiring, Contract Engagements & Contact Info**`
+      `Hello! Great to meet you. I'm Sule Malik's portfolio assistant.\n\n` +
+      `Sule is a software engineer who builds websites, online stores, and web/mobile apps for businesses and product teams.\n\n` +
+      `How can I help? You can ask about:\n` +
+      `- **Projects he has built** (Phenson Lumber, Classic Ventures, Urban Vault, A1-TipsDeck, Life Compass)\n` +
+      `- **Building a website or app for your business**\n` +
+      `- **Pricing, timelines, and how working together works**\n` +
+      `- **Hiring Sule or reaching out directly**`
     );
   }
 
@@ -37,11 +36,11 @@ export function answerFromKnowledgeBase(query: string): string {
     q === "about"
   ) {
     return (
-      `Sule Malik is a product-minded software engineer based in Asante Mampong, Ghana.\n\n` +
-      `He builds customer-facing web applications, SaaS platforms, interactive dashboards, and e-commerce experiences that combine functionality, performance, and thoughtful design. His focus is on the intersection of product engineering and user experience: where sound architecture, clean implementation, and real user needs come together.\n\n` +
-      `- **Technical Depth**: React, Next.js, Angular, TypeScript, React Native, Node.js, Express, Supabase, PostgreSQL, and MongoDB.\n` +
-      `- **Engineering Approach**: Taking ownership of technical challenges, communicating decisions clearly, considering edge cases, and delivering from initial planning to production rollout.\n\n` +
-      `Read his full story and engineering philosophy on the **[About Page](/about)**!`
+      `Sule Malik is a software engineer based in Asante Mampong, Ghana.\n\n` +
+      `He helps founders, businesses, and product teams turn ideas into fast, reliable websites, online stores, and web/mobile apps — focusing on tools that are easy for real people to use.\n\n` +
+      `- **What he builds**: Business websites, online stores (with payments like Paystack & Mobile Money), dashboards, and custom apps.\n` +
+      `- **How he works**: Clear communication from day one, practical solutions without overcomplicating things, and seeing projects through to launch.\n\n` +
+      `You can read more about his story on the **[About Page](/about)**.`
     );
   }
 
@@ -84,11 +83,18 @@ export function answerFromKnowledgeBase(query: string): string {
     q.includes("how much") ||
     q.includes("fee")
   ) {
+    const isEcommerce =
+      q.includes("ecommerce") || q.includes("e-commerce") || q.includes("store") || q.includes("shop");
+    const intro = isEcommerce
+      ? `The cost of an online store depends on what you need — for example, how many products you're selling, whether you need online payments (like Paystack, cards, or Mobile Money), and whether you want an admin dashboard to manage orders and stock yourself.`
+      : `Pricing depends on what you're building, how many features it needs, and how soon you'd like to launch.`;
+
     return (
-      `Engagement pricing depends on project scope, complexity, and timeline:\n\n` +
-      `- **Fixed-Scope Websites & MVPs**: Clear milestones, predictable budget, and end-to-end delivery from design implementation to production deployment.\n` +
-      `- **Contract / Fractional Engineering**: Focused technical leadership, frontend performance optimization, or architecture consulting on a sprint or monthly retainer basis.\n\n` +
-      `To get an accurate estimate for your specific project, head over to the **[Contact Page](/contact)** or reach out directly at [${siteConfig.email}](mailto:${siteConfig.email}).`
+      `${intro}\n\n` +
+      `Sule usually works in two simple ways:\n\n` +
+      `- **Fixed project price**: You agree on the features, timeline, and total cost upfront before work starts — no surprises.\n` +
+      `- **Monthly or weekly support**: Ongoing help to improve an existing website or app as your business grows.\n\n` +
+      `For a quick, honest estimate tailored to your idea, share a few lines on the **[Contact Page](/contact)** or email [${siteConfig.email}](mailto:${siteConfig.email}) — Sule typically replies within 1 business day.`
     );
   }
 
@@ -119,11 +125,12 @@ export function answerFromKnowledgeBase(query: string): string {
     q.includes("redesign")
   ) {
     return (
-      `Sule builds bespoke, high-performance websites and digital applications tailored specifically to your business goals.\n\n` +
-      `Whether you need an engaging modern web presence for an agricultural enterprise, farm, or local business, a direct-to-consumer store, an automated booking portal, or an end-to-end custom platform:\n\n` +
-      `- **Modern Engineering**: Lightning-fast load times, flawless mobile responsiveness, and clean typography that establishes instant credibility with customers.\n` +
-      `- **Capabilities**: Product catalog / inventory showcases, customer inquiry & ordering flows, location maps, WhatsApp/email lead capture, and secure payment processing.\n` +
-      `- **Next Steps**: Tell Sule about your vision! Share your requirements on the **[Contact Page](/contact)** or send an email directly to [${siteConfig.email}](mailto:${siteConfig.email}) to discuss scope, timeline, and pricing.`
+      `Yes — Sule builds clean, fast websites and online stores designed to help businesses win customers and handle orders smoothly.\n\n` +
+      `Depending on what your business needs, that can include:\n\n` +
+      `- **Clear product or service pages** that load fast and look great on phones.\n` +
+      `- **Easy ways for customers to buy or reach out** — online payments (cards & Mobile Money), quote requests, or WhatsApp ordering.\n` +
+      `- **Simple admin controls** so your team can update products, prices, and inquiries without needing a developer.\n\n` +
+      `You can see real examples like **[Phenson Lumber](/work/phenson-lumber)** and **[Classic Ventures](/work/classic-ventures)**, or share your idea on the **[Contact Page](/contact)** for a quick estimate.`
     );
   }
 
@@ -153,7 +160,7 @@ export function answerFromKnowledgeBase(query: string): string {
       `- **Role**: ${cv?.role ?? "Full-stack product engineering"}\n` +
       `- **Stack**: React 19, TanStack Start, TypeScript, Tailwind CSS, Supabase, Paystack\n` +
       `- **Challenge**: Balancing automated Paystack card/Mobile Money checkout with Cash on Delivery and WhatsApp concierge ordering without inventory drift.\n` +
-      `- **Key Outcome**: Increased mobile checkout conversion by 38% and cut manual order processing from 45 minutes to under 2 minutes.\n\n` +
+      `- **Key Outcome**: Delivered a fast mobile storefront supporting Paystack, Mobile Money, Cash on Delivery, and WhatsApp order confirmation.\n\n` +
       `Read the complete case study on the [Classic Ventures project page](/work/classic-ventures).`
     );
   }
@@ -259,10 +266,10 @@ export function answerFromKnowledgeBase(query: string): string {
     q.includes("open to")
   ) {
     return (
-      `Sule is currently open to select full-time product engineering roles, high-impact contract engagements, and technical advisory.\n\n` +
+      `Yes — Sule is open to full-time software engineering roles as well as select freelance and client projects.\n\n` +
       `- **Email**: [${siteConfig.email}](mailto:${siteConfig.email})\n` +
-      `- **Location**: ${siteConfig.location}\n` +
-      `- **Get in touch**: Fill out the [Contact Form](/contact) or connect via [LinkedIn](${siteConfig.linkedin}).`
+      `- **Based in**: ${siteConfig.location} (works remotely with teams worldwide)\n` +
+      `- **Next step**: Send a quick note via the **[Contact Page](/contact)** or connect on [LinkedIn](${siteConfig.linkedin}).`
     );
   }
 
@@ -275,17 +282,15 @@ export function answerFromKnowledgeBase(query: string): string {
     q.includes("relocate")
   ) {
     return (
-      `Sule is based in **${siteConfig.location}** and works with distributed global teams across Europe, North America, and beyond.\n\n` +
-      `- **Work Mode**: Fully equipped for remote collaboration, asynchronous communication, and distributed sprint rhythms.\n` +
-      `- **Get in touch**: Connect on [LinkedIn](${siteConfig.linkedin}) or visit the [Contact Page](/contact).`
+      `Sule is based in **${siteConfig.location}** (GMT / UTC+0) and works remotely with clients and teams across Ghana, Europe, North America, and beyond.\n\n` +
+      `- **Get in touch**: Send a note on the **[Contact Page](/contact)** or connect on [LinkedIn](${siteConfig.linkedin}).`
     );
   }
 
   // 15. Intelligent dynamic fallback (acknowledges the query without repeating the static intro)
   return (
-    `Thank you for your message! While I'm focused primarily on Sule Malik's engineering portfolio, architecture, and experience, Sule would be happy to discuss your specific question or project idea directly.\n\n` +
-    `- **Discuss a project or custom website**: Share your details on the **[Contact Form](/contact)** or email [${siteConfig.email}](mailto:${siteConfig.email}).\n` +
-    `- **Explore past engineering work**: Review featured case studies on the **[Work](/work)** page.\n` +
-    `- **Ask about Sule's stack**: Feel free to ask about React 19, React Native, TypeScript, Supabase, or production leadership.`
+    `Thanks for asking! I'm best at answering questions about Sule's projects, background, and how to work with him — and Sule would be glad to answer your specific question directly.\n\n` +
+    `- **Start a project or ask for an estimate**: Use the **[Contact Page](/contact)** or email [${siteConfig.email}](mailto:${siteConfig.email}).\n` +
+    `- **Browse recent work**: See real client websites and apps on the **[Work](/work)** page.`
   );
 }

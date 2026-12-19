@@ -6,6 +6,7 @@ import { ReadingProgress } from "@/components/site/ReadingProgress";
 import { FadeUp } from "@/components/motion/FadeUp";
 import { ImageReveal } from "@/components/motion/ImageReveal";
 import { getProject, getProjects } from "@/content";
+import { buildContactSearch, conversionCopy, mapCategoryToService } from "@/content/conversion";
 import { cn } from "@/lib/utils";
 import { ArrowUpRight } from "lucide-react";
 import { trackEvent } from "@/lib/analytics/posthog";
@@ -283,17 +284,33 @@ function CaseStudy() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 pb-12 border-b border-border/50">
               <div>
                 <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
-                  Interested in similar architecture?
+                  {conversionCopy.caseStudyCta.eyebrow}
                 </span>
                 <p className="mt-1 text-base text-foreground font-medium">
-                  Have a product or web application in mind? Let's discuss scope and timelines.
+                  {conversionCopy.caseStudyCta.headingPrefix} {p.title}?{" "}
+                  <span className="text-muted-foreground font-normal">
+                    {conversionCopy.caseStudyCta.subheading}
+                  </span>
                 </p>
               </div>
               <Link
                 to="/contact"
-                className="inline-flex items-center justify-center whitespace-nowrap rounded-full bg-foreground px-6 py-2.5 text-sm font-medium text-background transition-opacity hover:opacity-90"
+                search={buildContactSearch({
+                  service: mapCategoryToService(p.category),
+                  project: p.title,
+                  ref: "case_study",
+                })}
+                onClick={() =>
+                  trackEvent("case_study_cta_clicked", {
+                    project_slug: p.slug,
+                    project_title: p.title,
+                    service_type: mapCategoryToService(p.category),
+                  })
+                }
+                className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-foreground px-6 py-2.5 text-sm font-medium text-background transition-opacity hover:opacity-90"
               >
-                Get in touch
+                <span>{conversionCopy.caseStudyCta.primaryCta}</span>
+                <ArrowUpRight className="size-4" aria-hidden="true" />
               </Link>
             </div>
 

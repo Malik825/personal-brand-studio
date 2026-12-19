@@ -17,7 +17,7 @@ import { TestimonialsSection } from "@/components/site/TestimonialsSection";
 import { getExperience, getProjects, getSite, getTestimonials } from "@/content";
 import { closingScrollType, philosophyMarquee, techMarquee } from "@/content/marquees";
 import { getTechIcon } from "@/components/icons/TechIcons";
-import { EmailAction } from "@/components/site/EmailAction";
+import { ProjectScopeWidget } from "@/components/site/ProjectScopeWidget";
 import { BRAND_DESCRIPTION, buildPageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/")({
@@ -139,7 +139,7 @@ function Home() {
                 <em className="italic">thinking.</em>
               </h1>
               <p className="mt-4 max-w-md text-sm sm:text-base leading-relaxed text-white/85">
-                A product-minded software engineer based in Asante Mampong, Ghana, turning business problems into reliable web applications, mobile experiences, and digital commerce products.
+                I&apos;m Sule Malik, a product-minded software engineer working across frontend engineering, product analytics and growth. I build reliable digital products, understand how people use them, and improve the systems that help businesses grow.
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 <Link
@@ -213,7 +213,7 @@ function Home() {
               transition={{ duration: 0.7, delay: 0.56, ease: cinematicEase }}
               className="mt-6 max-w-xl text-base leading-relaxed text-foreground/85"
             >
-              I'm Sule Malik — a product-minded software engineer based in Asante Mampong, Ghana. I turn real business problems into reliable, high-performance web applications, mobile experiences, and digital commerce products.
+              I&apos;m Sule Malik, a product-minded software engineer working across frontend engineering, product analytics and growth. I build reliable digital products, understand how people use them, and improve the systems that help businesses grow.
             </motion.p>
 
             <motion.ul
@@ -377,21 +377,16 @@ function Home() {
       {/* ================= DECORATIVE SCROLL TYPE ================= */}
       <ScrollType text={closingScrollType} className="pt-20" />
 
-      {/* ================= CALL TO ACTION SECTION ================= */}
-      <section className="relative overflow-hidden container-site py-28 text-center">
+      {/* ================= CALL TO ACTION + INTERACTIVE SCOPE WIDGET ================= */}
+      <section className="relative overflow-hidden container-site py-24 text-center">
         <FadeUp>
-          <h2 className="mx-auto max-w-3xl font-display text-5xl leading-tight md:text-6xl">
+          <h2 className="mx-auto max-w-3xl font-display text-4xl leading-tight sm:text-5xl md:text-6xl">
             Have a product in mind? <em className="text-primary italic">Let's build it.</em>
           </h2>
-          <p className="mx-auto mt-6 max-w-lg text-lg text-muted-foreground">
-            Available for select frontend engineering roles, architectural consulting, and high-impact digital products.
+          <p className="mx-auto mt-5 max-w-lg text-base sm:text-lg text-muted-foreground">
+            Open to remote product engineering roles, contract engagements, product development consulting, and selective technical advisory.
           </p>
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
-            <Link to="/contact" className="btn-solid group">
-              <span>Start a conversation</span>
-            </Link>
-            <EmailAction email={site.email} variant="pill" />
-          </div>
+          <ProjectScopeWidget email={site.email} />
         </FadeUp>
       </section>
     </Page>

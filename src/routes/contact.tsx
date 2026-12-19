@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { motion } from "motion/react";
 import { Page } from "@/components/site/Layout";
 import { FadeUp } from "@/components/motion/FadeUp";
@@ -12,13 +12,30 @@ import {
 } from "@/components/ui/dialog";
 import { getSite } from "@/content";
 import { contactCopy } from "@/content/contact";
+import {
+  conversionCopy,
+  directChannels,
+  getWhatsAppHref,
+  type ContactSearchParams,
+} from "@/content/conversion";
 import { submitContactInquiry } from "@/server/inquiry";
 import { trackEvent } from "@/lib/analytics/posthog";
 import { buildPageMeta, PERSON_ID, SITE_URL } from "@/lib/seo";
 import { GithubIcon, LinkedinIcon } from "@/components/icons/TechIcons";
-import { ArrowUpRight, Check, Copy, Globe, Mail, Send } from "lucide-react";
+import { ArrowUpRight, Calendar, Check, Copy, Globe, Mail, MessageCircle, Send, X } from "lucide-react";
+
+function readSearchString(value: unknown): string | undefined {
+  return typeof value === "string" && value.trim() ? value.trim() : undefined;
+}
 
 export const Route = createFileRoute("/contact")({
+  validateSearch: (search: Record<string, unknown>): ContactSearchParams => ({
+    service: readSearchString(search["service"]),
+    timeline: readSearchString(search["timeline"]),
+    project: readSearchString(search["project"]),
+    ref: readSearchString(search["ref"]),
+    brief: readSearchString(search["brief"]),
+  }),
   loader: async () => {
     return { site: await getSite() };
   },
@@ -69,19 +86,74 @@ interface SubmittedInquiry {
 
 export function Contact() {
   const { site } = Route.useLoaderData();
+  const search = Route.useSearch();
+  const nameInputRef = useRef<HTMLInputElement>(null);
   const [loading, setLoading] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [submittedInquiry, setSubmittedInquiry] = useState<SubmittedInquiry | null>(null);
   const [copiedEmail, setCopiedEmail] = useState(false);
 
+  const matchedService =
+    SERVICE_OPTIONS.find((opt) => opt.toLowerCase() === search.service?.toLowerCase()) ??
+    SERVICE_OPTIONS[0];
+  const matchedTimeline =
+    TIMELINE_OPTIONS.find((opt) => opt.toLowerCase() === search.timeline?.toLowerCase()) ??
+    TIMELINE_OPTIONS[0];
+  const initialBrief =
+    search.brief ||
+    (search.project
+      ? `Hi Sule, I saw your case study on ${search.project} and would like to discuss something similar.`
+      : "");
+  const initialSourceLabel = search.project
+    ? search.project
+    : search.ref === "assistant"
+      ? "Portfolio Assistant"
+      : search.ref === "scope_widget"
+        ? "Homepage brief"
+        : search.ref === "article"
+          ? "Writing"
+          : null;
+
   // Form interactive state
-  const [selectedService, setSelectedService] = useState<string>(SERVICE_OPTIONS[0]);
-  const [selectedTimeline, setSelectedTimeline] = useState<string>(TIMELINE_OPTIONS[0]);
+  const [selectedService, setSelectedService] = useState<string>(matchedService);
+  const [selectedTimeline, setSelectedTimeline] = useState<string>(matchedTimeline);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [company, setCompany] = useState("");
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(initialBrief);
+  const [prefillLabel, setPrefillLabel] = useState<string | null>(initialSourceLabel);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (search.service || search.timeline || search.project || search.brief) {
+      setSelectedService(matchedService);
+      setSelectedTimeline(matchedTimeline);
+      if (initialBrief) setMessage(initialBrief);
+      setPrefillLabel(initialSourceLabel);
+    }
+  }, [
+    search.service,
+    search.timeline,
+    search.project,
+    search.brief,
+    matchedService,
+    matchedTimeline,
+    initialBrief,
+    initialSourceLabel,
+  ]);
+
+  const requestIntroCall = () => {
+    trackEvent("quick_call_requested", { surface: "contact_sidebar" });
+    setSelectedTimeline(TIMELINE_OPTIONS[0]);
+    setMessage((prev) =>
+      prev.trim() ? prev : conversionCopy.quickConnect.fallbackCallBrief,
+    );
+    setPrefillLabel("15-min intro call");
+    nameInputRef.current?.focus();
+    nameInputRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+
+  const whatsAppHref = getWhatsAppHref(conversionCopy.quickConnect.whatsappPrefill);
 
   const contactEmail = site.email || "abdulmaliksuleman75@gmail.com";
   const linkedinUrl = site.linkedin || contactCopy.profiles.linkedinUrl;
@@ -123,8 +195,11 @@ export function Contact() {
           message: trimmedMessage,
         },
       });
+      const enquiryCategory =
+        selectedService === "Full-time engineering role" ? "employment" : "business";
       trackEvent("contact_form_submitted", {
         service_type: selectedService,
+        enquiry_category: enquiryCategory,
         timeline: selectedTimeline,
         has_company: Boolean(trimmedCompany),
       });
@@ -184,6 +259,26 @@ export function Contact() {
         <FadeUp delay={0.05}>
           <div className="rounded-3xl border border-border bg-card/70 p-6 md:p-8 backdrop-blur-md shadow-sm">
             <form onSubmit={onSubmit} className="space-y-6">
+              {prefillLabel && (
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-primary/25 bg-primary/8 px-3.5 py-2.5 text-xs text-foreground">
+                  <span>
+                    {conversionCopy.contactPrefillBanner.prefix}{" "}
+                    <strong className="font-medium text-primary">{prefillLabel}</strong>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPrefillLabel(null);
+                      setMessage("");
+                    }}
+                    className="inline-flex items-center gap-1 text-[11px] font-mono uppercase tracking-wider text-muted-foreground hover:text-foreground cursor-pointer"
+                  >
+                    <X className="size-3" aria-hidden="true" />
+                    <span>{conversionCopy.contactPrefillBanner.clearLabel}</span>
+                  </button>
+                </div>
+              )}
+
               {error && (
                 <div
                   role="alert"
@@ -263,6 +358,7 @@ export function Contact() {
                       {contactCopy.form.fields.nameLabel} <span className="text-primary">*</span>
                     </label>
                     <input
+                      ref={nameInputRef}
                       id="contact-name"
                       required
                       type="text"
@@ -372,6 +468,70 @@ export function Contact() {
         {/* Compact Sticky Sidebar */}
         <FadeUp delay={0.1}>
           <aside className="space-y-6 lg:sticky lg:top-24">
+            {/* Quick Connect: 15-min call + optional WhatsApp */}
+            <div className="rounded-2xl border border-primary/25 bg-primary/[0.04] p-5 backdrop-blur-sm">
+              <div className="flex items-center justify-between">
+                <h2 className="text-xs font-mono uppercase tracking-widest text-primary">
+                  {conversionCopy.quickConnect.heading}
+                </h2>
+                <span className="flex size-7 items-center justify-center rounded-full bg-primary/15 text-primary">
+                  <Calendar className="size-3.5" aria-hidden="true" />
+                </span>
+              </div>
+              <p className="mt-2.5 text-sm font-semibold text-foreground">
+                {directChannels.bookingUrl
+                  ? conversionCopy.quickConnect.bookingTitle
+                  : conversionCopy.quickConnect.fallbackCallTitle}
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                {directChannels.bookingUrl
+                  ? conversionCopy.quickConnect.bookingSubtitle
+                  : conversionCopy.quickConnect.fallbackCallSubtitle}
+              </p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {directChannels.bookingUrl ? (
+                  <a
+                    href={directChannels.bookingUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() =>
+                      trackEvent("booking_link_clicked", { surface: "contact_sidebar" })
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90"
+                  >
+                    <Calendar className="size-3.5" aria-hidden="true" />
+                    <span>{conversionCopy.quickConnect.bookingCta}</span>
+                    <ArrowUpRight className="size-3" aria-hidden="true" />
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={requestIntroCall}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90 cursor-pointer"
+                  >
+                    <Calendar className="size-3.5" aria-hidden="true" />
+                    <span>{conversionCopy.quickConnect.fallbackCallCta}</span>
+                  </button>
+                )}
+
+                {whatsAppHref ? (
+                  <a
+                    href={whatsAppHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() =>
+                      trackEvent("whatsapp_clicked", { surface: "contact_sidebar" })
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3.5 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+                  >
+                    <MessageCircle className="size-3.5 text-emerald-500" aria-hidden="true" />
+                    <span>{conversionCopy.quickConnect.whatsappCta}</span>
+                    <ArrowUpRight className="size-3" aria-hidden="true" />
+                  </a>
+                ) : null}
+              </div>
+            </div>
+
             {/* Direct Email */}
             <div className="rounded-2xl border border-border bg-card/45 p-5 backdrop-blur-sm transition-colors hover:border-foreground/20">
               <div className="flex items-center justify-between">

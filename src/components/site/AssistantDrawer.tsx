@@ -1,9 +1,11 @@
 import { useState, useRef, useEffect } from "react";
 import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "motion/react";
-import { MessageSquareCode, X, Send, RotateCcw, ArrowUpRight, Maximize2 } from "lucide-react";
+import { MessageSquareCode, X, Send, RotateCcw, ArrowUpRight, Maximize2, Calendar } from "lucide-react";
 import { sendChatMessage } from "@/server/chat";
 import { trackEvent } from "@/lib/analytics/posthog";
+import { detectLeadIntent } from "@/lib/assistant-intent";
+import { buildContactSearch, conversionCopy, directChannels } from "@/content/conversion";
 import { AssistantMarkdown } from "./AssistantMarkdown";
 
 interface Message {
@@ -37,6 +39,7 @@ export function AssistantDrawer() {
   const [messages, setMessages] = useState<Message[]>(INITIAL_MESSAGES);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [handoffDismissed, setHandoffDismissed] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -121,9 +124,17 @@ export function AssistantDrawer() {
 
   const resetChat = () => {
     setMessages(INITIAL_MESSAGES);
+    setHandoffDismissed(false);
   };
 
   const latestSource = messages[messages.length - 1]?.source;
+  const userMessageTexts = messages.filter((m) => m.role === "user").map((m) => m.content);
+  const leadIntent = detectLeadIntent(userMessageTexts);
+  const showHandoff =
+    !isLoading &&
+    !handoffDismissed &&
+    leadIntent.shouldShowHandoff &&
+    messages[messages.length - 1]?.role === "assistant";
 
   if (isChat) return null;
 
@@ -280,6 +291,64 @@ export function AssistantDrawer() {
 
               <div ref={messagesEndRef} />
             </div>
+
+            {/* Docked lead-capture handoff right above input bar */}
+            {showHandoff && (
+              <div className="border-t border-primary/20 bg-primary/[0.06] px-3.5 py-2.5 text-xs">
+                <div className="flex items-start justify-between gap-2">
+                  <p className="font-medium text-foreground leading-snug">
+                    {leadIntent.intentType === "hiring"
+                      ? conversionCopy.assistantHandoff.hiringTitle
+                      : conversionCopy.assistantHandoff.projectTitle}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setHandoffDismissed(true)}
+                    aria-label="Dismiss suggestion"
+                    className="rounded-md p-0.5 text-muted-foreground hover:text-foreground cursor-pointer"
+                  >
+                    <X className="size-3" />
+                  </button>
+                </div>
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <Link
+                    to="/contact"
+                    search={buildContactSearch({
+                      service: leadIntent.suggestedService,
+                      ref: "assistant",
+                      brief: leadIntent.briefSeed,
+                    })}
+                    onClick={() => {
+                      trackEvent("assistant_lead_handoff_clicked", {
+                        surface: "drawer",
+                        intent_type: leadIntent.intentType,
+                        service_type: leadIntent.suggestedService,
+                      });
+                      setIsOpen(false);
+                    }}
+                    className="inline-flex items-center gap-1 rounded-full bg-primary px-3 py-1 text-[11px] font-medium text-primary-foreground transition-opacity hover:opacity-90"
+                  >
+                    <span>{conversionCopy.assistantHandoff.primaryCta}</span>
+                    <ArrowUpRight className="size-3" />
+                  </Link>
+
+                  {directChannels.bookingUrl ? (
+                    <a
+                      href={directChannels.bookingUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() =>
+                        trackEvent("booking_link_clicked", { surface: "assistant_drawer" })
+                      }
+                      className="inline-flex items-center gap-1 rounded-full border border-border bg-background/80 px-3 py-1 text-[11px] font-medium text-foreground transition-colors hover:bg-muted"
+                    >
+                      <Calendar className="size-3" />
+                      <span>{conversionCopy.assistantHandoff.bookingCta}</span>
+                    </a>
+                  ) : null}
+                </div>
+              </div>
+            )}
 
             {/* Suggested Prompt Chips (only shown if few messages) */}
             {messages.length <= 2 && !isLoading && (

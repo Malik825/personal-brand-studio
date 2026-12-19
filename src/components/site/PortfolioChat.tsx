@@ -2,7 +2,7 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUp, Copy, MessageCircle, Plus, Trash2 } from "lucide-react";
+import { ArrowUp, ArrowUpRight, Calendar, Copy, MessageCircle, Plus, Trash2, X } from "lucide-react";
 import { Conversation, ConversationContent, ConversationScrollButton } from "@/components/ai-elements/conversation";
 import { Message, MessageAction, MessageActions, MessageContent, MessageResponse } from "@/components/ai-elements/message";
 import { PromptInput, PromptInputFooter, PromptInputSubmit, PromptInputTextarea } from "@/components/ai-elements/prompt-input";
@@ -11,6 +11,8 @@ import { Shimmer } from "@/components/ai-elements/shimmer";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { assistantCopy as copy } from "@/content/assistant";
+import { buildContactSearch, conversionCopy, directChannels } from "@/content/conversion";
+import { detectLeadIntent } from "@/lib/assistant-intent";
 import { createThread, deleteThread, readThreads, updateThread, type PortfolioThread } from "@/lib/chat-history";
 import { trackEvent } from "@/lib/analytics/posthog";
 
@@ -32,6 +34,7 @@ function ChatWindow({ threadId, thread, threads, refresh }: { threadId: string; 
   const [notice, setNotice] = useState("");
   const [storageError, setStorageError] = useState(false);
   const [copiedId, setCopiedId] = useState("");
+  const [handoffDismissed, setHandoffDismissed] = useState(false);
   const transport = useMemo(() => new DefaultChatTransport({ api: "/api/public/portfolio-chat", body: { threadId } }), [threadId]);
   const { messages, sendMessage, status, stop, clearError } = useChat({
     id: threadId, messages: thread?.messages || [], transport,
@@ -72,6 +75,17 @@ function ChatWindow({ threadId, thread, threads, refresh }: { threadId: string; 
   };
   const last = messages.at(-1);
   const waiting = busy && (last?.role !== "assistant" || !last.parts.some(p => p.type === "text" && p.text));
+  const userMessageTexts = messages
+    .filter((m) => m.role === "user")
+    .map((m) =>
+      m.parts
+        .filter((p) => p.type === "text")
+        .map((p) => p.text)
+        .join(" "),
+    );
+  const leadIntent = detectLeadIntent(userMessageTexts);
+  const showHandoff =
+    !busy && !handoffDismissed && leadIntent.shouldShowHandoff && last?.role === "assistant";
 
   return (
     <TooltipProvider>
@@ -112,6 +126,67 @@ function ChatWindow({ threadId, thread, threads, refresh }: { threadId: string; 
             </ConversationContent>
             <ConversationScrollButton aria-label="Scroll to latest answer" />
           </Conversation>
+          {showHandoff && (
+            <div className="mb-3 rounded-2xl border border-primary/25 bg-primary/[0.06] px-4 py-3">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-foreground">
+                    {leadIntent.intentType === "hiring"
+                      ? conversionCopy.assistantHandoff.hiringTitle
+                      : conversionCopy.assistantHandoff.projectTitle}
+                  </p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    {leadIntent.intentType === "hiring"
+                      ? conversionCopy.assistantHandoff.hiringBody
+                      : conversionCopy.assistantHandoff.projectBody}
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <Link
+                    to="/contact"
+                    search={buildContactSearch({
+                      service: leadIntent.suggestedService,
+                      ref: "assistant",
+                      brief: leadIntent.briefSeed,
+                    })}
+                    onClick={() =>
+                      trackEvent("assistant_lead_handoff_clicked", {
+                        surface: "dedicated_page",
+                        intent_type: leadIntent.intentType,
+                        service_type: leadIntent.suggestedService,
+                      })
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-1.5 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90"
+                  >
+                    <span>{conversionCopy.assistantHandoff.primaryCta}</span>
+                    <ArrowUpRight className="size-3.5" />
+                  </Link>
+                  {directChannels.bookingUrl ? (
+                    <a
+                      href={directChannels.bookingUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() =>
+                        trackEvent("booking_link_clicked", { surface: "assistant_page" })
+                      }
+                      className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+                    >
+                      <Calendar className="size-3.5" />
+                      <span>{conversionCopy.assistantHandoff.bookingCta}</span>
+                    </a>
+                  ) : null}
+                  <button
+                    type="button"
+                    onClick={() => setHandoffDismissed(true)}
+                    aria-label="Dismiss suggestion"
+                    className="rounded-full p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground cursor-pointer"
+                  >
+                    <X className="size-3.5" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
           {notice && <p role="alert" className="mb-3 text-sm text-destructive">{notice}</p>}
           {storageError && <p role="alert" className="mb-3 text-sm text-destructive">{copy.storageError}</p>}
           <div className="border-t border-border py-4">

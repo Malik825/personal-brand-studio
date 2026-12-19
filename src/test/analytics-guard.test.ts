@@ -1,7 +1,21 @@
-import { describe, expect, it } from "vitest";
-import { isLikelyBot, isLocalOrNonProdHost } from "@/lib/analytics/guard";
+import { beforeEach, describe, expect, it } from "vitest";
+import {
+  isLikelyBot,
+  isLocalOrNonProdHost,
+  isOwnerOptedOut,
+  OWNER_OPT_OUT_KEY,
+} from "@/lib/analytics/guard";
 
-describe("Analytics localhost and bot guard", () => {
+describe("Analytics localhost, owner opt-out, and bot guard", () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+  });
+
+  it("blocks tracking when the site-owner opt-out flag is set", () => {
+    expect(isOwnerOptedOut()).toBe(false);
+    window.localStorage.setItem(OWNER_OPT_OUT_KEY, "1");
+    expect(isOwnerOptedOut()).toBe(true);
+  });
   it("blocks localhost, loopback, private LAN, and preview hosts", () => {
     expect(isLocalOrNonProdHost("localhost")).toBe(true);
     expect(isLocalOrNonProdHost("127.0.0.1")).toBe(true);

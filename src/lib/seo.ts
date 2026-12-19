@@ -17,7 +17,7 @@ export const VERIFIED_PROFILES = [
 ] as const;
 
 export const BRAND_DESCRIPTION =
-  "Sule Malik is a product-minded software engineer building reliable web applications, mobile experiences, and digital commerce products.";
+  "Sule Malik is a product-minded software engineer working across product engineering, product analytics, and growth engineering.";
 
 /** Strip lightweight inline markdown (*italic*, **bold**, `code`) and collapse whitespace. */
 export function stripMarkdown(text: string): string {
@@ -146,17 +146,22 @@ export function buildHomeJsonLd() {
         },
         sameAs: [...VERIFIED_PROFILES],
         knowsAbout: [
+          "Product Engineering",
+          "Product Analytics",
+          "Growth Engineering",
           "Frontend Engineering",
           "React",
           "Next.js",
-          "TypeScript",
           "Angular",
-          "JavaScript",
+          "TypeScript",
+          "Node.js",
+          "Supabase",
+          "PostHog",
+          "Google Analytics 4",
+          "Google Tag Manager",
+          "Technical SEO",
+          "Business Process Automation",
           "Software Architecture",
-          "API Integrations",
-          "SaaS Applications",
-          "Dashboard Development",
-          "Full-Stack Product Development",
           "Web Performance",
         ],
       },

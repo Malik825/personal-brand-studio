@@ -8,6 +8,8 @@ import { ArticleViewCounter } from "@/components/site/ArticleViewCounter";
 import { WritingEngagement } from "@/components/site/WritingEngagement";
 import { FadeUp } from "@/components/motion/FadeUp";
 import { formatDate, getArticle, getArticles, getProject, site } from "@/content";
+import { buildContactSearch, conversionCopy } from "@/content/conversion";
+import { trackEvent } from "@/lib/analytics/posthog";
 import { countArticleWords, parseArticleBlocks } from "@/lib/article-blocks";
 import { ProjectVisual } from "@/components/site/ProjectVisual";
 import { getOptimizedImageUrl, getSanitySrcSet } from "@/lib/images";
@@ -974,9 +976,20 @@ function ArticlePage() {
 
                 <Link
                   to="/contact"
+                  search={buildContactSearch({
+                    service: "Improve existing product",
+                    ref: "article",
+                    brief: `Hi Sule, I just read "${a.title}" and would like to discuss a related product or engineering challenge.`,
+                  })}
+                  onClick={() =>
+                    trackEvent("article_cta_clicked", {
+                      article_slug: a.slug,
+                      article_title: a.title,
+                    })
+                  }
                   className="inline-flex items-center justify-center whitespace-nowrap rounded-full bg-foreground px-5 py-2.5 text-xs font-medium text-background transition-opacity hover:opacity-90 shrink-0 self-start sm:self-center"
                 >
-                  Start a conversation →
+                  {conversionCopy.articleCta.primaryCta} →
                 </Link>
               </div>
 

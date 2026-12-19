@@ -11,18 +11,18 @@ export const writingEngagementCopy = {
     feedback: "Feedback",
   },
   subscribe: {
-    title: "Get new essays by email.",
+    title: "Practical engineering notes, straight to your inbox.",
     subtitle:
-      "Occasional notes on frontend architecture, usability, and product engineering. No spam.",
+      "Real architecture decisions, UX lessons, and production trade-offs from shipping web & commerce products. Sent only when a new essay publishes.",
     emailLabel: "Email address",
-    emailPlaceholder: "you@example.com",
-    submitLabel: "Subscribe",
+    emailPlaceholder: "you@company.com",
+    submitLabel: "Join the list",
     submittingLabel: "Subscribing...",
     successMessage:
-      "You're subscribed. Expect occasional notes when a new essay goes live.",
+      "You're in. You'll receive an email only when a new essay goes live.",
     invalidEmailError: "Please enter a valid email address.",
     genericError: "Could not complete your subscription. Please try again.",
-    privacyPrefix: "No noise, unsubscribe anytime.",
+    privacyPrefix: "Zero spam, unsubscribe in one click.",
     privacyLabel: "Privacy Policy",
   },
   feedback: {

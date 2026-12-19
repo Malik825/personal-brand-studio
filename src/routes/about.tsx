@@ -46,7 +46,7 @@ export const Route = createFileRoute("/about")({
     const seo = buildPageMeta({
       title: "About Sule Malik | Product-minded Software Engineer",
       description:
-        "Sule Malik's background, engineering philosophy, and approach to usability, performance, and maintainable digital products.",
+        "Sule Malik's background across product engineering, product analytics, and growth engineering — plus how he works and what he is exploring.",
       path: "/about",
       type: "profile",
       image: PERSON_IMAGE,
@@ -134,34 +134,34 @@ function About() {
 
   const capabilityGroups = about.capabilityGroups || [
     {
-      category: "Frontend Development",
+      category: "Product Engineering",
       items: [
         "React, Next.js, Angular",
-        "TypeScript, JavaScript",
-        "React Native (Expo)",
-        "Tailwind CSS",
-        "TanStack Query, Router",
+        "TypeScript & JavaScript",
+        "Node.js & Express",
+        "Supabase & PostgreSQL",
+        "Headless CMS (Sanity, Directus)",
+        "Component Architecture & Performance",
       ],
     },
     {
-      category: "Backend & Data",
+      category: "Product Analytics",
       items: [
-        "Node.js, Express",
-        "Supabase, PostgreSQL",
-        "MongoDB",
-        "REST APIs, GraphQL",
-        "Authentication & API Integration",
+        "PostHog (Events, Funnels & Retention)",
+        "Google Analytics 4 (GA4)",
+        "Google Tag Manager (GTM)",
+        "Event Taxonomy & Tracking Plans",
+        "Bot & Internal Traffic Filtering",
       ],
     },
     {
-      category: "Tools & Practices",
+      category: "Growth Engineering & Automation",
       items: [
-        "Git & GitHub",
-        "Vercel",
-        "Responsive Design",
-        "Performance Optimization",
-        "State Management",
-        "Component Architecture",
+        "Technical SEO & Core Web Vitals",
+        "Conversion Optimization",
+        "Structured Data (JSON-LD)",
+        "Business Process Automation",
+        "Payment & Webhook Workflows",
       ],
     },
   ];
@@ -322,15 +322,16 @@ function About() {
         />
       </section>
 
-      {/* ================= OPERATING PRINCIPLES (01 - 04) ================= */}
+      {/* ================= OPERATING PRINCIPLES (HOW I WORK) ================= */}
       <section className="container-site py-20 sm:py-28 border-b border-border">
         <FadeUp>
           <div className="max-w-2xl">
+            <Eyebrow>How I work</Eyebrow>
             <h2 className="mt-4 font-display text-3xl sm:text-4xl md:text-5xl font-normal tracking-tight text-foreground">
-              How I architect, code & collaborate.
+              How I architect, code &amp; collaborate.
             </h2>
             <p className="mt-3 text-base sm:text-lg text-muted-foreground">
-              The foundational convictions that guide how I make trade-offs, solve technical challenges, and ship user-facing products.
+              The principles that guide how I make trade-offs, solve technical challenges, and ship user-facing products.
             </p>
           </div>
         </FadeUp>
@@ -356,14 +357,16 @@ function About() {
         </div>
       </section>
 
-      {/* ================= STRUCTURED CAPABILITIES MATRIX ================= */}
+      {/* ================= STRUCTURED CAPABILITIES MATRIX (WHAT I DO) ================= */}
       <section className="container-site py-20 sm:py-28 border-b border-border">
         <FadeUp>
           <div className="max-w-2xl">
+            <Eyebrow>What I do</Eyebrow>
             <h2 className="mt-4 font-display text-3xl sm:text-4xl md:text-5xl font-normal tracking-tight text-foreground">
-              Depth across the stack.            </h2>
+              Product engineering, analytics &amp; growth.
+            </h2>
             <p className="mt-3 text-base sm:text-lg text-muted-foreground">
-              Specialized in high-fidelity user interfaces, gesture-driven mobile applications, and resilient edge backends.
+              One coherent practice: building reliable web applications, measuring how people use them, and improving the systems that drive business growth.
             </p>
           </div>
         </FadeUp>
@@ -401,11 +404,12 @@ function About() {
           <FadeUp>
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-2">
               <div className="max-w-2xl">
+                <Eyebrow>What I&apos;m exploring</Eyebrow>
                 <h2 className="mt-3 font-display text-3xl sm:text-4xl md:text-5xl font-normal tracking-tight text-foreground">
-                  Things I enjoy learning & researching.
+                  Emerging interests &amp; ongoing research.
                 </h2>
                 <p className="mt-3 text-base sm:text-lg text-muted-foreground">
-                  Outside client work, I spend time on topics I find useful: AI-assisted interfaces, search engine optimization for LLMs, and mobile platform patterns.
+                  Areas I&apos;m actively prototyping and researching alongside production work — kept distinct from my established client capabilities.
                 </p>
               </div>
 

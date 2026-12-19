@@ -70,11 +70,11 @@ describe("Public chat request", () => {
     expect(greeting).toContain("Great to meet you");
 
     const farmInquiry = answerFromKnowledgeBase("I need a website for my pautry farm");
-    expect(farmInquiry).toContain("Sule builds bespoke, high-performance websites");
+    expect(farmInquiry).toContain("Sule builds clean, fast websites");
     expect(farmInquiry).toContain("/contact");
 
     const pricing = answerFromKnowledgeBase("how much does a website cost?");
-    expect(pricing).toContain("Fixed-Scope Websites");
+    expect(pricing).toContain("Fixed project price");
   });
 
   it("falls back to the grounded knowledge base when the AI provider returns 401", async () => {

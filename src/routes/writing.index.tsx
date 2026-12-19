@@ -32,7 +32,7 @@ export const Route = createFileRoute("/writing/")({
     const seo = buildPageMeta({
       title: "Writing & Engineering Insights | Sule Malik",
       description:
-        "Essays and reflections by Sule Malik on product thinking, software engineering, usability, and lessons from building real digital products.",
+        "Essays by Sule Malik across engineering, product thinking, product analytics (PostHog, GA4), and growth engineering.",
       path: "/writing",
       type: "website",
       imageAlt: "Writing & Engineering Insights by Sule Malik",
@@ -197,7 +197,7 @@ function Writing() {
             Notes on architecture, product &amp; <em className="text-primary italic">craft.</em>
           </h1>
           <p className="mt-4 max-w-2xl text-base sm:text-lg leading-relaxed text-muted-foreground font-sans">
-            Practical essays on frontend architecture, usability, mobile performance, and working with distributed teams.
+            Practical essays across four recurring themes: <strong className="font-medium text-foreground">Engineering</strong>, <strong className="font-medium text-foreground">Product Thinking</strong>, <strong className="font-medium text-foreground">Analytics</strong> (PostHog, GA4, experimentation), and <strong className="font-medium text-foreground">Growth Engineering</strong> (SEO &amp; conversion).
           </p>
           <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono text-muted-foreground">
             <span>{articles.length} essays</span>

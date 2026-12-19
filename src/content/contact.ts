@@ -3,11 +3,11 @@
 // ---------------------------------------------------------------------------
 
 export const contactCopy = {
-  badge: "Open to projects & engineering roles",
+  badge: "Open to remote roles, contracts & advisory",
   titlePrefix: "Let's work",
   titleEmphasis: "together.",
   subtitle:
-    "Connect professionally to discuss engineering roles, collaborations, or a product problem you're working through. Looking for structured project scoping and pricing? Visit webaddict.me.",
+    "Open to remote product engineering opportunities, contract engineering engagements, product development consulting, and selective technical advisory. For structured service packages and full technical case studies, visit webaddict.me.",
   directContact: {
     heading: "Direct email",
     primaryCta: "Email",
@@ -16,9 +16,10 @@ export const contactCopy = {
     copiedLabel: "Copied",
   },
   location: {
-    heading: "Location",
+    heading: "Location & availability",
     place: "Kumasi, Ghana · GMT (UTC+0)",
-    availability: "Available for remote projects and roles worldwide.",
+    availability:
+      "Available for remote product engineering roles, contract engagements, consulting, and selective technical advisory worldwide.",
   },
   profiles: {
     heading: "Profiles",

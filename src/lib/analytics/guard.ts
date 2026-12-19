@@ -1,7 +1,9 @@
 // ---------------------------------------------------------------------------
 // Shared client-side analytics guard: blocks localhost, preview hosts,
-// Do Not Track, headless browsers, Lighthouse, and known crawlers/bots.
+// site-owner opt-out, Do Not Track, headless browsers, Lighthouse, and bots.
 // ---------------------------------------------------------------------------
+
+export const OWNER_OPT_OUT_KEY = "sm_analytics_opt_out";
 
 const LOCAL_OR_PRIVATE_HOST_RE =
   /^(localhost|127\.\d+\.\d+\.\d+|0\.0\.0\.0|\[?::1\]?|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[0-1])\.\d+\.\d+)$/i;
@@ -35,8 +37,42 @@ export function isDoNotTrackEnabled(): boolean {
   return dnt === "1" || dnt === "yes";
 }
 
+/**
+ * Checks URL for `?analytics=off` (persistently excludes this browser from PostHog & GA4)
+ * or `?analytics=on` (re-enables tracking) and strips the query param cleanly.
+ */
+export function syncOwnerOptOutFromUrl(): void {
+  if (typeof window === "undefined") return;
+  try {
+    const url = new URL(window.location.href);
+    const toggle = url.searchParams.get("analytics")?.trim().toLowerCase();
+    if (toggle === "off" || toggle === "false" || toggle === "0") {
+      window.localStorage.setItem(OWNER_OPT_OUT_KEY, "1");
+      url.searchParams.delete("analytics");
+      window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+    } else if (toggle === "on" || toggle === "true" || toggle === "1") {
+      window.localStorage.removeItem(OWNER_OPT_OUT_KEY);
+      url.searchParams.delete("analytics");
+      window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+    }
+  } catch {
+    // Ignore storage/history restrictions
+  }
+}
+
+export function isOwnerOptedOut(): boolean {
+  if (typeof window === "undefined") return false;
+  syncOwnerOptOutFromUrl();
+  try {
+    return window.localStorage.getItem(OWNER_OPT_OUT_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
 export function shouldTrackClient(): boolean {
   if (typeof window === "undefined" || typeof navigator === "undefined") return false;
+  if (isOwnerOptedOut()) return false;
   if (isLocalOrNonProdHost(window.location.hostname)) return false;
   if (isLikelyBot(navigator.userAgent, navigator.webdriver)) return false;
   if (isDoNotTrackEnabled()) return false;
