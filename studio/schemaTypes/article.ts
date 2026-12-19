@@ -114,6 +114,15 @@ export const articleType = defineType({
       type: "boolean",
     }),
     defineField({
+      name: "views",
+      title: "Views",
+      type: "number",
+      initialValue: 0,
+      readOnly: true,
+      description: "Total article views tracked automatically on sulemalik.com.",
+      validation: (rule) => rule.min(0).integer(),
+    }),
+    defineField({
       name: "seoTitle",
       title: "Custom SEO Title",
       type: "string",

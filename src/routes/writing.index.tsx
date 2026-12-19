@@ -71,7 +71,15 @@ function Writing() {
 
   const selectedTopic = searchParams.topic || "All";
   const [searchQuery, setSearchQuery] = useState<string>(searchParams.q || "");
-  const [viewCounts, setViewCounts] = useState<Record<string, number>>({});
+  const [viewCounts, setViewCounts] = useState<Record<string, number>>(() => {
+    const initial: Record<string, number> = {};
+    for (const article of articles || []) {
+      if (typeof article.views === "number" && Number.isFinite(article.views)) {
+        initial[article.slug] = article.views;
+      }
+    }
+    return initial;
+  });
 
   useEffect(() => {
     const slugs = (articles || []).map((a) => a.slug).filter(Boolean);

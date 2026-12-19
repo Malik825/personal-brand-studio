@@ -89,6 +89,7 @@ export type Article = {
   seoTitle?: string | undefined;
   seoDescription?: string | undefined;
   updatedAt?: string | undefined;
+  views?: number | undefined;
 };
 
 /** A work-experience entry. */

@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { Eye } from "lucide-react";
+import { isOwnerOptedOut } from "@/lib/analytics/guard";
 
 interface ArticleViewCounterProps {
   slug: string;
+  initialViews?: number | undefined;
 }
 
 interface ArticleViewsResponse {
@@ -11,8 +13,20 @@ interface ArticleViewsResponse {
   views?: number;
 }
 
-export function ArticleViewCounter({ slug }: ArticleViewCounterProps) {
-  const [views, setViews] = useState<number | null>(null);
+export function ArticleViewCounter({ slug, initialViews }: ArticleViewCounterProps) {
+  const [views, setViews] = useState<number | null>(
+    typeof initialViews === "number" && Number.isFinite(initialViews) && initialViews >= 0
+      ? initialViews
+      : null,
+  );
+
+  useEffect(() => {
+    setViews(
+      typeof initialViews === "number" && Number.isFinite(initialViews) && initialViews >= 0
+        ? initialViews
+        : null,
+    );
+  }, [slug, initialViews]);
 
   useEffect(() => {
     let cancelled = false;
@@ -25,7 +39,9 @@ export function ArticleViewCounter({ slug }: ArticleViewCounterProps) {
       // sessionStorage may be unavailable in restricted contexts
     }
 
-    const request = alreadyViewed
+    const skipIncrement = alreadyViewed || isOwnerOptedOut();
+
+    const request = skipIncrement
       ? fetch(`/api/public/article-views?slug=${encodeURIComponent(slug)}`, {
           method: "GET",
           headers: { Accept: "application/json" },
@@ -42,10 +58,12 @@ export function ArticleViewCounter({ slug }: ArticleViewCounterProps) {
     request
       .then((res) => (res.ok ? (res.json() as Promise<ArticleViewsResponse>) : null))
       .then((data) => {
-        if (cancelled || !data || data.ok === false || data.configured === false) return;
+        if (cancelled || !data || data.ok === false) return;
         if (typeof data.views === "number" && Number.isFinite(data.views)) {
-          setViews(data.views);
-          if (!alreadyViewed) {
+          if (data.configured !== false || data.views > 0) {
+            setViews(data.views);
+          }
+          if (!skipIncrement && data.configured !== false) {
             try {
               window.sessionStorage.setItem(storageKey, "1");
             } catch {

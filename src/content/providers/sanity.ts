@@ -201,6 +201,7 @@ export class SanityContentProvider implements ContentProvider {
         tags,
         takeaways,
         featured,
+        "views": coalesce(views, 0),
         relatedProjectSlug,
         sections[]{
           id,
@@ -271,6 +272,7 @@ export class SanityContentProvider implements ContentProvider {
         tags,
         takeaways,
         featured,
+        "views": coalesce(views, 0),
         relatedProjectSlug,
         sections[]{
           id,

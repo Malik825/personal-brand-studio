@@ -1,9 +1,10 @@
-import { createClient } from "@supabase/supabase-js";
+import { createClient } from "@sanity/client";
 
 export interface ArticleViewsStore {
   getViews: (slug: string) => Promise<number>;
   getViewsMap: (slugs: string[]) => Promise<Record<string, number>>;
   incrementViews: (slug: string) => Promise<number>;
+  canWrite?: boolean;
 }
 
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,139}$/;
@@ -24,47 +25,54 @@ export function isValidArticleSlug(slug: string): boolean {
   return SLUG_RE.test(slug);
 }
 
-export function createSupabaseArticleViewsStore(
+export function createSanityArticleViewsStore(
   env: Record<string, string | undefined>,
 ): ArticleViewsStore | undefined {
-  const supabaseUrl = cleanEnvValue(env["SUPABASE_URL"] || env["VITE_SUPABASE_URL"]);
-  const serviceKey = cleanEnvValue(env["SUPABASE_SERVICE_ROLE_KEY"]);
-  if (!supabaseUrl || !serviceKey) return undefined;
+  const projectId = cleanEnvValue(env["SANITY_PROJECT_ID"] || env["VITE_SANITY_PROJECT_ID"]);
+  if (!projectId) return undefined;
 
-  const supabase = createClient(supabaseUrl, serviceKey, {
-    auth: { persistSession: false },
+  const dataset =
+    cleanEnvValue(env["SANITY_DATASET"] || env["VITE_SANITY_DATASET"]) || "production";
+  const apiVersion =
+    cleanEnvValue(env["SANITY_API_VERSION"] || env["VITE_SANITY_API_VERSION"]) || "2024-01-01";
+  const writeToken = cleanEnvValue(
+    env["SANITY_API_WRITE_TOKEN"] || env["SANITY_API_TOKEN"],
+  );
+
+  const client = createClient({
+    projectId,
+    dataset,
+    apiVersion,
+    useCdn: false,
+    ...(writeToken ? { token: writeToken } : {}),
   });
 
   return {
-    async getViews(slug: string) {
-      const { data, error } = await supabase
-        .from("article_views")
-        .select("views")
-        .eq("slug", slug)
-        .maybeSingle();
+    canWrite: Boolean(writeToken),
 
-      if (error) {
-        throw new Error(`Failed to fetch article views: ${error.message}`);
-      }
-      return Number(data?.views ?? 0);
+    async getViews(slug: string) {
+      const views = await client.fetch<number | null>(
+        `*[_type == "article" && !(_id in path("drafts.**")) && slug.current == $slug][0].views`,
+        { slug },
+      );
+      return Number(views ?? 0);
     },
 
     async getViewsMap(slugs: string[]) {
       if (slugs.length === 0) return {};
-      const { data, error } = await supabase
-        .from("article_views")
-        .select("slug, views")
-        .in("slug", slugs);
-
-      if (error) {
-        throw new Error(`Failed to fetch article view counts: ${error.message}`);
-      }
+      const rows = await client.fetch<Array<{ slug?: string; views?: number }>>(
+        `*[_type == "article" && !(_id in path("drafts.**")) && slug.current in $slugs]{
+          "slug": slug.current,
+          "views": coalesce(views, 0)
+        }`,
+        { slugs },
+      );
 
       const map: Record<string, number> = {};
       for (const slug of slugs) {
         map[slug] = 0;
       }
-      for (const row of data || []) {
+      for (const row of rows || []) {
         if (typeof row.slug === "string") {
           map[row.slug] = Number(row.views ?? 0);
         }
@@ -73,32 +81,26 @@ export function createSupabaseArticleViewsStore(
     },
 
     async incrementViews(slug: string) {
-      const { data, error } = await supabase.rpc("increment_article_views", {
-        p_slug: slug,
-      });
-
-      if (!error && data !== null && data !== undefined) {
-        return Number(data);
+      if (!writeToken) {
+        return this.getViews(slug);
       }
 
-      // Fallback if RPC function has not been applied yet: read-then-upsert.
-      const current = await this.getViews(slug);
-      const next = current + 1;
-      const { error: upsertError } = await supabase.from("article_views").upsert(
-        [
-          {
-            slug,
-            views: next,
-            updated_at: new Date().toISOString(),
-          },
-        ],
-        { onConflict: "slug" },
+      const doc = await client.fetch<{ _id?: string } | null>(
+        `*[_type == "article" && !(_id in path("drafts.**")) && slug.current == $slug][0]{ _id }`,
+        { slug },
       );
 
-      if (upsertError) {
-        throw new Error(`Failed to increment article views: ${upsertError.message}`);
+      if (!doc?._id) {
+        return 0;
       }
-      return next;
+
+      const patched = await client
+        .patch(doc._id)
+        .setIfMissing({ views: 0 })
+        .inc({ views: 1 })
+        .commit<{ views?: number }>({ returnDocuments: true });
+
+      return Number(patched?.views ?? 1);
     },
   };
 }
@@ -122,7 +124,7 @@ export async function handleArticleViewsGet(
   const singleSlug = url.searchParams.get("slug")?.trim().toLowerCase() || "";
   const slugsParam = url.searchParams.get("slugs")?.trim() || "";
 
-  const store = deps?.store ?? createSupabaseArticleViewsStore(env);
+  const store = deps?.store ?? createSanityArticleViewsStore(env);
 
   if (singleSlug) {
     if (!isValidArticleSlug(singleSlug)) {
@@ -185,12 +187,16 @@ export async function handleArticleViewsPost(
     return jsonResponse({ ok: false, error: "Invalid article slug." }, 400);
   }
 
-  const store = deps?.store ?? createSupabaseArticleViewsStore(env);
+  const store = deps?.store ?? createSanityArticleViewsStore(env);
   if (!store) {
     return jsonResponse({ ok: true, configured: false, slug, views: 0 });
   }
 
   try {
+    if (store.canWrite === false) {
+      const views = await store.getViews(slug);
+      return jsonResponse({ ok: true, configured: false, slug, views });
+    }
     const views = await store.incrementViews(slug);
     return jsonResponse({ ok: true, configured: true, slug, views });
   } catch (err) {

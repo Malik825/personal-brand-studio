@@ -444,7 +444,7 @@ function ArticlePage() {
                     </span>
                     <span aria-hidden="true">·</span>
                     <span>{wordCount.toLocaleString()} words</span>
-                    <ArticleViewCounter slug={a.slug} />
+                    <ArticleViewCounter slug={a.slug} initialViews={a.views} />
                   </div>
                 </div>
 

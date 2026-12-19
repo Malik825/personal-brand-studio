@@ -77,7 +77,7 @@ describe("article views API handlers", () => {
     });
   });
 
-  it("degrades gracefully when Supabase is not configured", async () => {
+  it("degrades gracefully when Sanity is not configured", async () => {
     const res = await handleArticleViewsPost(
       new Request("https://www.sulemalik.com/api/public/article-views", {
         method: "POST",
@@ -92,6 +92,31 @@ describe("article views API handlers", () => {
       configured: false,
       slug: "roam-essay",
       views: 0,
+    });
+  });
+
+  it("returns current views without mutating when write token is absent", async () => {
+    const store: ArticleViewsStore = {
+      ...createMemoryViewsStore({ "dont-make-me-think": 7 }),
+      canWrite: false,
+    };
+
+    const res = await handleArticleViewsPost(
+      new Request("https://www.sulemalik.com/api/public/article-views", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ slug: "dont-make-me-think" }),
+      }),
+      {},
+      { store },
+    );
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({
+      ok: true,
+      configured: false,
+      slug: "dont-make-me-think",
+      views: 7,
     });
   });
 });
