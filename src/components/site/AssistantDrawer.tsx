@@ -1,7 +1,8 @@
 import { useState, useRef, useEffect } from "react";
 import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "motion/react";
-import { MessageSquareCode, X, Send, RotateCcw, ArrowUpRight, Maximize2, Calendar } from "lucide-react";
+import { X, Send, RotateCcw, ArrowUpRight, Maximize2, Calendar } from "lucide-react";
+import portraitMobile from "@/assets/profile-mobile.webp";
 import { sendChatMessage } from "@/server/chat";
 import { trackEvent } from "@/lib/analytics/posthog";
 import { detectLeadIntent } from "@/lib/assistant-intent";
@@ -161,22 +162,21 @@ export function AssistantDrawer() {
           {isOpen ? (
             <X className="size-5 sm:size-4 text-foreground" />
           ) : (
-            <>
-              {/* Green status dot: hidden on mobile (rendered as badge), inline on desktop */}
-              <span className="hidden sm:relative sm:flex size-2 shrink-0">
+            <div className="relative flex items-center justify-center shrink-0">
+              <img
+                src={portraitMobile}
+                alt="Sule Malik"
+                width={32}
+                height={32}
+                loading="lazy"
+                decoding="async"
+                className="size-8 sm:size-6 rounded-full object-cover object-top ring-1 ring-border/80 transition-transform duration-300 group-hover:scale-105"
+              />
+              <span className="absolute -bottom-0.5 -right-0.5 flex size-2">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
+                <span className="relative inline-flex size-2 rounded-full bg-emerald-500 ring-1 ring-card" />
               </span>
-
-              {/* Icon container with mobile badge */}
-              <div className="relative flex items-center justify-center">
-                <MessageSquareCode className="size-5 sm:size-4 text-primary transition-transform duration-300 group-hover:scale-105" />
-                <span className="sm:hidden absolute -top-1 -right-1 flex size-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
-                </span>
-              </div>
-            </>
+            </div>
           )}
 
           <span className="hidden sm:inline tracking-wide">
@@ -201,9 +201,15 @@ export function AssistantDrawer() {
             {/* Header */}
             <div className="flex items-center justify-between border-b border-border/70 px-4 py-3.5">
               <div className="flex items-center gap-2.5">
-                <div className="flex size-7 items-center justify-center rounded-full bg-primary/10 text-primary">
-                  <MessageSquareCode className="size-3.5" />
-                </div>
+                <img
+                  src={portraitMobile}
+                  alt="Sule Malik"
+                  width={32}
+                  height={32}
+                  loading="lazy"
+                  decoding="async"
+                  className="size-8 rounded-full object-cover object-top ring-1 ring-border/80 shrink-0"
+                />
                 <div>
                   <h3 className="font-display text-sm font-semibold text-foreground">Sule&apos;s Assistant</h3>
                   <p className="text-[10px] text-muted-foreground flex items-center gap-1.5">

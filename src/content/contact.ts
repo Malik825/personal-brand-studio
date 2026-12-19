@@ -7,7 +7,7 @@ export const contactCopy = {
   titlePrefix: "Let's work",
   titleEmphasis: "together.",
   subtitle:
-    "Open to remote product engineering opportunities, contract engineering engagements, product development consulting, and selective technical advisory. For structured service packages and full technical case studies, visit webaddict.me.",
+    "Open to remote product engineering roles, contract work, consulting, and advisory. Usually replies within 1 business day.",
   directContact: {
     heading: "Direct email",
     primaryCta: "Email",

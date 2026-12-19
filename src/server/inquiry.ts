@@ -17,12 +17,28 @@ export interface InquiryResponse {
   savedToDatabase: boolean;
 }
 
+interface InquiryRequestPayload extends InquiryPayload {
+  website?: string | undefined;
+}
+
 export const submitContactInquiry = createServerFn({ method: "POST" })
-  .validator((data: unknown): InquiryPayload => {
+  .validator((data: unknown): InquiryRequestPayload => {
     if (!data || typeof data !== "object") {
       throw new Error("Invalid request data");
     }
-    const { name, email, company, serviceType, timeline, message } = data as Record<string, unknown>;
+    const { name, email, company, serviceType, timeline, message, website } = data as Record<
+      string,
+      unknown
+    >;
+
+    if (typeof website === "string" && website.trim()) {
+      return {
+        name: "bot",
+        email: "bot@invalid.local",
+        message: "honeypot",
+        website: website.trim().slice(0, 100),
+      };
+    }
 
     if (!name || typeof name !== "string" || !name.trim()) {
       throw new Error("Name is required");
@@ -41,9 +57,19 @@ export const submitContactInquiry = createServerFn({ method: "POST" })
       serviceType: typeof serviceType === "string" ? serviceType.trim().slice(0, 100) : undefined,
       timeline: typeof timeline === "string" ? timeline.trim().slice(0, 50) : undefined,
       message: message.trim().slice(0, 2000),
+      website: undefined,
     };
   })
   .handler(async ({ data }): Promise<InquiryResponse> => {
+    // Silently absorb honeypot bot submissions without hitting Resend or Supabase
+    if (data.website) {
+      return {
+        success: true,
+        message: "Enquiry received.",
+        deliveredViaEmail: false,
+        savedToDatabase: false,
+      };
+    }
     const env = process.env;
     const submittedAt = new Date().toISOString();
 

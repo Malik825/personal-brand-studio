@@ -3,6 +3,7 @@ import { DefaultChatTransport } from "ai";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUp, ArrowUpRight, Calendar, Copy, MessageCircle, Plus, Trash2, X } from "lucide-react";
+import portraitMobile from "@/assets/profile-mobile.webp";
 import { Conversation, ConversationContent, ConversationScrollButton } from "@/components/ai-elements/conversation";
 import { Message, MessageAction, MessageActions, MessageContent, MessageResponse } from "@/components/ai-elements/message";
 import { PromptInput, PromptInputFooter, PromptInputSubmit, PromptInputTextarea } from "@/components/ai-elements/prompt-input";
@@ -104,7 +105,13 @@ function ChatWindow({ threadId, thread, threads, refresh }: { threadId: string; 
         </aside>
         <div className="flex h-[min(740px,85dvh)] min-h-[420px] min-w-0 flex-col md:pl-7">
           <div className="flex items-center gap-3 border-b border-border py-4">
-            <img src="/favicon-96x96.png" alt="" className="size-9 rounded-full object-cover" />
+            <img
+              src={portraitMobile}
+              alt="Sule Malik"
+              width={36}
+              height={36}
+              className="size-9 rounded-full object-cover object-top ring-1 ring-border/80"
+            />
             <p className="text-sm font-medium">{copy.name}</p>
           </div>
           <Conversation>
