@@ -1,5 +1,6 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import { Search } from "lucide-react";
 import { site } from "@/content";
 import { cn } from "@/lib/utils";
@@ -19,6 +20,15 @@ export function Header() {
   const [isVisible, setIsVisible] = useState(true);
   const [isFixed, setIsFixed] = useState(false);
   const lastScrollY = useRef(0);
+  const shouldReduceMotion = useReducedMotion();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+
+  useEffect(() => {
+    setIsVisible(true);
+    const currentY = typeof window !== "undefined" ? window.scrollY : 0;
+    setIsFixed(currentY > 40);
+    lastScrollY.current = currentY;
+  }, [pathname]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -93,16 +103,27 @@ export function Header() {
                     >
                       {n.label}
                     </span>
-                    {/* Hover underline: grows from the left, retracts to the right */}
-                    <span
-                      aria-hidden
-                      className={
-                        "absolute inset-x-0 -bottom-0.5 h-px bg-primary transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] " +
-                        (isActive
-                          ? "scale-x-100"
-                          : "origin-right scale-x-0 group-hover:origin-left group-hover:scale-x-100 group-focus-visible:origin-left group-focus-visible:scale-x-100")
-                      }
-                    />
+                    {isActive ? (
+                      shouldReduceMotion ? (
+                        <span
+                          aria-hidden
+                          className="absolute inset-x-0 -bottom-0.5 h-px bg-primary"
+                        />
+                      ) : (
+                        <motion.span
+                          layoutId="header-active-nav"
+                          aria-hidden
+                          className="absolute inset-x-0 -bottom-0.5 h-px bg-primary"
+                          transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                        />
+                      )
+                    ) : (
+                      /* Hover underline: grows from the left, retracts to the right */
+                      <span
+                        aria-hidden
+                        className="absolute inset-x-0 -bottom-0.5 h-px bg-primary origin-right scale-x-0 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:origin-left group-hover:scale-x-100 group-focus-visible:origin-left group-focus-visible:scale-x-100"
+                      />
+                    )}
                   </>
                 )}
               </Link>
@@ -203,22 +224,7 @@ export function Footer() {
 }
 
 export function Page({ children }: { children: ReactNode }) {
-  return (
-    <div className="min-h-screen flex flex-col justify-between">
-      {/* WCAG 2.1 AA Skip to Content Link */}
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground focus:shadow-lg focus:outline-none"
-      >
-        Skip to main content
-      </a>
-      <Header />
-      <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
-        {children}
-      </main>
-      <Footer />
-    </div>
-  );
+  return <>{children}</>;
 }
 
 export function Eyebrow({ children }: { children: ReactNode }) {

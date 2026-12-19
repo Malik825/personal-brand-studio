@@ -9,10 +9,11 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { PostHogClientProvider } from "@/lib/analytics/posthog";
 import { GoogleAnalyticsProvider } from "@/lib/analytics/ga4";
 import { NotFoundPage } from "@/components/site/NotFoundPage";
+import { Footer, Header } from "@/components/site/Layout";
 import { BRAND_DESCRIPTION, buildHomeJsonLd, DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from "@/lib/seo";
 
 const LazyAssistantDrawer = lazy(() =>
@@ -220,17 +221,29 @@ function TopRouteProgressBar() {
   const isNavigating = useRouterState({ select: (s) => s.status === "pending" });
   const shouldReduceMotion = useReducedMotion();
 
-  if (!isNavigating || shouldReduceMotion) return null;
+  if (shouldReduceMotion) return null;
 
   return (
-    <div className="fixed top-0 inset-x-0 z-[100] h-[2px] bg-primary/20 pointer-events-none" aria-hidden>
-      <motion.div
-        className="h-full bg-primary"
-        initial={{ width: "0%" }}
-        animate={{ width: "85%" }}
-        transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-      />
-    </div>
+    <AnimatePresence>
+      {isNavigating && (
+        <motion.div
+          key="route-progress"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0, transition: { duration: 0.22, ease: [0.16, 1, 0.3, 1] } }}
+          className="fixed top-0 inset-x-0 z-[100] h-[2px] bg-primary/15 pointer-events-none"
+          aria-hidden
+        >
+          <motion.div
+            className="h-full w-full origin-left bg-primary"
+            initial={{ scaleX: 0 }}
+            animate={{ scaleX: 0.85 }}
+            exit={{ scaleX: 1, transition: { duration: 0.16, ease: [0.16, 1, 0.3, 1] } }}
+            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+          />
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
 
@@ -244,16 +257,16 @@ function PageTransitionContainer({ children }: { children: ReactNode }) {
   }, []);
 
   if (shouldReduceMotion) {
-    return <div className="w-full flex-1 flex flex-col justify-between">{children}</div>;
+    return <div className="w-full">{children}</div>;
   }
 
   return (
     <motion.div
       key={pathname}
-      initial={isInitialMount.current ? false : { opacity: 0.5 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-      className="w-full flex-1 flex flex-col justify-between"
+      initial={isInitialMount.current ? false : { opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+      className="w-full"
     >
       {children}
     </motion.div>
@@ -269,10 +282,23 @@ function RootComponent() {
         <QueryClientProvider client={queryClient}>
           <TopRouteProgressBar />
           <DeferredWidgets />
-          {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-          <PageTransitionContainer>
-            <Outlet />
-          </PageTransitionContainer>
+          <div className="min-h-screen flex flex-col justify-between">
+            {/* WCAG 2.1 AA Skip to Content Link */}
+            <a
+              href="#main-content"
+              className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground focus:shadow-lg focus:outline-none"
+            >
+              Skip to main content
+            </a>
+            <Header />
+            <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
+              {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+              <PageTransitionContainer>
+                <Outlet />
+              </PageTransitionContainer>
+            </main>
+            <Footer />
+          </div>
         </QueryClientProvider>
       </GoogleAnalyticsProvider>
     </PostHogClientProvider>
