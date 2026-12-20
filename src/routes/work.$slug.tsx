@@ -55,20 +55,76 @@ export const Route = createFileRoute("/work/$slug")({
           type: "application/ld+json",
           children: JSON.stringify({
             "@context": "https://schema.org",
-            "@type": "CreativeWork",
-            name: p.title,
-            headline: `${p.title} Case Study`,
-            description: seo.description,
-            image: seo.imageUrl,
-            url: seo.url,
-            dateCreated: p.year,
-            keywords: p.stack.join(", "),
-            author: {
-              "@id": PERSON_ID,
-              "@type": "Person",
-              name: SITE_NAME,
-              url: SITE_URL,
-            },
+            "@graph": [
+              {
+                "@type": "CreativeWork",
+                "@id": `${seo.url}#case-study`,
+                name: p.title,
+                headline: `${p.title} — Case Study`,
+                description: seo.description,
+                url: seo.url,
+                dateCreated: p.year,
+                keywords: p.stack.join(", "),
+                image: {
+                  "@type": "ImageObject",
+                  url: seo.imageUrl,
+                  contentUrl: seo.imageUrl,
+                  caption: p.imageAlt || `${p.title} — ${p.category} case study preview`,
+                  description: seo.description,
+                  creditText: SITE_NAME,
+                  creator: {
+                    "@id": PERSON_ID,
+                    "@type": "Person",
+                    name: SITE_NAME,
+                    url: SITE_URL,
+                  },
+                },
+                author: {
+                  "@id": PERSON_ID,
+                  "@type": "Person",
+                  name: SITE_NAME,
+                  url: SITE_URL,
+                },
+                ...(p.url
+                  ? {
+                      about: {
+                        "@type": "SoftwareApplication",
+                        name: p.title,
+                        url: p.url,
+                        applicationCategory: p.category,
+                        description: seo.description,
+                      },
+                    }
+                  : {}),
+                mainEntityOfPage: {
+                  "@type": "WebPage",
+                  "@id": seo.url,
+                },
+              },
+              {
+                "@type": "BreadcrumbList",
+                itemListElement: [
+                  {
+                    "@type": "ListItem",
+                    position: 1,
+                    name: "Home",
+                    item: `${SITE_URL}/`,
+                  },
+                  {
+                    "@type": "ListItem",
+                    position: 2,
+                    name: "Work",
+                    item: `${SITE_URL}/work`,
+                  },
+                  {
+                    "@type": "ListItem",
+                    position: 3,
+                    name: p.title,
+                    item: seo.url,
+                  },
+                ],
+              },
+            ],
           }),
         },
       ],
