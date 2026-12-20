@@ -20,6 +20,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as WorkRouteImport } from './routes/work'
 import { Route as WritingRouteImport } from './routes/writing'
+import { Route as ApiIndexnowRouteImport } from './routes/api.indexnow'
 import { Route as AskIndexRouteImport } from './routes/ask.index'
 import { Route as AskThreadIdRouteImport } from './routes/ask.$threadId'
 import { Route as WorkIndexRouteImport } from './routes/work.index'
@@ -85,6 +86,11 @@ const WorkRoute = WorkRouteImport.update({
 const WritingRoute = WritingRouteImport.update({
   id: '/writing',
   path: '/writing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiIndexnowRoute = ApiIndexnowRouteImport.update({
+  id: '/api/indexnow',
+  path: '/api/indexnow',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AskIndexRoute = AskIndexRouteImport.update({
@@ -156,6 +162,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/work': typeof WorkRouteWithChildren
   '/writing': typeof WritingRouteWithChildren
+  '/api/indexnow': typeof ApiIndexnowRoute
   '/ask/$threadId': typeof AskThreadIdRoute
   '/work/$slug': typeof WorkSlugRoute
   '/writing/$slug': typeof WritingSlugRoute
@@ -178,6 +185,7 @@ export interface FileRoutesByTo {
   '/search': typeof SearchRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/api/indexnow': typeof ApiIndexnowRoute
   '/ask/$threadId': typeof AskThreadIdRoute
   '/work/$slug': typeof WorkSlugRoute
   '/writing/$slug': typeof WritingSlugRoute
@@ -203,6 +211,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/work': typeof WorkRouteWithChildren
   '/writing': typeof WritingRouteWithChildren
+  '/api/indexnow': typeof ApiIndexnowRoute
   '/ask/$threadId': typeof AskThreadIdRoute
   '/work/$slug': typeof WorkSlugRoute
   '/writing/$slug': typeof WritingSlugRoute
@@ -229,6 +238,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/work'
     | '/writing'
+    | '/api/indexnow'
     | '/ask/$threadId'
     | '/work/$slug'
     | '/writing/$slug'
@@ -251,6 +261,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/sitemap.xml'
     | '/terms'
+    | '/api/indexnow'
     | '/ask/$threadId'
     | '/work/$slug'
     | '/writing/$slug'
@@ -275,6 +286,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/work'
     | '/writing'
+    | '/api/indexnow'
     | '/ask/$threadId'
     | '/work/$slug'
     | '/writing/$slug'
@@ -300,6 +312,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   WorkRoute: typeof WorkRouteWithChildren
   WritingRoute: typeof WritingRouteWithChildren
+  ApiIndexnowRoute: typeof ApiIndexnowRoute
   AskThreadIdRoute: typeof AskThreadIdRoute
   AskIndexRoute: typeof AskIndexRoute
   ApiPublicArticleViewsRoute: typeof ApiPublicArticleViewsRoute
@@ -386,6 +399,13 @@ declare module '@tanstack/react-router' {
       path: '/writing'
       fullPath: '/writing'
       preLoaderRoute: typeof WritingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/indexnow': {
+      id: '/api/indexnow'
+      path: '/api/indexnow'
+      fullPath: '/api/indexnow'
+      preLoaderRoute: typeof ApiIndexnowRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ask/': {
@@ -505,6 +525,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   WorkRoute: WorkRouteWithChildren,
   WritingRoute: WritingRouteWithChildren,
+  ApiIndexnowRoute: ApiIndexnowRoute,
   AskThreadIdRoute: AskThreadIdRoute,
   AskIndexRoute: AskIndexRoute,
   ApiPublicArticleViewsRoute: ApiPublicArticleViewsRoute,

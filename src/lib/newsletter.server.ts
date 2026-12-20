@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { cleanEnvValue } from "@/lib/article-views.server";
+import { submitUrlsToIndexNow } from "@/lib/indexnow.server";
 import { sendNewArticleEmailViaResend } from "@/lib/writing-engagement-email";
 
 export interface ActiveSubscriber {
@@ -176,6 +177,7 @@ export async function handleSanityArticleWebhook(
     store?: NewsletterStore;
     fetchImpl?: typeof fetch;
     nowMs?: number;
+    notifyIndexNow?: (urls: string[]) => Promise<unknown>;
   },
 ): Promise<Response> {
   const secret = cleanEnvValue(env["SANITY_WEBHOOK_SECRET"]);
@@ -209,6 +211,22 @@ export async function handleSanityArticleWebhook(
   const title = payload.title?.trim();
   if (!slug || !title) {
     return jsonResponse({ ok: false, error: "Missing article slug or title." }, 400);
+  }
+
+  // Best-effort IndexNow notification even when there are zero newsletter subscribers.
+  const indexNowUrls = [`/writing/${slug}`, "/writing", "/"];
+  try {
+    if (deps?.notifyIndexNow) {
+      await deps.notifyIndexNow(indexNowUrls);
+    } else if (!env["VITEST"] && !process.env["VITEST"]) {
+      const indexNowKey = cleanEnvValue(env["INDEXNOW_KEY"]);
+      await submitUrlsToIndexNow(
+        indexNowUrls,
+        indexNowKey ? { key: indexNowKey } : undefined,
+      );
+    }
+  } catch (err) {
+    console.warn("[SanityWebhook] IndexNow notification failed:", err);
   }
 
   const resendApiKey = cleanEnvValue(env["RESEND_API_KEY"]);
