@@ -2,7 +2,8 @@
 User-agent: *
 Allow: /
 Disallow: /api/
-Disallow: /ask/
+Disallow: /ask
+Disallow: /search
 
 # Allow AI & Answer Engines (GEO & AEO optimization)
 User-agent: GPTBot

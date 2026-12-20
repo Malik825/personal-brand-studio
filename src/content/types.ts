@@ -51,6 +51,7 @@ export type Project = {
   url?: string | undefined;
   caseStudyUrl?: string | undefined;
   githubUrl?: string | undefined;
+  updatedAt?: string | undefined;
   metric?: {
     value: string;
     label: string;

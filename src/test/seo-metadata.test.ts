@@ -82,6 +82,7 @@ describe("SEO metadata, social cards, and structured data", () => {
     const robots = fs.readFileSync(path.join(root, "public/robots.txt"), "utf8");
     expect(robots).toContain("Sitemap: https://www.sulemalik.com/sitemap.xml");
     expect(robots).toContain("Disallow: /api/");
-    expect(robots).toContain("Disallow: /ask/");
+    expect(robots).toContain("Disallow: /ask");
+    expect(robots).toContain("Disallow: /search");
   });
 });

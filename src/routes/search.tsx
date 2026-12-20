@@ -282,7 +282,7 @@ function SearchPage() {
               {searchCopy.emptyState.description}
             </p>
             <div className="mt-6">
-              <Link to="/ask" search={{ q: trimmedQuery }} className="btn-solid inline-flex">
+              <Link to="/ask" rel="nofollow" search={{ q: trimmedQuery }} className="btn-solid inline-flex">
                 <span>{searchCopy.emptyState.askCta}</span>
               </Link>
             </div>
@@ -294,6 +294,7 @@ function SearchPage() {
             <p className="text-sm text-muted-foreground">{searchCopy.assistantBanner.prompt}</p>
             <Link
               to="/ask"
+              rel="nofollow"
               search={{ q: trimmedQuery }}
               className="link-underline text-sm text-foreground"
             >
