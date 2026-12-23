@@ -290,6 +290,45 @@ export const projectsData: Project[] = [
     imageAlt: "Life Compass personal operating system dashboard showing goals, habits, and analytics",
   },
   {
+    slug: "incomeos",
+    title: "IncomeOS",
+    category: "Internal tool & personal finance OS",
+    year: "2026",
+    role: "Product engineering & architecture",
+    order: 5,
+    metric: {
+      value: "Single Source",
+      label: "Multi-Currency Math",
+    },
+    summary:
+      "An internal finance and career operating system unifying opportunities, job applications, clients, projects, multi-currency revenue tracking, and structured weekly reviews in one workspace.",
+    stack: [
+      "TanStack Start",
+      "React 19",
+      "TypeScript",
+      "Tailwind CSS",
+      "Supabase",
+      "Drizzle ORM",
+      "Recharts",
+      "Zod",
+      "Vitest",
+    ],
+    tone: "ink",
+    challenge:
+      "Independent engineers and consultants often juggle spreadsheets for revenue, notes for job applications, and separate trackers for client pipelines and weekly priorities—causing numbers to drift across tools and making multi-currency income hard to reconcile.",
+    approach: [
+      "Centralized all financial calculations in a pure, unit-tested TypeScript module (src/lib/finance.ts) covering collected income, expected balances, recurring revenue, target gap, category breakdowns, and separate multi-currency totals so every screen agrees to the cent.",
+      "Designed strict currency isolation rules where foreign-currency income is tracked and reported separately rather than silently converted, and partially paid balances never double-count already received funds.",
+      "Unified six operational workflows (Opportunities, Job Applications, Clients, Projects, Revenue, and Weekly Review) inside one TanStack Start + React 19 + Supabase + Drizzle workspace with Zod validation and Recharts trend visualizations.",
+      "Built a dedicated Weekly Review loop combining weekly tasks, time-allocation budgets (hours per track), revenue collected, and structured reflection prompts so financial tracking directly informs weekly execution.",
+    ],
+    outcome:
+      "Built a production-grade internal operating system I actively run to manage freelance pipelines, recurring and one-time income across currencies, and weekly execution reviews from a single source of truth.",
+    image:
+      "https://cdn.sanity.io/images/wcfopvjq/production/78dd7efb35275b50dc7dfa61bff724253fe66758-1600x900.jpg",
+    imageAlt: "IncomeOS workspace showing the Revenue dashboard and Weekly Review interface",
+  },
+  {
     slug: "sushi-craft",
     title: "Sushi Craft",
     category: "Restaurant & online ordering platform",
