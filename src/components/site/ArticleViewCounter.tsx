@@ -43,17 +43,17 @@ export function ArticleViewCounter({ slug, initialViews }: ArticleViewCounterPro
 
     const request = skipIncrement
       ? fetch(`/api/public/article-views?slug=${encodeURIComponent(slug)}`, {
-          method: "GET",
-          headers: { Accept: "application/json" },
-        })
+        method: "GET",
+        headers: { Accept: "application/json" },
+      })
       : fetch("/api/public/article-views", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          },
-          body: JSON.stringify({ slug }),
-        });
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({ slug }),
+      });
 
     request
       .then((res) => (res.ok ? (res.json() as Promise<ArticleViewsResponse>) : null))
@@ -81,17 +81,14 @@ export function ArticleViewCounter({ slug, initialViews }: ArticleViewCounterPro
     };
   }, [slug]);
 
-  if (views === null) return null;
+  if (views === null || views <= 0) return null;
 
   return (
-    <>
-      <span aria-hidden="true">·</span>
-      <span className="inline-flex items-center gap-1 tabular-nums">
-        <Eye className="size-3 shrink-0" aria-hidden />
-        <span>
-          {views.toLocaleString()} {views === 1 ? "view" : "views"}
-        </span>
+    <span className="inline-flex items-center gap-1.5 tabular-nums">
+      <Eye className="size-3 shrink-0" aria-hidden />
+      <span>
+        {views.toLocaleString()} {views === 1 ? "view" : "views"}
       </span>
-    </>
+    </span>
   );
 }
