@@ -29,7 +29,7 @@ describe("Browser-saved portfolio conversations", () => {
 describe("Portfolio grounding", () => {
   it("uses supplied portfolio data and links to the project it describes", () => {
     const data = portfolioGrounding(siteConfig, projectsData, experienceData, aboutContent);
-    expect(data.projects.find(p => p.slug === "cylynk")?.stack).toContain("Angular");
+    expect(data.projects.find(p => p.slug === "cylynk")?.stack).toContain("Next.js");
     expect(data.projects.find(p => p.slug === "cylynk")?.url).toBe("/work/cylynk");
     expect(data.background).toEqual(aboutContent);
   });

@@ -46,6 +46,8 @@ export const articleType = defineType({
           { title: "Frontend", value: "Frontend" },
           { title: "Backend & Systems", value: "Backend & Systems" },
           { title: "Performance", value: "Performance" },
+          { title: "Analytics", value: "Analytics" },
+          { title: "Growth Engineering", value: "Growth Engineering" },
         ],
         layout: "dropdown",
       },

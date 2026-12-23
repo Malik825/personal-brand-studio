@@ -23,6 +23,7 @@ export const showcaseCopy = {
   mobileHint: "Swipe to explore",
   cta: "View case study",
   allWork: "All work",
+  skipLabel: "Skip",
 };
 
 export const closingScrollType = "Let's build something together";

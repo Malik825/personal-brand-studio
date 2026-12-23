@@ -1,22 +1,23 @@
 import { CaseStudySkeleton } from "@/components/site/Skeletons";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { Eyebrow, Page } from "@/components/site/Layout";
+import { ArrowUpRight } from "lucide-react";
+import { Page } from "@/components/site/Layout";
 import { ProjectVisual } from "@/components/site/ProjectVisual";
 import { ReadingProgress } from "@/components/site/ReadingProgress";
 import { FadeUp } from "@/components/motion/FadeUp";
 import { ImageReveal } from "@/components/motion/ImageReveal";
-import { getProject, getProjects } from "@/content";
+import { getArticles, getProject, getProjects } from "@/content";
 import { buildContactSearch, conversionCopy, mapCategoryToService } from "@/content/conversion";
-import { cn } from "@/lib/utils";
-import { ArrowUpRight } from "lucide-react";
+import { workUiCopy } from "@/content/work-writing-ui";
 import { trackEvent } from "@/lib/analytics/posthog";
 import { buildPageMeta, PERSON_ID, SITE_NAME, SITE_URL } from "@/lib/seo";
 
 export const Route = createFileRoute("/work/$slug")({
   loader: async ({ params }) => {
-    const [project, allProjects] = await Promise.all([
+    const [project, allProjects, allArticles] = await Promise.all([
       getProject(params.slug),
       getProjects(),
+      getArticles(),
     ]);
 
     if (!project) throw notFound();
@@ -24,8 +25,10 @@ export const Route = createFileRoute("/work/$slug")({
     const currentIndex = allProjects.findIndex((x) => x.slug === project.slug);
     const nextProject =
       allProjects[(currentIndex + 1) % allProjects.length] ?? project;
+    const relatedArticle =
+      (allArticles || []).find((a) => a.relatedProjectSlug === project.slug) ?? null;
 
-    return { project, nextProject };
+    return { project, nextProject, relatedArticle };
   },
   head: ({ loaderData }) => {
     const p = loaderData?.project;
@@ -135,126 +138,147 @@ export const Route = createFileRoute("/work/$slug")({
 });
 
 function CaseStudy() {
-  const { project: p, nextProject: next } = Route.useLoaderData();
+  const { project: p, nextProject: next, relatedArticle } = Route.useLoaderData();
+  const hasMetric = Boolean(p.metric?.value);
 
   return (
     <Page>
       <ReadingProgress />
       <article>
-        {/* Centered Editorial Header */}
-        <header className="container-site max-w-5xl mx-auto pb-10 pt-14 md:pt-20">
+        {/* Header */}
+        <header className="container-site mx-auto max-w-5xl pt-12 pb-10 md:pt-16">
           <FadeUp>
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <Link
-                to="/work"
-                className="inline-flex items-center gap-2 text-xs font-mono tracking-wider uppercase text-muted-foreground transition-colors hover:text-foreground group"
-              >
-                <span className="inline-block transition-transform duration-200 group-hover:-translate-x-1" aria-hidden>
-                  ←
-                </span>
-                <span>Back to all work</span>
+            <div className="flex flex-wrap items-center justify-between gap-4 text-xs text-muted-foreground">
+              <Link to="/work" className="font-medium transition-colors hover:text-foreground">
+                {workUiCopy.caseStudy.backLabel}
               </Link>
-              <div className="flex items-center gap-2.5">
-                <span className="inline-flex items-center rounded-full border border-border/80 bg-muted/40 px-3 py-0.5 text-xs font-mono text-muted-foreground">
-                  {p.year}
-                </span>
-                <span className="inline-flex items-center rounded-full border border-primary/20 bg-primary/10 px-3 py-0.5 text-xs font-medium text-primary">
-                  {p.category}
-                </span>
+              <div className="flex items-center gap-3">
+                <span className="font-mono">{p.year}</span>
+                <span className="text-primary">{p.category}</span>
               </div>
             </div>
 
-            <h1 className="mt-8 font-display text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-normal tracking-tight leading-[1.08]">
+            <h1 className="mt-7 font-display text-4xl font-normal leading-[1.08] tracking-tight sm:text-6xl md:text-7xl">
               {p.title}
             </h1>
-            <p className="mt-6 max-w-3xl text-lg sm:text-xl leading-relaxed text-muted-foreground font-sans">
+            <p className="mt-5 max-w-3xl font-sans text-lg leading-relaxed text-muted-foreground sm:text-xl">
               {p.summary}
             </p>
 
-            {/* Live Website & Source Code Actions */}
-            {(p.url || p.caseStudyUrl || p.githubUrl) && (
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                {p.url && (
-                  <a
-                    href={p.url}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    onClick={() =>
-                      trackEvent("outbound_project_clicked", {
-                        project: p.title,
-                        type: "live_site",
-                        url: p.url,
-                      })
-                    }
-                    className="btn-solid inline-flex items-center gap-2 group shadow-sm"
-                    aria-label={`Visit live website for ${p.title} (opens in a new tab)`}
-                  >
-                    <span>Visit live website</span>
-                    <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                  </a>
-                )}
-                {p.caseStudyUrl && (
-                  <a
-                    href={p.caseStudyUrl}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    onClick={() =>
-                      trackEvent("outbound_project_clicked", {
-                        project: p.title,
-                        type: "webaddict_case_study",
-                        url: p.caseStudyUrl,
-                      })
-                    }
-                    className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-card/60 px-4 py-2 text-xs font-medium text-foreground transition-all duration-200 hover:border-foreground/30 hover:bg-card group"
-                    aria-label={`Read detailed case study for ${p.title} on WebAddict (opens in a new tab)`}
-                  >
-                    <span>Full case study on WebAddict</span>
-                    <ArrowUpRight className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 text-muted-foreground group-hover:text-foreground" />
-                  </a>
-                )}
-                {p.githubUrl && (
-                  <a
-                    href={p.githubUrl}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    onClick={() =>
-                      trackEvent("outbound_project_clicked", {
-                        project: p.title,
-                        type: "github_source",
-                        url: p.githubUrl,
-                      })
-                    }
-                    className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-card/60 px-4 py-2 text-xs font-medium text-foreground transition-all duration-200 hover:border-foreground/30 hover:bg-card group"
-                    aria-label={`View source code for ${p.title} on GitHub (opens in a new tab)`}
-                  >
-                    <span>View source code</span>
-                    <ArrowUpRight className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 text-muted-foreground group-hover:text-foreground" />
-                  </a>
-                )}
-              </div>
-            )}
+            {/* Primary Actions + Contextual Assistant Probe */}
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              {p.url && (
+                <a
+                  href={p.url}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  onClick={() =>
+                    trackEvent("outbound_project_clicked", {
+                      project: p.title,
+                      type: "live_site",
+                      url: p.url,
+                    })
+                  }
+                  className="btn-solid inline-flex items-center gap-1.5"
+                  aria-label={`Visit live website for ${p.title} (opens in a new tab)`}
+                >
+                  <span>{workUiCopy.caseStudy.liveCta}</span>
+                  <ArrowUpRight className="size-4" aria-hidden="true" />
+                </a>
+              )}
+              {p.caseStudyUrl && (
+                <a
+                  href={p.caseStudyUrl}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  onClick={() =>
+                    trackEvent("outbound_project_clicked", {
+                      project: p.title,
+                      type: "webaddict_case_study",
+                      url: p.caseStudyUrl,
+                    })
+                  }
+                  className="btn-outline inline-flex items-center gap-1.5 text-xs"
+                  aria-label={`Read detailed case study for ${p.title} on WebAddict (opens in a new tab)`}
+                >
+                  <span>{workUiCopy.caseStudy.webaddictCta}</span>
+                  <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                </a>
+              )}
+              {p.githubUrl && (
+                <a
+                  href={p.githubUrl}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  onClick={() =>
+                    trackEvent("outbound_project_clicked", {
+                      project: p.title,
+                      type: "github_source",
+                      url: p.githubUrl,
+                    })
+                  }
+                  className="btn-outline inline-flex items-center gap-1.5 text-xs"
+                  aria-label={`View source code for ${p.title} on GitHub (opens in a new tab)`}
+                >
+                  <span>{workUiCopy.caseStudy.sourceCta}</span>
+                  <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                </a>
+              )}
+              <Link
+                to="/ask"
+                rel="nofollow"
+                search={{
+                  q: `Walk me through Sule's role and key engineering decisions on ${p.title}.`,
+                }}
+                onClick={() =>
+                  trackEvent("case_study_assistant_clicked", { project_slug: p.slug })
+                }
+                className="rounded-full bg-card px-4 py-2 text-xs font-medium text-foreground transition-colors hover:bg-foreground hover:text-background"
+              >
+                {workUiCopy.caseStudy.askCta}
+              </Link>
+            </div>
 
-            {/* Elevated Metadata Matrix */}
-            <dl className="mt-10 grid grid-cols-2 gap-6 border-y border-border/70 py-6 sm:grid-cols-4">
+            {/* Metadata Matrix */}
+            <dl
+              className={`mt-10 grid grid-cols-2 gap-6 border-y border-border/55 py-6 ${
+                hasMetric ? "sm:grid-cols-5" : "sm:grid-cols-4"
+              }`}
+            >
               <div>
-                <dt className="text-[11px] font-mono uppercase tracking-widest text-muted-foreground">Role</dt>
+                <dt className="text-xs text-muted-foreground">{workUiCopy.caseStudy.meta.role}</dt>
                 <dd className="mt-1.5 text-sm font-medium text-foreground">{p.role}</dd>
               </div>
               <div>
-                <dt className="text-[11px] font-mono uppercase tracking-widest text-muted-foreground">Timeline</dt>
-                <dd className="mt-1.5 text-sm font-medium text-foreground">{p.year}</dd>
+                <dt className="text-xs text-muted-foreground">
+                  {workUiCopy.caseStudy.meta.timeline}
+                </dt>
+                <dd className="mt-1.5 font-mono text-sm font-medium text-foreground">{p.year}</dd>
               </div>
               <div>
-                <dt className="text-[11px] font-mono uppercase tracking-widest text-muted-foreground">Discipline</dt>
+                <dt className="text-xs text-muted-foreground">
+                  {workUiCopy.caseStudy.meta.discipline}
+                </dt>
                 <dd className="mt-1.5 text-sm font-medium text-foreground">{p.category}</dd>
               </div>
+              {hasMetric && p.metric && (
+                <div>
+                  <dt className="text-xs text-muted-foreground">
+                    {workUiCopy.caseStudy.meta.outcome}
+                  </dt>
+                  <dd className="mt-1.5 font-mono text-sm font-medium text-primary">
+                    {p.metric.value}
+                    {p.metric.label ? ` ${p.metric.label}` : ""}
+                  </dd>
+                </div>
+              )}
               <div>
-                <dt className="text-[11px] font-mono uppercase tracking-widest text-muted-foreground">Technologies</dt>
+                <dt className="text-xs text-muted-foreground">{workUiCopy.caseStudy.meta.stack}</dt>
                 <dd className="mt-1.5 flex flex-wrap gap-1.5">
                   {p.stack.map((t) => (
                     <span
                       key={t}
-                      className="inline-block rounded border border-border/50 bg-muted/40 px-1.5 py-0.5 text-[11px] font-mono text-foreground/80"
+                      className="rounded-full bg-card px-2.5 py-0.5 font-mono text-[11px] text-foreground/85"
                     >
                       {t}
                     </span>
@@ -265,88 +289,100 @@ function CaseStudy() {
           </FadeUp>
         </header>
 
-        {/* Refined Case Study Visual Showcase (Well-proportioned, not oversized, image-only radius) */}
-        <section className="container-site max-w-5xl mx-auto my-8 sm:my-12">
+        {/* Visual Showcase */}
+        <section className="container-site mx-auto my-8 max-w-5xl sm:my-12">
           <ImageReveal delay={0.05} duration={0.6}>
             <div className="flex items-center justify-center">
               <ProjectVisual
                 project={p}
                 fit="contain"
                 eager
-                className="w-full max-w-4xl mx-auto bg-transparent"
-                imageClassName="w-full h-auto block rounded-2xl sm:rounded-3xl shadow-[0_20px_50px_-15px_rgba(0,0,0,0.14)] ring-1 ring-foreground/10"
+                className="mx-auto w-full max-w-4xl bg-transparent"
+                imageClassName="w-full h-auto block rounded-2xl border border-border/55"
               />
             </div>
           </ImageReveal>
         </section>
 
-        {/* Elevated Case Study Narrative */}
-        <div className="container-site max-w-5xl mx-auto mt-16 sm:mt-20 space-y-20">
+        {/* Narrative */}
+        <div className="container-site mx-auto mt-16 max-w-5xl space-y-16 sm:mt-20 sm:space-y-20">
           <FadeUp>
-            <section id="challenge" className="grid gap-6 md:grid-cols-[1fr_2.5fr] border-b border-border/70 pb-16">
-              <div>
-                <Eyebrow>Challenge</Eyebrow>
-              </div>
-              <div>
-                <p className="font-display text-2xl leading-snug sm:text-3xl md:text-4xl text-foreground font-normal">
-                  {p.challenge}
-                </p>
-              </div>
+            <section id="challenge" className="grid gap-6 md:grid-cols-[1fr_2.5fr]">
+              <h2 className="text-sm font-medium text-primary">
+                {workUiCopy.caseStudy.sections.challenge}
+              </h2>
+              <p className="font-display text-2xl font-normal leading-snug text-foreground sm:text-3xl md:text-4xl">
+                {p.challenge}
+              </p>
             </section>
           </FadeUp>
 
           <FadeUp>
-            <section id="approach" className="grid gap-6 md:grid-cols-[1fr_2.5fr] border-b border-border/70 pb-16">
-              <div>
-                <Eyebrow>Approach</Eyebrow>
-              </div>
-              <div className="space-y-6">
-                <ol className="grid gap-4 sm:gap-5">
-                  {p.approach.map((a, i) => (
-                    <li
-                      key={a}
-                      className="group relative flex gap-4 sm:gap-6 items-start p-5 sm:p-6 rounded-2xl border border-border/60 bg-muted/20 transition-colors hover:bg-muted/40"
-                    >
-                      <span className="font-mono text-sm text-primary font-semibold shrink-0 pt-0.5">
-                        0{i + 1}
-                      </span>
-                      <p className="leading-relaxed text-foreground/90 text-base sm:text-lg">
-                        {a}
-                      </p>
-                    </li>
-                  ))}
-                </ol>
-              </div>
+            <section id="approach" className="grid gap-6 md:grid-cols-[1fr_2.5fr]">
+              <h2 className="text-sm font-medium text-primary">
+                {workUiCopy.caseStudy.sections.approach}
+              </h2>
+              <ol className="grid gap-4">
+                {p.approach.map((a) => (
+                  <li
+                    key={a}
+                    className="rounded-2xl border border-border/55 bg-card p-5 text-base leading-relaxed text-foreground/90 sm:p-6 sm:text-lg"
+                  >
+                    {a}
+                  </li>
+                ))}
+              </ol>
             </section>
           </FadeUp>
 
           <FadeUp>
             <section id="outcome" className="grid gap-6 md:grid-cols-[1fr_2.5fr]">
-              <div>
-                <Eyebrow>Impact</Eyebrow>
-              </div>
-              <div className="rounded-2xl border border-primary/20 bg-primary/[0.03] p-6 sm:p-8">
-                <p className="text-lg sm:text-xl leading-relaxed text-foreground/90 font-sans">
+              <h2 className="text-sm font-medium text-primary">
+                {workUiCopy.caseStudy.sections.outcome}
+              </h2>
+              <div className="rounded-2xl border border-border/55 bg-card p-6 sm:p-8">
+                <p className="font-sans text-lg leading-relaxed text-foreground/90 sm:text-xl">
                   {p.outcome}
                 </p>
               </div>
             </section>
           </FadeUp>
+
+          {/* Reverse-linked Related Essay */}
+          {relatedArticle && (
+            <FadeUp>
+              <section className="grid gap-6 md:grid-cols-[1fr_2.5fr]">
+                <h2 className="text-sm font-medium text-primary">
+                  {workUiCopy.caseStudy.sections.relatedEssay}
+                </h2>
+                <Link
+                  to="/writing/$slug"
+                  params={{ slug: relatedArticle.slug }}
+                  className="group block rounded-2xl border border-border/55 bg-card p-6 transition-colors hover:bg-card/80"
+                >
+                  <p className="text-xs text-muted-foreground">{relatedArticle.topic}</p>
+                  <h3 className="mt-2 font-display text-2xl text-foreground transition-colors group-hover:text-primary">
+                    {relatedArticle.title}
+                  </h3>
+                  <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+                    {relatedArticle.excerpt}
+                  </p>
+                </Link>
+              </section>
+            </FadeUp>
+          )}
         </div>
 
-        {/* Elevated Next Project & Conversation Section */}
-        <div className="container-site max-w-5xl mx-auto mt-24 border-t border-border/70 pt-12 pb-20">
+        {/* Closing Conversion + Next Case Study */}
+        <div className="container-site mx-auto mt-20 max-w-5xl space-y-6 pb-20">
           <FadeUp>
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 pb-12 border-b border-border/50">
+            <div className="flex flex-col justify-between gap-6 rounded-3xl border border-border/55 bg-card p-7 sm:flex-row sm:items-center sm:p-9">
               <div>
-                <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
-                  {conversionCopy.caseStudyCta.eyebrow}
-                </span>
-                <p className="mt-1 text-base text-foreground font-medium">
-                  {conversionCopy.caseStudyCta.headingPrefix} {p.title}?{" "}
-                  <span className="text-muted-foreground font-normal">
-                    {conversionCopy.caseStudyCta.subheading}
-                  </span>
+                <p className="font-display text-2xl text-foreground sm:text-3xl">
+                  {conversionCopy.caseStudyCta.headingPrefix} {p.title}?
+                </p>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  {conversionCopy.caseStudyCta.subheading}
                 </p>
               </div>
               <Link
@@ -363,38 +399,27 @@ function CaseStudy() {
                     service_type: mapCategoryToService(p.category),
                   })
                 }
-                className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-foreground px-6 py-2.5 text-sm font-medium text-background transition-opacity hover:opacity-90"
+                className="btn-solid shrink-0 whitespace-nowrap"
               >
-                <span>{conversionCopy.caseStudyCta.primaryCta}</span>
-                <ArrowUpRight className="size-4" aria-hidden="true" />
+                {conversionCopy.caseStudyCta.primaryCta}
               </Link>
             </div>
 
             <Link
               to="/work/$slug"
               params={{ slug: next.slug }}
-              className="group mt-12 block p-6 sm:p-8 rounded-2xl border border-border/60 bg-muted/20 transition-all hover:bg-muted/40 hover:border-border"
+              className="group mt-6 block rounded-3xl border border-border/55 bg-card p-7 transition-colors hover:bg-card/80 sm:p-9"
             >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
-                  Next Case Study
-                </span>
-                <span className="text-xs font-mono text-muted-foreground">
-                  {next.year} · {next.category}
+              <div className="flex items-center justify-between text-xs text-muted-foreground">
+                <span>{workUiCopy.caseStudy.sections.nextProject}</span>
+                <span className="font-mono">
+                  {next.year}, {next.category}
                 </span>
               </div>
-              <div className="mt-4 flex items-center justify-between">
-                <h2 className="font-display text-3xl sm:text-5xl font-medium tracking-tight text-foreground group-hover:text-primary transition-colors">
-                  {next.title}
-                </h2>
-                <span
-                  className="inline-flex size-10 items-center justify-center rounded-full border border-border bg-background text-foreground transition-transform duration-300 ease-out group-hover:translate-x-2 group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary"
-                  aria-hidden
-                >
-                  →
-                </span>
-              </div>
-              <p className="mt-2 text-sm text-muted-foreground max-w-xl line-clamp-1">
+              <h2 className="mt-3 font-display text-3xl font-normal tracking-tight text-foreground transition-colors group-hover:text-primary sm:text-4xl">
+                {next.title}
+              </h2>
+              <p className="mt-2 line-clamp-1 max-w-xl text-sm text-muted-foreground">
                 {next.summary}
               </p>
             </Link>

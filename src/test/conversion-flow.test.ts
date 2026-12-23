@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { detectLeadIntent } from "@/lib/assistant-intent";
-import { buildContactSearch, mapCategoryToService } from "@/content/conversion";
+import { buildContactSearch, conversionCopy, mapCategoryToService } from "@/content/conversion";
+import { craftShowcaseCopy, editorialBriefNotes } from "@/content/craft";
+import { contactCopy } from "@/content/contact";
 
 describe("assistant lead intent detection", () => {
   it("does not trigger on a single neutral question", () => {
@@ -54,5 +56,21 @@ describe("contact prefill helpers", () => {
     expect(search.timeline).toBeUndefined();
     expect(search.project).toBe("Phenson Lumber");
     expect(search.brief?.length).toBe(400);
+  });
+});
+
+describe("craft showcase & editorial brief config", () => {
+  it("maps every craft lens to a valid contact service option", () => {
+    const validServices = new Set<string>(contactCopy.form.serviceOptions);
+    expect(craftShowcaseCopy.lenses.map((l) => l.id)).toEqual(["build", "measure", "grow"]);
+    for (const lens of craftShowcaseCopy.lenses) {
+      expect(validServices.has(lens.contactService)).toBe(true);
+    }
+  });
+
+  it("provides a tailored brief note for every featured scope widget service", () => {
+    for (const service of conversionCopy.scopeWidget.featuredServices) {
+      expect(editorialBriefNotes[service]?.trim().length).toBeGreaterThan(20);
+    }
   });
 });

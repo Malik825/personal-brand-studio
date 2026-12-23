@@ -1,12 +1,21 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, type ReactNode, useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { Search } from "lucide-react";
+import { ArrowUpRight, Search } from "lucide-react";
 import { site } from "@/content";
+import { conversionCopy, directChannels } from "@/content/conversion";
+import { footerCopy, siteProofCopy } from "@/content/craft";
+import { openSiteProof, SITE_PROOF_EVENT } from "@/lib/site-proof";
+import { trackEvent } from "@/lib/analytics/posthog";
 import { cn } from "@/lib/utils";
 import { EmailAction } from "./EmailAction";
+import { LiveLocalTime } from "./LiveLocalTime";
 import { ThemeToggle } from "./ThemeToggle";
 import { GithubIcon, LinkedinIcon } from "@/components/icons/TechIcons";
+
+const LazySiteProofModal = lazy(() =>
+  import("./SiteProofModal").then((m) => ({ default: m.SiteProofModal })),
+);
 
 const nav = [
   { to: "/", label: "Home" },
@@ -169,56 +178,179 @@ export function Header() {
 }
 
 export function Footer() {
+  const [proofOpen, setProofOpen] = useState(false);
+
+  useEffect(() => {
+    const onOpen = () => setProofOpen(true);
+    window.addEventListener(SITE_PROOF_EVENT, onOpen);
+    return () => window.removeEventListener(SITE_PROOF_EVENT, onOpen);
+  }, []);
+
+  const handleOpenProof = () => {
+    openSiteProof("footer");
+  };
+
   return (
-    <footer className="container-site mt-24 border-t border-foreground/20 pt-10 pb-28 sm:pb-16 text-sm text-muted-foreground">
-      <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          <p>© {new Date().getFullYear()} {site.name}. {site.role}.</p>
-          <span className="hidden sm:inline text-border" aria-hidden="true">·</span>
-          <div className="flex items-center gap-4 text-xs">
-            <Link to="/privacy" className="transition-colors duration-200 hover:text-primary">
-              Privacy
+    <footer className="mt-24 border-t border-border/55 bg-card/55 text-sm text-muted-foreground">
+      <div className="container-site pt-14 pb-28 sm:pt-16 sm:pb-14">
+        <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-[1.5fr_repeat(3,minmax(0,1fr))] lg:gap-10">
+          {/* Brand & Presence */}
+          <div className="sm:col-span-2 lg:col-span-1">
+            <Link
+              to="/"
+              className="font-display text-3xl tracking-tight text-foreground transition-colors hover:text-primary"
+            >
+              Sule Malik<span className="text-primary">.</span>
             </Link>
-            <Link to="/terms" className="transition-colors duration-200 hover:text-primary">
-              Terms
-            </Link>
+            <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">
+              {footerCopy.tagline}
+            </p>
+            <LiveLocalTime variant="footer" className="mt-5" />
+            <div className="mt-4">
+              <EmailAction email={site.email} variant="inline" />
+            </div>
+          </div>
+
+          {/* Navigate */}
+          <div>
+            <p className="text-xs font-medium text-foreground">
+              {footerCopy.columns.navigate}
+            </p>
+            <ul className="mt-4 space-y-2.5">
+              {nav.map((n) => (
+                <li key={n.to}>
+                  <Link
+                    to={n.to}
+                    className="text-foreground/80 transition-colors duration-200 hover:text-primary"
+                  >
+                    {n.label}
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <Link
+                  to="/search"
+                  className="text-foreground/80 transition-colors duration-200 hover:text-primary"
+                >
+                  {footerCopy.searchLabel}
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Elsewhere */}
+          <div>
+            <p className="text-xs font-medium text-foreground">
+              {footerCopy.columns.elsewhere}
+            </p>
+            <ul className="mt-4 space-y-2.5">
+              <li>
+                <a
+                  href={footerCopy.portfolioUrl}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  onClick={() =>
+                    trackEvent("external_portfolio_clicked", { surface: "footer" })
+                  }
+                  className="inline-flex items-center gap-1.5 text-foreground/80 transition-colors duration-200 hover:text-primary"
+                  aria-label="Engineering portfolio on WebAddict (opens in a new tab)"
+                >
+                  <span>{footerCopy.portfolioLabel}</span>
+                  <ArrowUpRight className="size-3.5 shrink-0" aria-hidden="true" />
+                </a>
+              </li>
+              <li>
+                <a
+                  href={site.linkedin}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="inline-flex items-center gap-1.5 text-foreground/80 transition-colors duration-200 hover:text-primary"
+                  aria-label="LinkedIn profile (opens in a new tab)"
+                >
+                  <LinkedinIcon className="size-4 shrink-0" />
+                  <span>LinkedIn</span>
+                </a>
+              </li>
+              {site.github && (
+                <li>
+                  <a
+                    href={site.github}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="inline-flex items-center gap-1.5 text-foreground/80 transition-colors duration-200 hover:text-primary"
+                    aria-label="GitHub profile (opens in a new tab)"
+                  >
+                    <GithubIcon className="size-4 shrink-0" />
+                    <span>GitHub</span>
+                  </a>
+                </li>
+              )}
+              {directChannels.bookingUrl ? (
+                <li>
+                  <a
+                    href={directChannels.bookingUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() =>
+                      trackEvent("booking_link_clicked", { surface: "footer" })
+                    }
+                    className="inline-flex items-center gap-1.5 text-foreground/80 transition-colors duration-200 hover:text-primary"
+                  >
+                    <span>{conversionCopy.quickConnect.bookingCta}</span>
+                    <ArrowUpRight className="size-3.5 shrink-0" aria-hidden="true" />
+                  </a>
+                </li>
+              ) : null}
+            </ul>
+          </div>
+
+          {/* Site / Colophon */}
+          <div>
+            <p className="text-xs font-medium text-foreground">
+              {footerCopy.columns.colophon}
+            </p>
+            <ul className="mt-4 space-y-2.5">
+              <li>
+                <button
+                  type="button"
+                  onClick={handleOpenProof}
+                  className="text-foreground/90 underline decoration-border underline-offset-4 transition-colors duration-200 hover:text-primary hover:decoration-primary cursor-pointer"
+                >
+                  {siteProofCopy.triggerLabel}
+                </button>
+              </li>
+              <li>
+                <Link
+                  to="/privacy"
+                  className="text-foreground/80 transition-colors duration-200 hover:text-primary"
+                >
+                  Privacy
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/terms"
+                  className="text-foreground/80 transition-colors duration-200 hover:text-primary"
+                >
+                  Terms
+                </Link>
+              </li>
+            </ul>
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-6 sm:gap-7 md:pr-48 lg:pr-56">
-          <a
-            href="https://www.webaddict.me"
-            target="_blank"
-            rel="noreferrer noopener"
-            className="inline-flex items-center gap-1.5 transition-colors duration-200 hover:text-primary"
-            aria-label="Engineering portfolio on WebAddict (opens in a new tab)"
-          >
-            <span>Portfolio</span>
-          </a>
-          <EmailAction email={site.email} variant="inline" label="Email" />
-          <a
-            href={site.linkedin}
-            target="_blank"
-            rel="noreferrer noopener"
-            className="inline-flex items-center gap-1.5 transition-colors duration-200 hover:text-primary"
-            aria-label="LinkedIn profile (opens in a new tab)"
-          >
-            <LinkedinIcon className="size-4 shrink-0" />
-            <span>LinkedIn</span>
-          </a>
-          {site.github && (
-            <a
-              href={site.github}
-              target="_blank"
-              rel="noreferrer noopener"
-              className="inline-flex items-center gap-1.5 transition-colors duration-200 hover:text-primary"
-              aria-label="GitHub profile (opens in a new tab)"
-            >
-              <GithubIcon className="size-4 shrink-0" />
-              <span>GitHub</span>
-            </a>
-          )}
+
+        {/* Bottom copyright row */}
+        <div className="mt-12 flex flex-col gap-2 pt-4 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between md:pr-48 lg:pr-56">
+          <p>© {new Date().getFullYear()} {site.name}. {site.role}.</p>
+          <p className="font-mono text-[11px] text-muted-foreground/80">{site.location}</p>
         </div>
       </div>
+
+      {proofOpen ? (
+        <Suspense fallback={null}>
+          <LazySiteProofModal open={proofOpen} onClose={() => setProofOpen(false)} />
+        </Suspense>
+      ) : null}
     </footer>
   );
 }

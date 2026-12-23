@@ -1,5 +1,5 @@
 import { useState, useCallback } from "react";
-import { Mail, Check, Copy, ExternalLink, ArrowUpRight } from "lucide-react";
+import { Mail, Check, ExternalLink } from "lucide-react";
 import { trackEvent } from "@/lib/analytics/posthog";
 
 interface EmailActionProps {
@@ -75,11 +75,10 @@ export function EmailAction({
             )
           )}
           <span>{label || email}</span>
-          <ArrowUpRight className="size-3 opacity-60 group-hover:opacity-100 transition-opacity" />
         </a>
         {copied && (
           <span className="absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-foreground px-2 py-0.5 text-[10px] font-mono font-medium text-background shadow-md animate-in fade-in zoom-in-95 duration-150">
-            Copied address!
+            Copied address
           </span>
         )}
       </span>
@@ -88,12 +87,12 @@ export function EmailAction({
 
   return (
     <div className="relative inline-flex flex-col items-center">
-      <div className="inline-flex items-center rounded-full border border-border/80 bg-card/60 p-1 backdrop-blur-sm shadow-sm transition-all hover:border-foreground/30">
+      <div className="inline-flex items-center rounded-full bg-background/80 p-1 transition-colors hover:bg-background">
         <button
           type="button"
           onClick={handleClick}
           title="Click to open mail app & copy address"
-          className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs sm:text-sm font-medium text-foreground transition-all duration-200 hover:bg-foreground/5 cursor-pointer active:scale-95 ${className}`}
+          className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs sm:text-sm font-medium text-foreground transition-colors duration-200 hover:bg-foreground/5 cursor-pointer active:scale-95 ${className}`}
         >
           {showIcon && (
             copied ? (
@@ -102,8 +101,7 @@ export function EmailAction({
               <Mail className="size-4 text-primary" />
             )
           )}
-          <span>{copied ? "Copied address to clipboard!" : label || email}</span>
-          <ArrowUpRight className="size-3.5 text-muted-foreground" />
+          <span>{copied ? "Copied address" : label || email}</span>
         </button>
 
         <a
@@ -111,7 +109,7 @@ export function EmailAction({
           target="_blank"
           rel="noopener noreferrer"
           title="Open directly in Gmail web composer"
-          className="inline-flex items-center gap-1 border-l border-border/60 px-2.5 py-1.5 text-[11px] font-mono text-muted-foreground hover:text-foreground hover:bg-foreground/5 rounded-r-full transition-colors"
+          className="inline-flex items-center gap-1 px-3 py-1.5 text-[11px] font-mono text-muted-foreground hover:text-foreground hover:bg-foreground/5 rounded-r-full transition-colors"
         >
           <span>Gmail</span>
           <ExternalLink className="size-3" />

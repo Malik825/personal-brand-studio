@@ -1,8 +1,7 @@
-import { useCallback, useEffect, useState, type MouseEvent } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { AnimatePresence, motion, useReducedMotion, type PanInfo } from "motion/react";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play } from "lucide-react";
-import { Eyebrow } from "@/components/site/Layout";
+import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
 import { FadeUp } from "@/components/motion/FadeUp";
 import { cinematicEase } from "@/components/motion/variants";
 import { testimonialsCopy, type Testimonial } from "@/content";
@@ -37,15 +36,13 @@ function CompanyMark({
   active?: boolean;
 }) {
   const frameClass =
-    size === "sm"
-      ? "h-9 w-9 rounded-lg p-1.5"
-      : "h-12 w-12 rounded-xl p-2";
+    size === "sm" ? "h-8 w-8 rounded-lg p-1.5" : "h-11 w-11 rounded-xl p-2";
 
   if (item.companyLogo) {
     return (
       <span
-        className={`inline-flex shrink-0 items-center justify-center overflow-hidden bg-background/95 ring-1 ring-border/60 shadow-xs transition-all duration-300 ${frameClass} ${
-          active ? "ring-primary/40 shadow-sm" : "opacity-85 group-hover:opacity-100"
+        className={`inline-flex shrink-0 items-center justify-center overflow-hidden bg-background transition-opacity duration-200 ${frameClass} ${
+          active ? "opacity-100" : "opacity-80 group-hover:opacity-100"
         }`}
       >
         <img
@@ -63,12 +60,12 @@ function CompanyMark({
   return (
     <span
       aria-hidden
-      className={`inline-flex shrink-0 items-center justify-center font-mono font-medium tracking-wider ring-1 transition-colors duration-300 ${
-        size === "sm" ? "h-9 w-9 rounded-lg text-[11px]" : "h-12 w-12 rounded-xl text-xs"
+      className={`inline-flex shrink-0 items-center justify-center font-mono font-medium tracking-wider transition-colors duration-200 ${
+        size === "sm" ? "h-8 w-8 rounded-lg text-[11px]" : "h-11 w-11 rounded-xl text-xs"
       } ${
         active
-          ? "bg-primary/14 text-primary ring-primary/35"
-          : "bg-secondary/80 text-muted-foreground ring-border/50 group-hover:text-foreground"
+          ? "bg-primary/15 text-primary"
+          : "bg-background/80 text-muted-foreground group-hover:text-foreground"
       }`}
     >
       {getCompanyMonogram(item.company)}
@@ -76,40 +73,18 @@ function CompanyMark({
   );
 }
 
-type TiltState = {
-  rotateX: number;
-  rotateY: number;
-  glareX: number;
-  glareY: number;
-  active: boolean;
-};
-
-const DEFAULT_TILT: TiltState = {
-  rotateX: 0,
-  rotateY: 0,
-  glareX: 50,
-  glareY: 50,
-  active: false,
-};
-
 const slideVariants = {
   enter: (direction: number) => ({
-    x: direction >= 0 ? 56 : -56,
+    x: direction >= 0 ? 32 : -32,
     opacity: 0,
-    scale: 0.98,
-    filter: "blur(4px)",
   }),
   center: {
     x: 0,
     opacity: 1,
-    scale: 1,
-    filter: "blur(0px)",
   },
   exit: (direction: number) => ({
-    x: direction >= 0 ? -56 : 56,
+    x: direction >= 0 ? -32 : 32,
     opacity: 0,
-    scale: 0.98,
-    filter: "blur(4px)",
   }),
 };
 
@@ -122,7 +97,6 @@ export function TestimonialsSection({ testimonials }: TestimonialsSectionProps) 
   const [[activeIndex, direction], setSlide] = useState<[number, number]>([0, 1]);
   const [isPaused, setIsPaused] = useState(false);
   const [isUserPaused, setIsUserPaused] = useState(false);
-  const [tilt, setTilt] = useState<TiltState>(DEFAULT_TILT);
 
   const count = testimonials?.length ?? 0;
   const hasMultiple = count > 1;
@@ -133,15 +107,12 @@ export function TestimonialsSection({ testimonials }: TestimonialsSectionProps) 
       if (count <= 1) return;
       setSlide(([prev]) => [((prev + delta) % count + count) % count, delta >= 0 ? 1 : -1]);
     },
-    [count]
+    [count],
   );
 
-  const selectIndex = useCallback(
-    (target: number) => {
-      setSlide(([prev]) => [target, target >= prev ? 1 : -1]);
-    },
-    []
-  );
+  const selectIndex = useCallback((target: number) => {
+    setSlide(([prev]) => [target, target >= prev ? 1 : -1]);
+  }, []);
 
   useEffect(() => {
     if (!hasMultiple || shouldReduceMotion || isPaused || isUserPaused) return;
@@ -158,32 +129,16 @@ export function TestimonialsSection({ testimonials }: TestimonialsSectionProps) 
   const active = testimonials[safeIndex]!;
   const isAutoPlaying = hasMultiple && !shouldReduceMotion && !isPaused && !isUserPaused;
 
-  const handleDragEnd = (_event: globalThis.MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+  const handleDragEnd = (
+    _event: globalThis.MouseEvent | TouchEvent | PointerEvent,
+    info: PanInfo,
+  ) => {
     if (!hasMultiple) return;
     if (info.offset.x <= -SWIPE_THRESHOLD || info.velocity.x < -300) {
       paginate(1);
     } else if (info.offset.x >= SWIPE_THRESHOLD || info.velocity.x > 300) {
       paginate(-1);
     }
-  };
-
-  const handleMouseMove = (e: MouseEvent<HTMLElement>) => {
-    if (shouldReduceMotion) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    const px = (e.clientX - rect.left) / rect.width;
-    const py = (e.clientY - rect.top) / rect.height;
-    setTilt({
-      rotateX: (0.5 - py) * 4.5,
-      rotateY: (px - 0.5) * 4.5,
-      glareX: px * 100,
-      glareY: py * 100,
-      active: true,
-    });
-  };
-
-  const handleMouseLeave = () => {
-    setTilt(DEFAULT_TILT);
   };
 
   return (
@@ -194,16 +149,16 @@ export function TestimonialsSection({ testimonials }: TestimonialsSectionProps) 
       onMouseLeave={() => setIsPaused(false)}
       onFocusCapture={() => setIsPaused(true)}
       onBlurCapture={() => setIsPaused(false)}
-      className="container-site border-b border-border py-24"
+      className="container-site border-t border-border/55 py-20 sm:py-24"
     >
-      <div className="grid gap-12 lg:grid-cols-[1fr_2.2fr] lg:items-start">
-        {/* Left rail: Editorial header + animated client switcher */}
-        <div className="flex flex-col justify-between gap-8 lg:sticky lg:top-28">
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.2fr)] lg:items-start lg:gap-12">
+        {/* Left rail: Header + responsive client switcher */}
+        <div className="min-w-0 flex flex-col gap-6 lg:sticky lg:top-28 lg:gap-8">
           <FadeUp>
-            <Eyebrow>{testimonialsCopy.eyebrow}</Eyebrow>
+            <p className="text-sm font-medium text-primary">{testimonialsCopy.eyebrow}</p>
             <h2
               id="testimonials-heading"
-              className="mt-5 font-display text-3xl leading-snug text-foreground md:text-[2.15rem]"
+              className="mt-3 font-display text-3xl leading-snug text-foreground md:text-[2.15rem]"
             >
               {testimonialsCopy.heading}
             </h2>
@@ -216,7 +171,7 @@ export function TestimonialsSection({ testimonials }: TestimonialsSectionProps) 
             <div
               role="tablist"
               aria-label="Client testimonials"
-              className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:gap-2 lg:overflow-visible lg:pb-0"
+              className="flex max-w-full gap-2 overflow-x-auto pb-1 scrollbar-none lg:flex-col lg:overflow-visible lg:pb-0"
             >
               {testimonials.map((item, idx) => {
                 const isSelected = idx === safeIndex;
@@ -229,21 +184,12 @@ export function TestimonialsSection({ testimonials }: TestimonialsSectionProps) 
                     aria-selected={isSelected}
                     aria-controls={`testimonial-panel-${item.id}`}
                     onClick={() => selectIndex(idx)}
-                    className={`group relative flex shrink-0 items-center gap-3.5 overflow-hidden rounded-xl px-3.5 py-3 text-left transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                    className={`group relative flex shrink-0 items-center gap-3 overflow-hidden rounded-xl px-3 py-2.5 text-left transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer lg:w-full lg:px-3.5 lg:py-3 ${
                       isSelected
-                        ? "text-foreground"
-                        : "text-muted-foreground hover:bg-card/45 hover:text-foreground"
+                        ? "bg-card text-foreground"
+                        : "text-muted-foreground hover:bg-card/55 hover:text-foreground"
                     }`}
                   >
-                    {isSelected && (
-                      <motion.span
-                        layoutId="testimonial-active-pill"
-                        transition={{ type: "spring", stiffness: 360, damping: 32 }}
-                        aria-hidden
-                        className="absolute inset-0 -z-10 rounded-xl bg-card shadow-xs ring-1 ring-border/60"
-                      />
-                    )}
-
                     <CompanyMark item={item} size="sm" active={isSelected} />
 
                     <span className="min-w-0">
@@ -255,7 +201,6 @@ export function TestimonialsSection({ testimonials }: TestimonialsSectionProps) 
                       </span>
                     </span>
 
-                    {/* Autoplay progress bar inside active tab */}
                     {isSelected && (
                       <span
                         aria-hidden
@@ -264,11 +209,11 @@ export function TestimonialsSection({ testimonials }: TestimonialsSectionProps) 
                         <motion.span
                           key={`${item.id}-${isAutoPlaying ? "run" : "stop"}`}
                           initial={{ scaleX: 0 }}
-                          animate={{ scaleX: isAutoPlaying ? 1 : 0.25 }}
+                          animate={{ scaleX: isAutoPlaying ? 1 : 1 }}
                           transition={
                             isAutoPlaying
                               ? { duration: AUTOPLAY_MS / 1000, ease: "linear" }
-                              : { duration: 0.25 }
+                              : { duration: 0.2 }
                           }
                           style={{ transformOrigin: "left" }}
                           className="block h-full w-full bg-primary"
@@ -282,53 +227,14 @@ export function TestimonialsSection({ testimonials }: TestimonialsSectionProps) 
           )}
         </div>
 
-        {/* Right stage: Tactile swipeable carousel deck */}
-        <div className="relative [perspective:1200px]">
-          {/* Layered depth peek cards behind active slide */}
-          {hasMultiple && (
-            <>
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-x-6 -bottom-3 h-10 rounded-b-3xl bg-card/45 ring-1 ring-border/35"
-              />
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-x-12 -bottom-5.5 h-8 rounded-b-3xl bg-card/25 ring-1 ring-border/20"
-              />
-            </>
-          )}
-
+        {/* Right stage: Responsive swipeable quote card */}
+        <div className="min-w-0">
           <figure
             role="tabpanel"
             id={`testimonial-panel-${active.id}`}
             aria-labelledby={`testimonial-tab-${active.id}`}
-            onMouseMove={handleMouseMove}
-            onMouseLeave={handleMouseLeave}
-            {...(!shouldReduceMotion
-              ? {
-                  style: {
-                    transform: `rotateX(${tilt.rotateX.toFixed(2)}deg) rotateY(${tilt.rotateY.toFixed(2)}deg)`,
-                    transition: tilt.active
-                      ? "transform 110ms ease-out"
-                      : "transform 480ms cubic-bezier(0.16, 1, 0.3, 1)",
-                    transformStyle: "preserve-3d" as const,
-                  },
-                }
-              : {})}
-            className="relative overflow-hidden rounded-3xl bg-card/80 p-7 sm:p-10 lg:p-12 ring-1 ring-border/55 shadow-[0_24px_60px_-32px_rgba(0,0,0,0.22),inset_0_1px_0_0_rgba(255,255,255,0.06)] dark:shadow-[0_30px_70px_-30px_rgba(0,0,0,0.65),inset_0_1px_0_0_rgba(255,255,255,0.06)]"
+            className="relative overflow-hidden rounded-3xl border border-border/55 bg-card p-6 sm:p-9 lg:p-11"
           >
-            {/* Subtle cursor-following highlight */}
-            {!shouldReduceMotion && (
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-0 transition-opacity duration-300"
-                style={{
-                  opacity: tilt.active ? 1 : 0,
-                  background: `radial-gradient(500px circle at ${tilt.glareX}% ${tilt.glareY}%, color-mix(in oklch, var(--primary) 11%, transparent), transparent 65%)`,
-                }}
-              />
-            )}
-
             <AnimatePresence mode="wait" custom={direction} initial={false}>
               <motion.div
                 key={active.id}
@@ -336,55 +242,56 @@ export function TestimonialsSection({ testimonials }: TestimonialsSectionProps) 
                 initial={shouldReduceMotion ? false : "enter"}
                 animate="center"
                 {...(!shouldReduceMotion ? { variants: slideVariants, exit: "exit" } : {})}
-                transition={{ duration: 0.42, ease: cinematicEase }}
+                transition={{ duration: 0.35, ease: cinematicEase }}
                 drag={hasMultiple && !shouldReduceMotion ? "x" : false}
                 dragConstraints={{ left: 0, right: 0 }}
                 dragElastic={0.18}
                 onDragEnd={handleDragEnd}
-                className={`relative z-10 flex min-h-[17rem] flex-col justify-between sm:min-h-[19rem] ${
+                className={`flex min-h-[15rem] flex-col justify-between touch-pan-y sm:min-h-[18rem] ${
                   hasMultiple && !shouldReduceMotion ? "cursor-grab active:cursor-grabbing" : ""
                 }`}
               >
-                <blockquote className="font-display text-2xl leading-[1.42] tracking-[-0.01em] text-foreground select-none sm:text-[1.75rem] lg:text-[2rem]">
+                <blockquote className="select-none font-display text-xl leading-[1.45] tracking-[-0.01em] text-foreground sm:text-2xl lg:text-[1.9rem]">
                   <p>&ldquo;{cleanQuote(active.quote)}&rdquo;</p>
                 </blockquote>
 
-                <figcaption className="mt-10 flex flex-wrap items-center justify-between gap-6 border-t border-border/60 pt-6">
-                  <div className="flex items-center gap-4">
+                <figcaption className="mt-8 flex flex-col gap-5 border-t border-border/55 pt-6 sm:mt-10 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex min-w-0 items-center gap-3.5">
                     <CompanyMark item={active} size="md" active />
-                    <div>
-                      <p className="text-base font-medium text-foreground">{active.name}</p>
-                      <p className="text-sm text-muted-foreground">
-                        {active.role} · {active.company}
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-foreground sm:text-base">
+                        {active.name}
+                      </p>
+                      <p className="truncate text-xs text-muted-foreground sm:text-sm">
+                        {active.role}, {active.company}
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end">
                     {active.projectSlug ? (
                       <Link
                         to="/work/$slug"
                         params={{ slug: active.projectSlug }}
-                        className="link-underline inline-flex items-center gap-1.5 text-sm font-medium text-primary"
+                        className="link-underline text-sm font-medium text-primary"
                       >
-                        <span>View case study</span>
-                        <ArrowUpRight className="size-4" />
+                        View case study
                       </Link>
                     ) : null}
 
                     {hasMultiple && (
-                      <div className="ml-1 flex items-center gap-1.5">
+                      <div className="flex items-center gap-1.5">
                         {!shouldReduceMotion && (
                           <button
                             type="button"
                             onClick={() => setIsUserPaused((p) => !p)}
                             aria-label={isUserPaused ? "Resume slideshow" : "Pause slideshow"}
-                            className="inline-flex size-9 items-center justify-center rounded-full bg-background/70 text-muted-foreground transition-colors hover:bg-background hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            className="inline-flex size-9 items-center justify-center rounded-full bg-background/80 text-muted-foreground transition-colors hover:bg-background hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
                           >
                             {isUserPaused ? (
-                              <Play className="size-3.5" />
+                              <Play className="size-3.5" aria-hidden="true" />
                             ) : (
-                              <Pause className="size-3.5" />
+                              <Pause className="size-3.5" aria-hidden="true" />
                             )}
                           </button>
                         )}
@@ -392,17 +299,17 @@ export function TestimonialsSection({ testimonials }: TestimonialsSectionProps) 
                           type="button"
                           onClick={() => paginate(-1)}
                           aria-label="Previous testimonial"
-                          className="inline-flex size-9 items-center justify-center rounded-full bg-background/70 text-foreground/80 transition-colors hover:bg-background hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          className="inline-flex size-9 items-center justify-center rounded-full bg-background/80 text-foreground/80 transition-colors hover:bg-background hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
                         >
-                          <ArrowLeft className="size-4" />
+                          <ArrowLeft className="size-4" aria-hidden="true" />
                         </button>
                         <button
                           type="button"
                           onClick={() => paginate(1)}
                           aria-label="Next testimonial"
-                          className="inline-flex size-9 items-center justify-center rounded-full bg-background/70 text-foreground/80 transition-colors hover:bg-background hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          className="inline-flex size-9 items-center justify-center rounded-full bg-background/80 text-foreground/80 transition-colors hover:bg-background hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
                         >
-                          <ArrowRight className="size-4" />
+                          <ArrowRight className="size-4" aria-hidden="true" />
                         </button>
                       </div>
                     )}

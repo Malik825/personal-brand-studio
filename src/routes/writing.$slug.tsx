@@ -1,35 +1,20 @@
-import { useState, useEffect, useMemo, Fragment } from "react";
+import { useState, useEffect, useMemo, useRef, Fragment } from "react";
 import { ArticleSkeleton } from "@/components/site/Skeletons";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { motion } from "motion/react";
+import { Check, ChevronDown, Copy } from "lucide-react";
 import { Page } from "@/components/site/Layout";
 import { ReadingProgress } from "@/components/site/ReadingProgress";
 import { ArticleViewCounter } from "@/components/site/ArticleViewCounter";
 import { WritingEngagement } from "@/components/site/WritingEngagement";
-import { FadeUp } from "@/components/motion/FadeUp";
+import { ProjectVisual } from "@/components/site/ProjectVisual";
 import { formatDate, getArticle, getArticles, getProject, site } from "@/content";
 import { buildContactSearch, conversionCopy } from "@/content/conversion";
+import { writingUiCopy } from "@/content/work-writing-ui";
 import { trackEvent } from "@/lib/analytics/posthog";
 import { countArticleWords, parseArticleBlocks } from "@/lib/article-blocks";
-import { ProjectVisual } from "@/components/site/ProjectVisual";
 import { getOptimizedImageUrl, getSanitySrcSet } from "@/lib/images";
 import { buildPageMeta, PERSON_ID, SITE_NAME, SITE_URL } from "@/lib/seo";
-import {
-  Check,
-  Copy,
-  Tag,
-  Clock,
-  ArrowLeft,
-  ArrowRight,
-  ListChecks,
-  Bot,
-  MessageSquare,
-  ListTree,
-  Quote,
-  Layers,
-  ChevronDown,
-  Share2,
-} from "lucide-react";
 
 /** Split any multi-paragraph strings containing blank lines or newlines into clean individual paragraphs. */
 function normalizeParagraphs(items?: string[]): string[] {
@@ -111,7 +96,7 @@ function renderInlineText(text: string) {
       return (
         <code
           key={i}
-          className="rounded-md border border-border/70 bg-muted/60 px-1.5 py-0.5 font-mono text-[0.86em] text-foreground"
+          className="rounded-md bg-card px-1.5 py-0.5 font-mono text-[0.86em] text-foreground"
         >
           {part.slice(1, -1)}
         </code>
@@ -134,11 +119,15 @@ export const Route = createFileRoute("/writing/$slug")({
       ? await getProject(article.relatedProjectSlug)
       : null;
 
-    const related = (allArticles || [])
-      .filter((a) => a.slug !== article.slug)
-      .slice(0, 2);
+    const list = allArticles || [];
+    const currentIndex = list.findIndex((a) => a.slug === article.slug);
+    const prevArticle = currentIndex > 0 ? (list[currentIndex - 1] ?? null) : null;
+    const nextArticle =
+      currentIndex >= 0 && currentIndex < list.length - 1 ? (list[currentIndex + 1] ?? null) : null;
 
-    return { article, related, relatedProject };
+    const related = list.filter((a) => a.slug !== article.slug).slice(0, 2);
+
+    return { article, related, relatedProject, prevArticle, nextArticle };
   },
   head: ({ loaderData }) => {
     const a = loaderData?.article;
@@ -213,9 +202,10 @@ export const Route = createFileRoute("/writing/$slug")({
 });
 
 function ArticlePage() {
-  const { article: a, related, relatedProject } = Route.useLoaderData();
+  const { article: a, related, relatedProject, prevArticle, nextArticle } = Route.useLoaderData();
   const [copied, setCopied] = useState(false);
   const [mobileTocOpen, setMobileTocOpen] = useState(false);
+  const readCompletedRef = useRef(false);
 
   const normalizedSections = useMemo(
     () =>
@@ -228,7 +218,6 @@ function ArticlePage() {
 
   const introParagraphs = useMemo(() => normalizeParagraphs(a.body), [a.body]);
 
-  // Show intro paragraphs above Section 01 only when `body` is a distinct intro (not a duplicate of section 1)
   const hasDistinctIntro = useMemo(() => {
     if (normalizedSections.length === 0 || introParagraphs.length === 0) return false;
     const firstIntro = (introParagraphs[0] || "").slice(0, 45).toLowerCase();
@@ -237,46 +226,45 @@ function ArticlePage() {
   }, [normalizedSections, introParagraphs]);
 
   const tocItems = useMemo(() => {
-    const items: Array<{ id: string; label: string; number: string | null; isSpecial?: boolean }> = [];
+    const items: Array<{ id: string; label: string }> = [];
     if (hasDistinctIntro) {
-      items.push({ id: "introduction", label: "Introduction", number: "00" });
+      items.push({ id: "introduction", label: "Introduction" });
     }
-    normalizedSections.forEach((sec, idx) => {
-      items.push({
-        id: sec.id,
-        label: sec.title,
-        number: String(idx + 1).padStart(2, "0"),
-      });
+    normalizedSections.forEach((sec) => {
+      items.push({ id: sec.id, label: sec.title });
     });
     if (a.takeaways && a.takeaways.length > 0) {
-      items.push({
-        id: "key-takeaways",
-        label: "Key Takeaways",
-        number: null,
-        isSpecial: true,
-      });
+      items.push({ id: "key-takeaways", label: writingUiCopy.article.takeawaysHeading });
     }
     return items;
   }, [hasDistinctIntro, normalizedSections, a.takeaways]);
 
   const [activeSectionId, setActiveSectionId] = useState<string>(() => tocItems[0]?.id ?? "");
 
-  // Keep activeSectionId in sync when navigating between articles
   useEffect(() => {
     setActiveSectionId(tocItems[0]?.id ?? "");
+    readCompletedRef.current = false;
   }, [a.slug, tocItems]);
 
-  // Live Scroll-Spy tracking which section is currently in view
+  // Live Scroll-Spy + one-shot 80% read-completion event in PostHog
   useEffect(() => {
-    if (tocItems.length === 0) return;
-
     let rafId = 0;
-    const updateActiveSection = () => {
+    const updateScrollState = () => {
       const scrollY = window.scrollY;
       const docHeight = document.documentElement.scrollHeight;
       const winHeight = window.innerHeight;
+      const maxScroll = Math.max(1, docHeight - winHeight);
 
-      // If near the very bottom of the page, highlight the last ToC item
+      if (!readCompletedRef.current && scrollY / maxScroll >= 0.8) {
+        readCompletedRef.current = true;
+        trackEvent("article_read_completed", {
+          slug: a.slug,
+          topic: a.topic,
+        });
+      }
+
+      if (tocItems.length === 0) return;
+
       if (scrollY + winHeight >= docHeight - 100) {
         const lastItem = tocItems[tocItems.length - 1];
         if (lastItem) setActiveSectionId(lastItem.id);
@@ -289,8 +277,7 @@ function ArticlePage() {
       for (const item of tocItems) {
         const el = document.getElementById(item.id);
         if (!el) continue;
-        const top = el.getBoundingClientRect().top;
-        if (top <= offset) {
+        if (el.getBoundingClientRect().top <= offset) {
           currentId = item.id;
         } else {
           break;
@@ -302,10 +289,10 @@ function ArticlePage() {
 
     const onScroll = () => {
       cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(updateActiveSection);
+      rafId = requestAnimationFrame(updateScrollState);
     };
 
-    updateActiveSection();
+    updateScrollState();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll, { passive: true });
     return () => {
@@ -313,7 +300,7 @@ function ArticlePage() {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
-  }, [tocItems]);
+  }, [a.slug, a.topic, tocItems]);
 
   const activeIndex = useMemo(() => {
     const idx = tocItems.findIndex((item) => item.id === activeSectionId);
@@ -356,32 +343,39 @@ function ArticlePage() {
   const shareOnTwitter = () => {
     const url = encodeURIComponent(window.location.href);
     const text = encodeURIComponent(`"${a.title}" by ${site.name}`);
-    window.open(`https://twitter.com/intent/tweet?url=${url}&text=${text}`, "_blank", "noopener,noreferrer");
+    window.open(
+      `https://twitter.com/intent/tweet?url=${url}&text=${text}`,
+      "_blank",
+      "noopener,noreferrer",
+    );
   };
 
   const shareOnLinkedIn = () => {
     const url = encodeURIComponent(window.location.href);
-    window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${url}`, "_blank", "noopener,noreferrer");
+    window.open(
+      `https://www.linkedin.com/sharing/share-offsite/?url=${url}`,
+      "_blank",
+      "noopener,noreferrer",
+    );
   };
 
   return (
     <Page>
       <ReadingProgress />
 
-      <div className="container-site max-w-6xl pt-8 sm:pt-12 pb-24">
+      <div className="container-site max-w-6xl pt-8 pb-24 sm:pt-12">
         {/* Top Breadcrumb Bar */}
-        <div className="mb-6 sm:mb-8 flex items-center justify-between border-b border-border/50 pb-4">
+        <div className="mb-6 flex items-center justify-between border-b border-border/55 pb-4 sm:mb-8">
           <Link
             to="/writing"
-            className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-muted-foreground transition-colors hover:text-foreground group"
+            className="text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
           >
-            <ArrowLeft className="size-3.5 transition-transform duration-200 group-hover:-translate-x-1" aria-hidden />
-            <span>Writing / Essays</span>
+            {writingUiCopy.article.backLabel}
           </Link>
           <Link
             to="/writing"
             search={{ topic: a.topic }}
-            className="inline-flex items-center rounded-full border border-primary/25 bg-primary/10 px-3 py-0.5 text-xs font-mono font-medium text-primary hover:bg-primary/20 hover:border-primary/40 transition-all cursor-pointer"
+            className="rounded-full bg-card px-3 py-1 text-xs font-medium text-primary transition-colors hover:bg-primary/15"
             title={`View all essays in ${a.topic}`}
           >
             {a.topic}
@@ -393,94 +387,90 @@ function ArticlePage() {
           <div
             className={
               a.image
-                ? "grid grid-cols-1 lg:grid-cols-[1.15fr_1fr] gap-8 lg:gap-10 items-center pb-8 border-b border-border/60"
-                : "max-w-4xl pb-8 border-b border-border/60"
+                ? "grid grid-cols-1 items-center gap-8 border-b border-border/55 pb-8 lg:grid-cols-[1.15fr_1fr] lg:gap-10"
+                : "max-w-4xl border-b border-border/55 pb-8"
             }
           >
-            <div className="space-y-5 min-w-0">
-              <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-normal tracking-tight text-foreground leading-[1.12]">
+            <div className="min-w-0 space-y-5">
+              <h1 className="font-display text-3xl font-normal leading-[1.12] tracking-tight text-foreground sm:text-4xl lg:text-[2.65rem]">
                 {a.title}
               </h1>
 
-              <p className="text-base sm:text-lg leading-relaxed text-muted-foreground font-sans">
+              <p className="font-sans text-base leading-relaxed text-muted-foreground sm:text-lg">
                 {renderInlineText(a.excerpt)}
               </p>
 
-              {/* Compact Author, Telemetry & Share Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-border/50">
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2">
+              {/* Author, Telemetry & Share Bar */}
+              <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                   <div className="flex items-center gap-2.5">
                     {a.author?.image ? (
                       <img
                         src={getOptimizedImageUrl(a.author.image, 160, 80)}
                         alt={a.author.name}
-                        className="size-8 rounded-full object-cover border border-primary/25 shadow-xs shrink-0"
+                        className="size-8 shrink-0 rounded-full object-cover"
                         loading="eager"
                         decoding="async"
                       />
                     ) : (
-                      <div className="flex size-8 items-center justify-center rounded-full bg-primary/15 text-primary font-bold text-xs border border-primary/20 shrink-0">
+                      <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-card text-xs font-semibold text-primary">
                         {a.author?.name ? a.author.name.slice(0, 2).toUpperCase() : "SM"}
                       </div>
                     )}
                     <div className="min-w-0">
-                      <p className="font-sans font-semibold text-foreground text-xs leading-tight">
+                      <p className="font-sans text-xs font-semibold leading-tight text-foreground">
                         {a.author?.name || site.name}
                       </p>
-                      <p className="text-[11px] text-muted-foreground mt-0.5">
+                      <p className="mt-0.5 text-[11px] text-muted-foreground">
                         {a.author?.role || site.role}
                       </p>
                     </div>
                   </div>
 
-                  <div className="hidden sm:block h-4 w-px bg-border/60" aria-hidden="true" />
-
-                  <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-muted-foreground">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-muted-foreground">
                     <span>{formatDate(a.date)}</span>
-                    <span aria-hidden="true">·</span>
-                    <span className="inline-flex items-center gap-1">
-                      <Clock className="size-3 shrink-0" aria-hidden />
-                      {formattedReadTime}
-                    </span>
-                    <span aria-hidden="true">·</span>
+                    <span>{formattedReadTime}</span>
                     <span>{wordCount.toLocaleString()} words</span>
                     <ArticleViewCounter slug={a.slug} initialViews={a.views} />
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1.5 pt-2">
-                  <Share2 className="size-3.5 text-muted-foreground mr-0.5 hidden sm:inline shrink-0" aria-hidden />
+                <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={handleCopyLink}
-                    className="inline-flex items-center justify-center gap-1 rounded-full border border-border/70 bg-background/70 px-2.5 py-1 text-[11px] font-medium text-muted-foreground hover:border-primary/40 hover:text-foreground transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-full bg-card px-3 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:text-foreground cursor-pointer"
                     title="Copy link to essay"
                   >
-                    {copied ? <Check className="size-3 text-emerald-500" /> : <Copy className="size-3" />}
+                    {copied ? (
+                      <Check className="size-3 text-emerald-500" aria-hidden="true" />
+                    ) : (
+                      <Copy className="size-3" aria-hidden="true" />
+                    )}
                     <span>{copied ? "Copied" : "Copy"}</span>
                   </button>
                   <button
                     type="button"
                     onClick={shareOnTwitter}
-                    className="inline-flex items-center justify-center rounded-full border border-border/70 bg-background/70 px-2.5 py-1 text-[11px] font-medium text-muted-foreground hover:border-primary/40 hover:text-foreground transition-colors cursor-pointer"
-                    title="Share on X / Twitter"
+                    className="inline-flex items-center rounded-full bg-card px-3 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:text-foreground cursor-pointer"
+                    title="Share on X"
                   >
-                    <span>X</span>
+                    X
                   </button>
                   <button
                     type="button"
                     onClick={shareOnLinkedIn}
-                    className="inline-flex items-center justify-center rounded-full border border-border/70 bg-background/70 px-2.5 py-1 text-[11px] font-medium text-muted-foreground hover:border-primary/40 hover:text-foreground transition-colors cursor-pointer"
+                    className="inline-flex items-center rounded-full bg-card px-3 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:text-foreground cursor-pointer"
                     title="Share on LinkedIn"
                   >
-                    <span>LinkedIn</span>
+                    LinkedIn
                   </button>
                 </div>
               </div>
             </div>
 
             {a.image && (
-              <figure className="overflow-hidden rounded-2xl border border-border/80 bg-muted/20 shadow-sm aspect-[16/9]">
+              <figure className="aspect-[16/9] overflow-hidden rounded-2xl border border-border/55 bg-card">
                 <img
                   src={getOptimizedImageUrl(a.image, 1200, 84)}
                   srcSet={getSanitySrcSet(a.image)}
@@ -496,25 +486,23 @@ function ArticlePage() {
 
           {/* Mobile / Tablet Collapsible Table of Contents */}
           {tocItems.length > 0 && (
-            <div className="lg:hidden mt-6 rounded-2xl border border-border/70 bg-card/40 overflow-hidden">
+            <div className="mt-6 overflow-hidden rounded-2xl border border-border/55 bg-card lg:hidden">
               <button
                 type="button"
                 onClick={() => setMobileTocOpen((prev) => !prev)}
                 aria-expanded={mobileTocOpen}
-                className="flex w-full items-center justify-between px-4 py-3 text-left text-xs font-mono uppercase tracking-wider text-foreground cursor-pointer"
+                className="flex w-full items-center justify-between px-4 py-3 text-left text-xs font-medium text-foreground cursor-pointer"
               >
-                <span className="flex items-center gap-2">
-                  <ListTree className="size-3.5 text-primary" />
-                  <span>On This Page ({tocItems.length})</span>
-                </span>
+                <span>{writingUiCopy.article.tocHeading}</span>
                 <ChevronDown
                   className={`size-4 text-muted-foreground transition-transform duration-200 ${
                     mobileTocOpen ? "rotate-180" : ""
                   }`}
+                  aria-hidden="true"
                 />
               </button>
               {mobileTocOpen && (
-                <nav className="border-t border-border/50 px-3 py-2 space-y-0.5">
+                <nav className="space-y-0.5 px-3 pb-3">
                   {tocItems.map((item) => {
                     const isActive = activeSectionId === item.id;
                     return (
@@ -525,16 +513,13 @@ function ArticlePage() {
                           e.preventDefault();
                           scrollToSection(item.id);
                         }}
-                        className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-sans transition-colors ${
+                        className={`block rounded-xl px-3 py-2 text-sm transition-colors ${
                           isActive
-                            ? "bg-primary/10 text-foreground font-semibold"
+                            ? "bg-background/80 font-medium text-foreground"
                             : "text-muted-foreground hover:text-foreground"
                         }`}
                       >
-                        <span className="font-mono text-[11px] text-primary/80 w-5 shrink-0">
-                          {item.number ?? "★"}
-                        </span>
-                        <span className="leading-snug">{item.label}</span>
+                        {item.label}
                       </a>
                     );
                   })}
@@ -544,27 +529,19 @@ function ArticlePage() {
           )}
         </header>
 
-        {/* 2-Column Magazine Layout: Left Sticky Rail + Wide Reading Body */}
-        <div className="mt-10 sm:mt-12 grid grid-cols-1 lg:grid-cols-[17.5rem_minmax(0,1fr)] xl:grid-cols-[19rem_minmax(0,1fr)] gap-12 xl:gap-16 items-start">
-          {/* ================= LEFT STICKY RAIL (ToC, Case Study & AI Assistant) ================= */}
-          <aside className="hidden lg:flex lg:flex-col sticky top-24 max-h-[calc(100vh-7.5rem)] overflow-y-auto pr-1 space-y-5">
-            {/* Table of Contents with Live Scroll-Spy Active Indicator */}
+        {/* 2-Column Magazine Layout */}
+        <div className="mt-10 grid grid-cols-1 items-start gap-12 sm:mt-12 lg:grid-cols-[17.5rem_minmax(0,1fr)] xl:grid-cols-[19rem_minmax(0,1fr)] xl:gap-16">
+          {/* Left Sticky Rail */}
+          <aside className="sticky top-24 hidden max-h-[calc(100vh-7.5rem)] flex-col space-y-5 overflow-y-auto pr-1 lg:flex">
             {tocItems.length > 0 && (
-              <div className="rounded-2xl border border-border/70 bg-card/35 p-4">
-                <div className="flex items-center justify-between mb-3.5 pb-2.5 border-b border-border/50">
-                  <p className="flex items-center gap-1.5 font-mono font-semibold uppercase tracking-[0.14em] text-foreground/85 text-[10px]">
-                    <ListTree className="size-3.5 text-primary" />
-                    <span>On This Page</span>
-                  </p>
-                  <span className="rounded-full bg-primary/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-primary tabular-nums">
-                    {String(activeIndex + 1).padStart(2, "0")} / {String(tocItems.length).padStart(2, "0")}
-                  </span>
-                </div>
+              <div className="rounded-2xl border border-border/55 bg-card p-4">
+                <p className="mb-3 text-xs font-medium text-foreground">
+                  {writingUiCopy.article.tocHeading}
+                </p>
 
                 <nav aria-label="Table of contents" className="relative">
-                  {/* Continuous vertical progress rail */}
                   <div
-                    className="pointer-events-none absolute left-[3px] top-1.5 bottom-1.5 w-[2px] rounded-full bg-border/60"
+                    className="pointer-events-none absolute bottom-1.5 left-[3px] top-1.5 w-px bg-border/60"
                     aria-hidden="true"
                   />
 
@@ -574,14 +551,7 @@ function ArticlePage() {
                       const isPassed = idx < activeIndex;
 
                       return (
-                        <li
-                          key={item.id}
-                          className={
-                            item.isSpecial
-                              ? "relative mt-2 pt-2 border-t border-border/50"
-                              : "relative"
-                          }
-                        >
+                        <li key={item.id} className="relative">
                           <a
                             href={`#${item.id}`}
                             aria-current={isActive ? "location" : undefined}
@@ -589,57 +559,23 @@ function ArticlePage() {
                               e.preventDefault();
                               scrollToSection(item.id);
                             }}
-                            className={`group relative flex items-start gap-2.5 rounded-r-xl pl-4 pr-2.5 py-2 transition-all duration-200 ${
+                            className={`relative block rounded-r-xl py-2 pl-4 pr-2.5 text-[13px] leading-[1.35] transition-colors ${
                               isActive
-                                ? "bg-primary/[0.09] text-foreground"
-                                : "text-muted-foreground hover:bg-muted/40 hover:text-foreground"
+                                ? "bg-background/70 font-medium text-foreground"
+                                : isPassed
+                                  ? "text-foreground/70 hover:text-foreground"
+                                  : "text-muted-foreground hover:text-foreground"
                             }`}
                           >
-                            {isActive ? (
+                            {isActive && (
                               <motion.span
                                 layoutId="toc-active-indicator"
                                 transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                                className="absolute left-[2px] top-1.5 bottom-1.5 w-[3.5px] rounded-full bg-primary shadow-[0_0_8px_rgba(37,99,235,0.35)]"
+                                className="absolute bottom-1.5 left-[2px] top-1.5 w-[2.5px] rounded-full bg-primary"
                                 aria-hidden="true"
                               />
-                            ) : isPassed ? (
-                              <span
-                                className="absolute left-[3px] top-1.5 bottom-1.5 w-[2px] rounded-full bg-primary/35"
-                                aria-hidden="true"
-                              />
-                            ) : null}
-
-                            {item.isSpecial ? (
-                              <ListChecks
-                                className={`size-3.5 shrink-0 mt-0.5 transition-colors ${
-                                  isActive ? "text-primary" : "text-primary/60 group-hover:text-primary"
-                                }`}
-                              />
-                            ) : (
-                              <span
-                                className={`font-mono text-[10px] shrink-0 mt-[3px] tabular-nums transition-colors ${
-                                  isActive
-                                    ? "text-primary font-bold"
-                                    : isPassed
-                                      ? "text-primary/55 font-medium"
-                                      : "text-muted-foreground/55 group-hover:text-primary/70"
-                                }`}
-                              >
-                                {item.number}
-                              </span>
                             )}
-
-                            <span
-                              className={`font-sans text-[12.5px] leading-[1.35] line-clamp-2 transition-colors ${
-                                isActive
-                                  ? "font-semibold text-foreground"
-                                  : isPassed
-                                    ? "font-normal text-foreground/70 group-hover:text-foreground"
-                                    : "font-normal text-muted-foreground group-hover:text-foreground"
-                              }`}
-                            >
-                              {item.label}
-                            </span>
+                            <span className="line-clamp-2">{item.label}</span>
                           </a>
                         </li>
                       );
@@ -651,66 +587,58 @@ function ArticlePage() {
 
             {/* Connected Production Case Study */}
             {relatedProject ? (
-              <div className="rounded-2xl border border-border/80 bg-card/40 p-4 space-y-3">
-                <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-widest text-primary font-semibold">
-                  <Layers className="size-3" />
-                  <span>Production Case Study</span>
-                </div>
-                <div className="overflow-hidden rounded-xl border border-border/60 aspect-[16/10] bg-muted/20">
+              <div className="space-y-3 rounded-2xl border border-border/55 bg-card p-4">
+                <p className="text-xs font-medium text-primary">
+                  {writingUiCopy.article.relatedCaseStudyHeading}
+                </p>
+                <div className="aspect-[16/10] overflow-hidden rounded-xl bg-background/50">
                   <ProjectVisual project={relatedProject} eager={false} className="border-0" />
                 </div>
                 <div>
-                  <div className="flex items-center justify-between text-[11px] font-mono text-muted-foreground">
+                  <div className="flex items-center justify-between text-[11px] text-muted-foreground">
                     <span>{relatedProject.category}</span>
                     {relatedProject.metric && (
-                      <span className="text-primary font-bold">{relatedProject.metric.value}</span>
+                      <span className="font-mono text-primary">{relatedProject.metric.value}</span>
                     )}
                   </div>
-                  <h3 className="font-display text-lg font-medium text-foreground mt-1 leading-snug">
+                  <h3 className="mt-1 font-display text-lg font-normal leading-snug text-foreground">
                     {relatedProject.title}
                   </h3>
-                  <p className="text-xs text-muted-foreground mt-1 line-clamp-2 leading-relaxed">
+                  <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
                     {relatedProject.summary}
                   </p>
                 </div>
                 <Link
                   to="/work/$slug"
                   params={{ slug: relatedProject.slug }}
-                  className="inline-flex w-full items-center justify-center gap-1 rounded-lg border border-border/70 bg-background/80 py-2 text-xs font-medium text-foreground hover:bg-muted transition-colors"
+                  className="inline-flex w-full items-center justify-center rounded-xl bg-background/80 py-2 text-xs font-medium text-foreground transition-colors hover:bg-foreground hover:text-background"
                 >
-                  <span>Explore Case Study</span>
-                  <ArrowRight className="size-3" />
+                  {writingUiCopy.article.relatedCaseStudyCta}
                 </Link>
               </div>
             ) : null}
 
             {/* AI Assistant Probe Card */}
-            <div className="rounded-2xl border border-primary/20 bg-primary/[0.03] p-4 space-y-3">
-              <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-widest text-primary font-semibold">
-                <MessageSquare className="size-3" />
-                <span>Ask the assistant</span>
-              </div>
-              <p className="text-xs text-foreground/80 leading-relaxed">
-                Have questions about this essay? Ask the assistant about Sule's specific engineering trade-offs.
+            <div className="space-y-3 rounded-2xl border border-border/55 bg-card p-4">
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                {writingUiCopy.article.assistantPrompt}
               </p>
               <Link
                 to="/ask"
                 rel="nofollow"
                 search={{ q: `What are Sule Malik's architectural principles in "${a.title}"?` }}
-                className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-primary/10 border border-primary/25 py-2 text-xs font-mono font-medium text-primary hover:bg-primary/20 transition-colors"
+                className="inline-flex w-full items-center justify-center rounded-xl bg-background/80 py-2 text-xs font-medium text-foreground transition-colors hover:bg-foreground hover:text-background"
               >
-                <Bot className="size-3.5" />
-                <span>Ask the assistant</span>
+                {writingUiCopy.article.assistantCta}
               </Link>
             </div>
           </aside>
 
-          {/* ================= PRIMARY READING COLUMN ================= */}
-          <article className="min-w-0 w-full">
-            {/* Distinct Editorial Introduction (when body introduces structured sections) */}
+          {/* Primary Reading Column */}
+          <article className="w-full min-w-0">
             {hasDistinctIntro && (
-              <section id="introduction" className="scroll-mt-28">
-                <div className="space-y-5 text-[17px] sm:text-[18.5px] leading-[1.86] text-foreground/88 font-sans">
+              <section id="introduction" className="scroll-mt-28 pb-12">
+                <div className="space-y-5 font-sans text-[17px] leading-[1.86] text-foreground/88 sm:text-[18.5px]">
                   {introParagraphs.map((p, idx) => (
                     <p
                       key={idx}
@@ -724,32 +652,26 @@ function ArticlePage() {
                     </p>
                   ))}
                 </div>
-                <div className="my-12 flex items-center justify-center gap-3 text-muted-foreground/40" aria-hidden="true">
-                  <span className="h-px w-12 bg-border/80" />
-                  <span className="font-mono text-xs tracking-[0.4em]">···</span>
-                  <span className="h-px w-12 bg-border/80" />
-                </div>
               </section>
             )}
 
-            {/* Structured Sections or Fallback Paragraphs */}
             {normalizedSections.length > 0 ? (
               <div className="space-y-16">
                 {normalizedSections.map((sec, secIdx) => (
                   <section key={sec.id} id={sec.id} className="scroll-mt-28 space-y-6">
-                    <div className="border-b border-border/50 pb-4">
-                      <h2 className="mt-1.5 font-display text-2xl sm:text-[2.1rem] font-medium tracking-tight text-foreground leading-[1.18]">
+                    <div className="border-b border-border/55 pb-4">
+                      <h2 className="font-display text-2xl font-normal leading-[1.18] tracking-tight text-foreground sm:text-[2.1rem]">
                         {sec.title}
                       </h2>
                     </div>
 
-                    <div className="space-y-5 text-[17px] sm:text-[18.5px] leading-[1.86] text-foreground/88 font-sans">
+                    <div className="space-y-5 font-sans text-[17px] leading-[1.86] text-foreground/88 sm:text-[18.5px]">
                       {parseArticleBlocks(sec.paragraphs).map((block, blockIdx) => {
                         if (block.type === "subheading") {
                           return (
                             <h3
                               key={blockIdx}
-                              className="pt-3 font-display text-xl sm:text-[1.45rem] font-medium tracking-tight text-foreground leading-snug"
+                              className="pt-3 font-display text-xl font-normal leading-snug tracking-tight text-foreground sm:text-[1.45rem]"
                             >
                               {renderInlineText(block.text)}
                             </h3>
@@ -759,9 +681,9 @@ function ArticlePage() {
                           return (
                             <figure
                               key={blockIdx}
-                              className="my-8 overflow-hidden rounded-2xl border border-border/75 bg-card/30 shadow-xs"
+                              className="my-8 overflow-hidden rounded-2xl border border-border/55 bg-card"
                             >
-                              <div className="aspect-[16/9] w-full overflow-hidden bg-muted/20">
+                              <div className="aspect-[16/9] w-full overflow-hidden bg-background/50">
                                 <img
                                   src={getOptimizedImageUrl(block.src, 1400, 84)}
                                   srcSet={getSanitySrcSet(block.src)}
@@ -773,7 +695,7 @@ function ArticlePage() {
                                 />
                               </div>
                               {block.caption ? (
-                                <figcaption className="border-t border-border/50 px-4 py-3 text-xs font-sans text-muted-foreground leading-relaxed">
+                                <figcaption className="px-4 py-3 font-sans text-xs leading-relaxed text-muted-foreground">
                                   {block.caption}
                                 </figcaption>
                               ) : null}
@@ -784,7 +706,7 @@ function ArticlePage() {
                           return (
                             <ul
                               key={blockIdx}
-                              className="my-4 space-y-2.5 pl-5 list-disc marker:text-primary/70"
+                              className="my-4 list-disc space-y-2.5 pl-5 marker:text-primary/70"
                             >
                               {block.items.map((item, i) => (
                                 <li key={i} className="pl-1 leading-[1.78]">
@@ -798,7 +720,7 @@ function ArticlePage() {
                           return (
                             <ol
                               key={blockIdx}
-                              className="my-4 space-y-2.5 pl-5 list-decimal marker:font-mono marker:text-xs marker:font-semibold marker:text-primary"
+                              className="my-4 list-decimal space-y-2.5 pl-5 marker:font-mono marker:text-xs marker:font-semibold marker:text-primary"
                             >
                               {block.items.map((item, i) => (
                                 <li key={i} className="pl-1 leading-[1.78]">
@@ -823,14 +745,13 @@ function ArticlePage() {
                       })}
                     </div>
 
-                    {/* Section Callout Box */}
+                    {/* Section Callout */}
                     {sec.callout && sec.callout.text && (
-                      <aside className="my-7 rounded-2xl border border-primary/20 bg-primary/[0.04] p-5 sm:p-6">
-                        <div className="flex items-center gap-2 text-primary font-mono text-[11px] uppercase tracking-[0.15em] font-semibold mb-2.5">
-                          <span className="size-1.5 rounded-full bg-primary shrink-0" />
-                          <span>{sec.callout.label || "Key Insight"}</span>
-                        </div>
-                        <p className="text-[15px] sm:text-base text-foreground/90 leading-relaxed font-sans">
+                      <aside className="my-7 rounded-2xl border border-border/55 bg-card p-5 sm:p-6">
+                        <p className="mb-2 text-xs font-medium text-primary">
+                          {sec.callout.label || "Key insight"}
+                        </p>
+                        <p className="font-sans text-[15px] leading-relaxed text-foreground/90 sm:text-base">
                           {renderInlineText(sec.callout.text)}
                         </p>
                       </aside>
@@ -838,13 +759,12 @@ function ArticlePage() {
 
                     {/* Section Pull Quote */}
                     {sec.quote && (
-                      <blockquote className="my-8 rounded-2xl border border-border/70 bg-card/40 p-6 sm:p-7 shadow-xs">
-                        <Quote className="size-5 text-primary/45 mb-2.5" />
-                        <p className="font-display text-xl sm:text-[1.4rem] text-foreground italic leading-[1.4]">
+                      <blockquote className="my-8 rounded-2xl border border-border/55 bg-card p-6 sm:p-7">
+                        <p className="font-display text-xl italic leading-[1.4] text-foreground sm:text-[1.4rem]">
                           “{cleanQuote(sec.quote)}”
                         </p>
-                        <cite className="mt-3.5 block text-xs font-mono text-muted-foreground not-italic">
-                          — {a.author?.name || "Sule Malik"}, Engineering Note
+                        <cite className="mt-3.5 block font-mono text-xs not-italic text-muted-foreground">
+                          {a.author?.name || "Sule Malik"}
                         </cite>
                       </blockquote>
                     )}
@@ -852,8 +772,7 @@ function ArticlePage() {
                 ))}
               </div>
             ) : (
-              /* Fallback for articles with flat body paragraphs */
-              <div className="space-y-6 text-[17px] sm:text-[18.5px] leading-[1.86] text-foreground/88 font-sans">
+              <div className="space-y-6 font-sans text-[17px] leading-[1.86] text-foreground/88 sm:text-[18.5px]">
                 {introParagraphs.map((p, idx) => (
                   <p
                     key={idx}
@@ -869,21 +788,18 @@ function ArticlePage() {
               </div>
             )}
 
-            {/* Key Takeaways Section */}
+            {/* Key Takeaways */}
             {a.takeaways && a.takeaways.length > 0 && (
-              <section id="key-takeaways" className="scroll-mt-28 mt-16 rounded-3xl border border-primary/30 bg-primary/[0.03] p-7 sm:p-9 shadow-sm">
-                <div className="flex items-center gap-2 text-primary text-xs font-mono uppercase tracking-widest font-semibold mb-5">
-                  <ListChecks className="size-4" />
-                  <span>Executive Takeaways & Heuristics</span>
-                </div>
-                <ul className="space-y-4">
+              <section
+                id="key-takeaways"
+                className="mt-16 scroll-mt-28 rounded-3xl border border-border/55 bg-card p-7 sm:p-9"
+              >
+                <h2 className="text-sm font-medium text-primary">
+                  {writingUiCopy.article.takeawaysHeading}
+                </h2>
+                <ul className="mt-5 list-disc space-y-3 pl-5 text-base leading-relaxed text-foreground/90 marker:text-primary/70 sm:text-lg">
                   {a.takeaways.map((item, i) => (
-                    <li key={i} className="flex gap-3 text-base sm:text-lg text-foreground/90 items-start">
-                      <span className="font-mono text-primary font-bold text-sm shrink-0 pt-0.5">
-                        ✓
-                      </span>
-                      <span className="leading-relaxed">{item}</span>
-                    </li>
+                    <li key={i}>{item}</li>
                   ))}
                 </ul>
               </section>
@@ -891,56 +807,51 @@ function ArticlePage() {
 
             {/* Tags */}
             {a.tags && a.tags.length > 0 && (
-              <div className="mt-10 flex flex-wrap items-center gap-2 pt-6 border-t border-border/60">
-                <span className="text-xs font-mono text-muted-foreground mr-1">Filed under:</span>
+              <div className="mt-10 flex flex-wrap items-center gap-2 pt-4">
+                <span className="mr-1 text-xs text-muted-foreground">
+                  {writingUiCopy.article.tagsLabel}
+                </span>
                 {a.tags.map((t) => (
                   <span
                     key={t}
-                    className="inline-flex items-center gap-1 rounded-md border border-border/60 bg-muted/30 px-2.5 py-1 text-xs font-mono text-muted-foreground"
+                    className="rounded-full bg-card px-3 py-1 font-mono text-xs text-muted-foreground"
                   >
-                    <Tag className="size-3" />
                     {t}
                   </span>
                 ))}
               </div>
             )}
 
-            {/* Responsive Production Case Study Conversion Card (Mobile / Tablet) */}
+            {/* Mobile / Tablet Related Case Study */}
             {relatedProject ? (
-              <div className="lg:hidden mt-12 rounded-2xl border border-border/80 bg-card/40 p-5 sm:p-6 space-y-4">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-widest text-primary font-semibold">
-                    <Layers className="size-3.5" />
-                    <span>Production Case Study</span>
-                  </div>
+              <div className="mt-12 space-y-4 rounded-3xl border border-border/55 bg-card p-5 sm:p-6 lg:hidden">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="font-medium text-primary">
+                    {writingUiCopy.article.relatedCaseStudyHeading}
+                  </span>
                   {relatedProject.metric && (
-                    <span className="font-mono text-xs font-bold text-primary">
-                      {relatedProject.metric.value}
-                    </span>
+                    <span className="font-mono text-primary">{relatedProject.metric.value}</span>
                   )}
                 </div>
                 <div className="grid gap-5 sm:grid-cols-[13rem_1fr] sm:items-center">
-                  <div className="overflow-hidden rounded-xl border border-border/60 aspect-[16/10] bg-muted/20">
+                  <div className="aspect-[16/10] overflow-hidden rounded-xl bg-background/50">
                     <ProjectVisual project={relatedProject} eager={false} className="border-0" />
                   </div>
                   <div className="min-w-0 space-y-2.5">
-                    <p className="text-[11px] font-mono text-muted-foreground">
-                      {relatedProject.category}
-                    </p>
-                    <h3 className="font-display text-xl font-medium text-foreground leading-snug">
+                    <p className="text-xs text-muted-foreground">{relatedProject.category}</p>
+                    <h3 className="font-display text-xl font-normal leading-snug text-foreground">
                       {relatedProject.title}
                     </h3>
-                    <p className="text-sm text-muted-foreground leading-relaxed line-clamp-2">
+                    <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">
                       {relatedProject.summary}
                     </p>
                     <div className="pt-1">
                       <Link
                         to="/work/$slug"
                         params={{ slug: relatedProject.slug }}
-                        className="inline-flex items-center justify-center gap-1.5 rounded-full border border-border bg-background px-4 py-2 text-xs font-medium text-foreground transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground"
+                        className="inline-flex rounded-full bg-background/80 px-4 py-2 text-xs font-medium text-foreground transition-colors hover:bg-foreground hover:text-background"
                       >
-                        <span>Explore Case Study</span>
-                        <ArrowRight className="size-3" />
+                        {writingUiCopy.article.relatedCaseStudyCta}
                       </Link>
                     </div>
                   </div>
@@ -949,27 +860,26 @@ function ArticlePage() {
             ) : null}
 
             {/* Author Bio Box */}
-            <div className="mt-16 rounded-3xl border border-border/80 bg-card/40 p-6 sm:p-8 md:p-9 shadow-xs">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 pb-5 border-b border-border/60">
-                <div className="flex items-center gap-4 sm:gap-5 min-w-0">
+            <div className="mt-16 rounded-3xl border border-border/55 bg-card p-6 sm:p-8">
+              <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
+                <div className="flex min-w-0 items-center gap-4">
                   {a.author?.image && (
                     <img
                       src={getOptimizedImageUrl(a.author.image, 160, 80)}
                       alt={a.author.name}
-                      className="size-14 sm:size-16 rounded-2xl object-cover border border-border/80 shadow-xs shrink-0"
+                      className="size-14 shrink-0 rounded-2xl object-cover"
                       loading="lazy"
                       decoding="async"
                     />
                   )}
                   <div className="min-w-0">
-                    <span className="text-[11px] font-mono uppercase tracking-widest text-primary font-medium">
-                      Written by
-                    </span>
-                    <h3 className="font-display text-xl sm:text-2xl font-medium text-foreground">
+                    <p className="text-xs text-primary">{writingUiCopy.article.writtenBy}</p>
+                    <h3 className="font-display text-xl font-normal text-foreground sm:text-2xl">
                       {a.author?.name || "Sule Malik"}
                     </h3>
-                    <p className="text-xs font-mono text-muted-foreground mt-0.5">
-                      {a.author?.role || "Software Engineer"}{a.author?.location ? ` · ${a.author.location}` : ""}
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      {a.author?.role || site.role}
+                      {a.author?.location ? `, ${a.author.location}` : ""}
                     </p>
                   </div>
                 </div>
@@ -987,15 +897,15 @@ function ArticlePage() {
                       article_title: a.title,
                     })
                   }
-                  className="inline-flex items-center justify-center whitespace-nowrap rounded-full bg-foreground px-5 py-2.5 text-xs font-medium text-background transition-opacity hover:opacity-90 shrink-0 self-start sm:self-center"
+                  className="btn-solid shrink-0 self-start whitespace-nowrap sm:self-center"
                 >
-                  {conversionCopy.articleCta.primaryCta} →
+                  {conversionCopy.articleCta.primaryCta}
                 </Link>
               </div>
 
-              <p className="mt-5 text-sm sm:text-base text-muted-foreground leading-relaxed max-w-2xl">
+              <p className="mt-5 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
                 {a.author?.bio ||
-                  "Product-minded software engineer specializing in React 19, TypeScript, React Native, and high-performance web systems."}
+                  "Product-minded software engineer specializing in React, TypeScript, product analytics, and growth engineering."}
               </p>
             </div>
 
@@ -1006,23 +916,58 @@ function ArticlePage() {
                 articleTitle={a.title}
               />
             </div>
+
+            {/* Previous / Next Essay Navigation */}
+            {(prevArticle || nextArticle) && (
+              <nav
+                aria-label="Adjacent essays"
+                className="mt-12 grid gap-4 sm:grid-cols-2"
+              >
+                {prevArticle ? (
+                  <Link
+                    to="/writing/$slug"
+                    params={{ slug: prevArticle.slug }}
+                    className="group rounded-2xl border border-border/55 bg-card p-5 transition-colors hover:bg-card/80"
+                  >
+                    <span className="text-xs text-muted-foreground">
+                      {writingUiCopy.article.previousLabel}
+                    </span>
+                    <p className="mt-1.5 font-display text-lg text-foreground transition-colors group-hover:text-primary">
+                      {prevArticle.title}
+                    </p>
+                  </Link>
+                ) : (
+                  <div className="hidden sm:block" />
+                )}
+
+                {nextArticle && (
+                  <Link
+                    to="/writing/$slug"
+                    params={{ slug: nextArticle.slug }}
+                    className="group rounded-2xl border border-border/55 bg-card p-5 text-left transition-colors hover:bg-card/80 sm:text-right"
+                  >
+                    <span className="text-xs text-muted-foreground">
+                      {writingUiCopy.article.nextLabel}
+                    </span>
+                    <p className="mt-1.5 font-display text-lg text-foreground transition-colors group-hover:text-primary">
+                      {nextArticle.title}
+                    </p>
+                  </Link>
+                )}
+              </nav>
+            )}
           </article>
         </div>
 
-        {/* Read Next Recommendations Footer */}
+        {/* More Essays */}
         {related.length > 0 && (
-          <footer className="mt-24 border-t border-border/70 pt-14">
-            <div className="flex items-center justify-between mb-8">
-              <div>
-                <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
-                  Continue Reading
-                </span>
-                <h3 className="font-display text-2xl font-normal text-foreground mt-1">
-                  More essays
-                </h3>
-              </div>
-              <Link to="/writing" className="text-xs font-mono text-primary hover:underline">
-                View all essays
+          <footer className="mt-20 pt-10">
+            <div className="mb-8 flex items-baseline justify-between">
+              <h3 className="font-display text-2xl font-normal text-foreground">
+                {writingUiCopy.article.moreEssaysHeading}
+              </h3>
+              <Link to="/writing" className="link-underline text-xs font-medium">
+                {writingUiCopy.article.viewAllLabel}
               </Link>
             </div>
             <div className="grid gap-6 sm:grid-cols-2">
@@ -1031,10 +976,10 @@ function ArticlePage() {
                   key={rel.slug}
                   to="/writing/$slug"
                   params={{ slug: rel.slug }}
-                  className="group block rounded-2xl border border-border/70 bg-card/30 p-6 transition-all hover:bg-card/60 hover:border-border hover:shadow-md"
+                  className="group block rounded-3xl border border-border/55 bg-card p-6 transition-colors hover:bg-card/80"
                 >
                   {rel.image && (
-                    <div className="relative mb-4 overflow-hidden rounded-xl border border-border/60 aspect-[16/9] bg-muted/20">
+                    <div className="mb-4 aspect-[16/9] overflow-hidden rounded-2xl bg-background/50">
                       <img
                         src={getOptimizedImageUrl(rel.image, 600, 75)}
                         srcSet={getSanitySrcSet(rel.image)}
@@ -1046,23 +991,18 @@ function ArticlePage() {
                       />
                     </div>
                   )}
-                  <div className="flex items-center justify-between text-xs font-mono text-muted-foreground mb-3">
-                    <span className="rounded bg-muted/40 px-2 py-0.5 border border-border/40 text-[10px]">
+                  <div className="mb-3 flex items-center justify-between text-xs text-muted-foreground">
+                    <span className="rounded-full bg-background/70 px-2.5 py-0.5 text-[11px]">
                       {rel.topic}
                     </span>
-                    <span>{rel.readingTime} read</span>
+                    <span className="font-mono">{rel.readingTime} read</span>
                   </div>
-                  <h4 className="font-display text-xl font-medium text-foreground group-hover:text-primary transition-colors leading-snug">
+                  <h4 className="font-display text-xl font-normal leading-snug text-foreground transition-colors group-hover:text-primary">
                     {rel.title}
                   </h4>
-                  <p className="mt-2 text-xs text-muted-foreground line-clamp-2 leading-relaxed">
+                  <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
                     {rel.excerpt}
                   </p>
-                  <div className="mt-4">
-                    <span className="inline-flex items-center justify-center rounded-full border border-border bg-background px-3.5 py-1.5 font-sans text-xs font-medium text-foreground transition-colors group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground">
-                      Read essay
-                    </span>
-                  </div>
                 </Link>
               ))}
             </div>
