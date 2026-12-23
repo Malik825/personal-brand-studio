@@ -322,12 +322,10 @@ function SwipeTrack({ projects, alwaysVisible }: { projects: Project[]; alwaysVi
                   surface: "home_stack",
                 })
               }
-              className="group block rounded-3xl bg-card p-2 outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-ring"
+              className="group block overflow-hidden rounded-3xl border border-border/70 bg-card shadow-[0_-10px_24px_-16px_rgba(0,0,0,0.12)] outline-none transition-colors duration-200 hover:border-foreground/25 focus-visible:ring-2 focus-visible:ring-ring dark:border-border/80 dark:shadow-[0_-12px_28px_-14px_rgba(0,0,0,0.55)]"
             >
-              <div className="overflow-hidden rounded-xl">
-                <ProjectVisual project={p} eager={false} className="rounded-xl border-0" />
-              </div>
-              <div className="space-y-2 px-2 pb-2 pt-4">
+              <ProjectVisual project={p} eager={false} className="rounded-none" />
+              <div className="space-y-2 p-5">
                 <p className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
                   <span>{p.category}</span>
                   <span className="font-mono">{p.year}</span>
