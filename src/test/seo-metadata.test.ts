@@ -55,7 +55,7 @@ describe("SEO metadata, social cards, and structured data", () => {
     expect(person?.image).toMatch(/^https:\/\/www\.sulemalik\.com\//);
     expect(person?.jobTitle).toBe("Product-minded Software Engineer");
     expect(person?.sameAs).toEqual([...VERIFIED_PROFILES]);
-    expect(VERIFIED_PROFILES).toContain("https://www.linkedin.com/in/sule-malik-14a8501a9/");
+    expect(VERIFIED_PROFILES).toContain("https://www.linkedin.com/in/sule-malik");
     expect(website?.url).toBe(`${SITE_URL}/`);
   });
 

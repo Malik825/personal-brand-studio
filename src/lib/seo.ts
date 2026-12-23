@@ -12,7 +12,7 @@ export const WEBSITE_ID = `${SITE_URL}/#website`;
 
 export const VERIFIED_PROFILES = [
   PORTFOLIO_URL,
-  "https://www.linkedin.com/in/sule-malik-14a8501a9/",
+  "https://www.linkedin.com/in/sule-malik",
   "https://github.com/malik825",
 ] as const;
 

@@ -25,7 +25,7 @@ export const contactCopy = {
     heading: "Profiles",
     linkedinLabel: "LinkedIn",
     linkedinAction: "Connect",
-    linkedinUrl: "https://www.linkedin.com/in/sule-malik-14a8501a9/",
+    linkedinUrl: "https://www.linkedin.com/in/sule-malik",
     githubLabel: "GitHub",
     githubAction: "GitHub",
     githubUrl: "https://github.com/Malik825",
