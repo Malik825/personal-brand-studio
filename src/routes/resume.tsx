@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowUpRight, Printer } from "lucide-react";
+import { ArrowUpRight, Download, Printer } from "lucide-react";
 import { Page } from "@/components/site/Layout";
 import { getAbout, getExperience, getProjects, getSite } from "@/content";
 import { resumeCopy } from "@/content/resume-now";
@@ -79,13 +79,22 @@ function ResumePage() {
             </Link>
             <span>{resumeCopy.toolbar.note}</span>
           </div>
-          <div className="flex shrink-0 items-center gap-3">
+          <div className="flex flex-wrap shrink-0 items-center gap-2.5">
+            <a
+              href={resumeCopy.toolbar.downloadHref}
+              download="Sule-Malik-CV.pdf"
+              onClick={() => trackEvent("cv_pdf_downloaded", { surface: "resume_page" })}
+              className="btn-solid inline-flex items-center gap-2"
+            >
+              <Download className="size-4" aria-hidden="true" />
+              <span>{resumeCopy.toolbar.downloadLabel}</span>
+            </a>
             <button
               type="button"
               onClick={handlePrint}
-              className="btn-solid inline-flex items-center gap-2 cursor-pointer"
+              className="btn-outline inline-flex items-center gap-2 text-xs cursor-pointer"
             >
-              <Printer className="size-4" aria-hidden="true" />
+              <Printer className="size-3.5" aria-hidden="true" />
               <span>{resumeCopy.toolbar.printLabel}</span>
             </button>
             <Link to="/contact" className="btn-outline text-xs">
@@ -244,7 +253,7 @@ function ResumePage() {
           </section>
 
           {/* Core Capabilities */}
-          <section className="resume-section pt-7 print:pt-4">
+          <section className="resume-section py-7 border-b border-border/55 print:border-neutral-300 print:py-4">
             <h2 className="text-xs font-medium text-primary print:text-neutral-700">
               {resumeCopy.headings.capabilities}
             </h2>
@@ -262,6 +271,61 @@ function ResumePage() {
                 </div>
               ))}
             </div>
+          </section>
+
+          {/* Education */}
+          <section className="resume-section py-7 border-b border-border/55 print:border-neutral-300 print:py-4">
+            <h2 className="text-xs font-medium text-primary print:text-neutral-700">
+              {resumeCopy.headings.education}
+            </h2>
+            <ul className="mt-4 space-y-3 print:mt-2.5">
+              {resumeCopy.education.map((edu) => (
+                <li
+                  key={edu.degree}
+                  className="resume-item grid gap-1 sm:grid-cols-[11rem_1fr] sm:gap-6"
+                >
+                  <p className="font-mono text-xs text-muted-foreground pt-0.5 print:text-[11px] print:text-neutral-600">
+                    {edu.period}
+                  </p>
+                  <div>
+                    <h3 className="text-sm font-semibold text-foreground sm:text-base print:text-xs print:text-neutral-950">
+                      {edu.degree}
+                    </h3>
+                    <p className="text-sm text-muted-foreground print:text-[11px] print:text-neutral-700">
+                      {edu.institution}
+                    </p>
+                    <p className="mt-1 text-xs text-foreground/80 print:text-[10px] print:text-neutral-700">
+                      {edu.coursework}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          {/* Additional */}
+          <section className="resume-section pt-7 print:pt-4">
+            <h2 className="text-xs font-medium text-primary print:text-neutral-700">
+              {resumeCopy.headings.additional}
+            </h2>
+            <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-2 print:mt-2.5 print:gap-3 print:text-[11px]">
+              <div>
+                <dt className="text-xs text-muted-foreground print:text-[10px]">
+                  {resumeCopy.additional.languagesLabel}
+                </dt>
+                <dd className="mt-1 text-foreground/90 print:text-neutral-900">
+                  {resumeCopy.additional.languages}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-muted-foreground print:text-[10px]">
+                  {resumeCopy.additional.activitiesLabel}
+                </dt>
+                <dd className="mt-1 text-foreground/90 print:text-neutral-900">
+                  {resumeCopy.additional.activities}
+                </dd>
+              </div>
+            </dl>
           </section>
         </article>
       </div>

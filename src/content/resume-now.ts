@@ -6,15 +6,34 @@ export const resumeCopy = {
   },
   toolbar: {
     backLabel: "About",
-    printLabel: "Save as PDF",
+    downloadLabel: "Download PDF",
+    downloadHref: "/Sule-Malik-CV.pdf",
+    printLabel: "Print view",
     contactLabel: "Get in touch",
-    note: "Synced directly from live CMS data. Use your browser print dialog to save a clean PDF.",
+    note: "Synced with live CMS data. Download the formatted 2-page PDF or print directly from this page.",
   },
   headings: {
     summary: "Summary",
     experience: "Experience",
     projects: "Selected work",
     capabilities: "Core capabilities",
+    education: "Education",
+    additional: "Additional",
+  },
+  education: [
+    {
+      degree: "Bachelor of Science in Computer Science",
+      institution: "University of Cape Coast, Ghana",
+      period: "08/2019 to 08/2023",
+      coursework: "Data Structures & Algorithms, Database Management Systems, Software Engineering",
+    },
+  ] as const,
+  additional: {
+    languagesLabel: "Languages",
+    languages: "English (Fluent), Kusaal / Twi (Native)",
+    activitiesLabel: "Activities",
+    activities: "Hackathon Participant (University of Cape Coast, 2023), Web Development Mentor",
+    phones: ["+233 25 782 5866", "+233 59 306 5415"] as const,
   },
   labels: {
     website: "sulemalik.com",
