@@ -32,6 +32,31 @@ export const projectType = defineType({
         }),
       ],
     }),
+    defineField({
+      name: "gallery",
+      title: "Case Study Gallery",
+      description: "Additional product screenshots shown on the case study page with lightbox preview.",
+      type: "array",
+      of: [
+        {
+          type: "image",
+          options: { hotspot: true },
+          fields: [
+            defineField({
+              name: "alt",
+              type: "string",
+              title: "Alternative Text",
+              validation: (rule) => rule.required(),
+            }),
+            defineField({
+              name: "caption",
+              type: "string",
+              title: "Caption",
+            }),
+          ],
+        },
+      ],
+    }),
     defineField({ name: "category", title: "Category", type: "string" }),
     defineField({ name: "year", title: "Year", type: "string" }),
     defineField({ name: "role", title: "Role", type: "string" }),

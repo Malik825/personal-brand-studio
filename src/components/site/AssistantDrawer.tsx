@@ -142,7 +142,7 @@ export function AssistantDrawer() {
   return (
     <>
       {/* Floating Trigger Button */}
-      <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40">
+      <div data-print-hide className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 print:hidden">
         <motion.button
           onClick={() =>
             setIsOpen((prev) => {
@@ -196,7 +196,8 @@ export function AssistantDrawer() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.96 }}
             transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed bottom-20 right-4 z-50 flex h-[580px] w-[calc(100vw-2rem)] max-w-[420px] flex-col rounded-2xl border border-border bg-card/95 backdrop-blur-xl shadow-xl sm:right-6"
+            data-print-hide
+            className="fixed bottom-20 right-4 z-50 flex h-[580px] w-[calc(100vw-2rem)] max-w-[420px] flex-col rounded-2xl border border-border bg-card/95 backdrop-blur-xl shadow-xl sm:right-6 print:hidden"
           >
             {/* Header */}
             <div className="flex items-center justify-between border-b border-border/70 px-4 py-3.5">

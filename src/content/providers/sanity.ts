@@ -5,6 +5,7 @@ import type {
   ContentProvider,
   Experience,
   Project,
+  ProjectGalleryItem,
   SiteConfig,
   Testimonial,
 } from "../types";
@@ -167,17 +168,34 @@ export class SanityContentProvider implements ContentProvider {
         githubUrl,
         "updatedAt": _updatedAt,
         "image": image.asset->url,
-        "imageAlt": image.alt
+        "imageAlt": image.alt,
+        "gallery": gallery[]{
+          "url": asset->url,
+          alt,
+          caption
+        }
       }`;
       const data = await this.client.fetch<Project | null>(query, { slug });
       if (data) {
-        const { image, imageAlt, ...fields } = data;
+        const { image, imageAlt, gallery, ...fields } = data;
+        const cleanGallery = Array.isArray(gallery)
+          ? gallery
+              .filter((item): item is ProjectGalleryItem =>
+                Boolean(item && typeof item.url === "string" && item.url.trim()),
+              )
+              .map((item) => ({
+                url: item.url,
+                alt: item.alt || `${data.title} screenshot`,
+                ...(item.caption ? { caption: item.caption } : {}),
+              }))
+          : [];
         return {
           ...fields,
           stack: Array.isArray(data.stack) ? data.stack : [],
           approach: Array.isArray(data.approach) ? data.approach : [],
           ...(image ? { image } : {}),
           ...(imageAlt ? { imageAlt } : {}),
+          ...(cleanGallery.length > 0 ? { gallery: cleanGallery } : {}),
         };
       }
       return undefined;

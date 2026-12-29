@@ -14,7 +14,10 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as LlmsFullDottxtRouteImport } from './routes/llms-full[.]txt'
 import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
+import { Route as NowRouteImport } from './routes/now'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as ResumeRouteImport } from './routes/resume'
+import { Route as RssDotxmlRouteImport } from './routes/rss[.]xml'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
@@ -58,9 +61,24 @@ const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
   path: '/llms.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NowRoute = NowRouteImport.update({
+  id: '/now',
+  path: '/now',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResumeRoute = ResumeRouteImport.update({
+  id: '/resume',
+  path: '/resume',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RssDotxmlRoute = RssDotxmlRouteImport.update({
+  id: '/rss.xml',
+  path: '/rss.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SearchRoute = SearchRouteImport.update({
@@ -156,7 +174,10 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/llms-full.txt': typeof LlmsFullDottxtRoute
   '/llms.txt': typeof LlmsDottxtRoute
+  '/now': typeof NowRoute
   '/privacy': typeof PrivacyRoute
+  '/resume': typeof ResumeRoute
+  '/rss.xml': typeof RssDotxmlRoute
   '/search': typeof SearchRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
@@ -181,7 +202,10 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/llms-full.txt': typeof LlmsFullDottxtRoute
   '/llms.txt': typeof LlmsDottxtRoute
+  '/now': typeof NowRoute
   '/privacy': typeof PrivacyRoute
+  '/resume': typeof ResumeRoute
+  '/rss.xml': typeof RssDotxmlRoute
   '/search': typeof SearchRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
@@ -205,7 +229,10 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/llms-full.txt': typeof LlmsFullDottxtRoute
   '/llms.txt': typeof LlmsDottxtRoute
+  '/now': typeof NowRoute
   '/privacy': typeof PrivacyRoute
+  '/resume': typeof ResumeRoute
+  '/rss.xml': typeof RssDotxmlRoute
   '/search': typeof SearchRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
@@ -232,7 +259,10 @@ export interface FileRouteTypes {
     | '/contact'
     | '/llms-full.txt'
     | '/llms.txt'
+    | '/now'
     | '/privacy'
+    | '/resume'
+    | '/rss.xml'
     | '/search'
     | '/sitemap.xml'
     | '/terms'
@@ -257,7 +287,10 @@ export interface FileRouteTypes {
     | '/contact'
     | '/llms-full.txt'
     | '/llms.txt'
+    | '/now'
     | '/privacy'
+    | '/resume'
+    | '/rss.xml'
     | '/search'
     | '/sitemap.xml'
     | '/terms'
@@ -280,7 +313,10 @@ export interface FileRouteTypes {
     | '/contact'
     | '/llms-full.txt'
     | '/llms.txt'
+    | '/now'
     | '/privacy'
+    | '/resume'
+    | '/rss.xml'
     | '/search'
     | '/sitemap.xml'
     | '/terms'
@@ -306,7 +342,10 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   LlmsFullDottxtRoute: typeof LlmsFullDottxtRoute
   LlmsDottxtRoute: typeof LlmsDottxtRoute
+  NowRoute: typeof NowRoute
   PrivacyRoute: typeof PrivacyRoute
+  ResumeRoute: typeof ResumeRoute
+  RssDotxmlRoute: typeof RssDotxmlRoute
   SearchRoute: typeof SearchRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
@@ -359,11 +398,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LlmsDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/now': {
+      id: '/now'
+      path: '/now'
+      fullPath: '/now'
+      preLoaderRoute: typeof NowRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/privacy': {
       id: '/privacy'
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/resume': {
+      id: '/resume'
+      path: '/resume'
+      fullPath: '/resume'
+      preLoaderRoute: typeof ResumeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rss.xml': {
+      id: '/rss.xml'
+      path: '/rss.xml'
+      fullPath: '/rss.xml'
+      preLoaderRoute: typeof RssDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/search': {
@@ -519,7 +579,10 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   LlmsFullDottxtRoute: LlmsFullDottxtRoute,
   LlmsDottxtRoute: LlmsDottxtRoute,
+  NowRoute: NowRoute,
   PrivacyRoute: PrivacyRoute,
+  ResumeRoute: ResumeRoute,
+  RssDotxmlRoute: RssDotxmlRoute,
   SearchRoute: SearchRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,

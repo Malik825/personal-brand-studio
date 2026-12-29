@@ -15,7 +15,8 @@ import { getTechIcon } from "@/components/icons/TechIcons";
 import { ProjectScopeWidget } from "@/components/site/ProjectScopeWidget";
 import { CraftLensShowcase } from "@/components/site/CraftLensShowcase";
 import { LiveLocalTime } from "@/components/site/LiveLocalTime";
-import { homePortraits, siteProofCopy } from "@/content/craft";
+import { homeHeroCopy, homePortraits, siteProofCopy } from "@/content/craft";
+import { trackEvent } from "@/lib/analytics/posthog";
 import { openSiteProof } from "@/lib/site-proof";
 import { BRAND_DESCRIPTION, buildPageMeta } from "@/lib/seo";
 
@@ -117,26 +118,27 @@ function Home() {
               aria-hidden="true"
             />
             <figcaption className="relative z-10 text-white">
-              <p className="text-xs font-medium text-white/80">{site.role}</p>
+              <p className="text-xs font-medium text-white/85">{homeHeroCopy.eyebrow}</p>
               <h1 className="mt-3 font-display text-3xl leading-[1.12] tracking-tight text-white sm:text-4xl">
-                I build digital products with engineering precision and product{" "}
-                <em className="italic">thinking.</em>
+                {homeHeroCopy.mobileHeadlineLead}
+                <em className="italic">{homeHeroCopy.headlineAccent}</em>
               </h1>
               <p className="mt-4 max-w-md text-sm leading-relaxed text-white/85 sm:text-base">
-                I&apos;m Sule Malik, a product-minded software engineer working across frontend engineering, product analytics and growth. I build reliable digital products, understand how people use them, and improve the systems that help businesses grow.
+                {homeHeroCopy.subheadline}
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 <Link
                   to="/work"
                   className="btn-solid bg-white text-black hover:bg-white/90"
                 >
-                  View my work
+                  {homeHeroCopy.primaryCta}
                 </Link>
                 <Link
-                  to="/contact"
-                  className="rounded-full bg-black/40 px-4 py-2 text-xs font-medium text-white/95 backdrop-blur-sm transition-colors hover:bg-black/60"
+                  to="/resume"
+                  onClick={() => trackEvent("hero_resume_clicked", { surface: "mobile_hero" })}
+                  className="rounded-full bg-black/45 px-4 py-2 text-xs font-medium text-white/95 backdrop-blur-sm transition-colors hover:bg-black/65"
                 >
-                  Open to opportunities
+                  {homeHeroCopy.secondaryCta}
                 </Link>
               </div>
               <button
@@ -159,30 +161,22 @@ function Home() {
               transition={{ duration: 0.55, delay: 0.08, ease: cinematicEase }}
               className="text-sm font-medium text-primary"
             >
-              {site.role}
+              {homeHeroCopy.eyebrow}
             </motion.p>
 
             <h1 className="mt-5 font-display text-3xl leading-[1.12] tracking-tight text-foreground sm:text-4xl sm:leading-[1.08] md:text-5xl lg:text-[2.85rem] xl:text-[3.4rem]">
-              <span className="block overflow-hidden">
-                <motion.span
-                  className="block"
-                  initial={shouldReduceMotion ? false : { y: "110%", opacity: 0 }}
-                  animate={{ y: "0%", opacity: 1 }}
-                  transition={{ duration: 0.75, delay: 0.16, ease: cinematicEase }}
-                >
-                  I build digital products
-                </motion.span>
-              </span>
-              <span className="block overflow-hidden">
-                <motion.span
-                  className="block"
-                  initial={shouldReduceMotion ? false : { y: "110%", opacity: 0 }}
-                  animate={{ y: "0%", opacity: 1 }}
-                  transition={{ duration: 0.75, delay: 0.26, ease: cinematicEase }}
-                >
-                  with engineering precision
-                </motion.span>
-              </span>
+              {homeHeroCopy.headlineLines.map((line, i) => (
+                <span key={line} className="block overflow-hidden">
+                  <motion.span
+                    className="block"
+                    initial={shouldReduceMotion ? false : { y: "110%", opacity: 0 }}
+                    animate={{ y: "0%", opacity: 1 }}
+                    transition={{ duration: 0.75, delay: 0.16 + i * 0.1, ease: cinematicEase }}
+                  >
+                    {line}
+                  </motion.span>
+                </span>
+              ))}
               <span className="block overflow-hidden">
                 <motion.span
                   className="block"
@@ -190,7 +184,7 @@ function Home() {
                   animate={{ y: "0%", opacity: 1 }}
                   transition={{ duration: 0.75, delay: 0.36, ease: cinematicEase }}
                 >
-                  and product <em className="italic text-primary">thinking.</em>
+                  <em className="italic text-primary">{homeHeroCopy.headlineAccent}</em>
                 </motion.span>
               </span>
             </h1>
@@ -201,7 +195,7 @@ function Home() {
               transition={{ duration: 0.65, delay: 0.48, ease: cinematicEase }}
               className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground"
             >
-              I&apos;m Sule Malik, a product-minded software engineer working across frontend engineering, product analytics and growth. I build reliable digital products, understand how people use them, and improve the systems that help businesses grow.
+              {homeHeroCopy.subheadline}
             </motion.p>
 
             <motion.ul
@@ -229,10 +223,14 @@ function Home() {
               className="mt-9 flex flex-wrap items-center gap-3"
             >
               <Link to="/work" className="btn-solid">
-                View my work
+                {homeHeroCopy.primaryCta}
               </Link>
-              <Link to="/contact" className="btn-outline">
-                Let&apos;s work together
+              <Link
+                to="/resume"
+                onClick={() => trackEvent("hero_resume_clicked", { surface: "desktop_hero" })}
+                className="btn-outline"
+              >
+                {homeHeroCopy.secondaryCta}
               </Link>
             </motion.div>
 
@@ -280,6 +278,31 @@ function Home() {
             </motion.figcaption>
           </motion.figure>
         </div>
+
+        {/* Quiet 3-Stat Proof Bar (verified, policy-safe) */}
+        <motion.dl
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55, delay: 0.72, ease: cinematicEase }}
+          className="mt-10 grid grid-cols-1 gap-6 border-t border-border/55 pt-8 sm:grid-cols-3 sm:gap-8 lg:mt-14"
+        >
+          {homeHeroCopy.proofBar.map((stat) => {
+            const displayValue =
+              stat.value === "dynamic_project_count"
+                ? String(projects.length || 11)
+                : stat.value;
+            return (
+              <div key={stat.label} className="flex flex-col-reverse gap-1">
+                <dt className="max-w-xs text-sm leading-relaxed text-muted-foreground">
+                  {stat.label}
+                </dt>
+                <dd className="font-display text-3xl font-normal tracking-tight text-foreground sm:text-[2.15rem]">
+                  {displayValue}
+                </dd>
+              </div>
+            );
+          })}
+        </motion.dl>
       </section>
 
       {/* ================= SELECTED WORK SHOWCASE ================= */}

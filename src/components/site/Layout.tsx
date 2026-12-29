@@ -5,6 +5,7 @@ import { ArrowUpRight, Search } from "lucide-react";
 import { site } from "@/content";
 import { conversionCopy, directChannels } from "@/content/conversion";
 import { footerCopy, siteProofCopy } from "@/content/craft";
+import { featureUiCopy } from "@/content/resume-now";
 import { openSiteProof, SITE_PROOF_EVENT } from "@/lib/site-proof";
 import { trackEvent } from "@/lib/analytics/posthog";
 import { cn } from "@/lib/utils";
@@ -229,6 +230,22 @@ export function Footer() {
               ))}
               <li>
                 <Link
+                  to="/resume"
+                  className="text-foreground/80 transition-colors duration-200 hover:text-primary"
+                >
+                  {featureUiCopy.footerLinks.resume}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/now"
+                  className="text-foreground/80 transition-colors duration-200 hover:text-primary"
+                >
+                  {featureUiCopy.footerLinks.now}
+                </Link>
+              </li>
+              <li>
+                <Link
                   to="/search"
                   className="text-foreground/80 transition-colors duration-200 hover:text-primary"
                 >
@@ -318,6 +335,14 @@ export function Footer() {
                 >
                   {siteProofCopy.triggerLabel}
                 </button>
+              </li>
+              <li>
+                <a
+                  href="/rss.xml"
+                  className="text-foreground/80 transition-colors duration-200 hover:text-primary"
+                >
+                  {featureUiCopy.footerLinks.rss}
+                </a>
               </li>
               <li>
                 <Link

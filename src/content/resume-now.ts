@@ -1,0 +1,130 @@
+export const resumeCopy = {
+  seo: {
+    title: "Resume",
+    description:
+      "Printable resume for Sule Malik, a product-minded software engineer working across product engineering, product analytics, and growth engineering.",
+  },
+  toolbar: {
+    backLabel: "About",
+    printLabel: "Save as PDF",
+    contactLabel: "Get in touch",
+    note: "Synced directly from live CMS data. Use your browser print dialog to save a clean PDF.",
+  },
+  headings: {
+    summary: "Summary",
+    experience: "Experience",
+    projects: "Selected work",
+    capabilities: "Core capabilities",
+  },
+  labels: {
+    website: "sulemalik.com",
+    portfolio: "webaddict.me",
+    github: "GitHub",
+    linkedin: "LinkedIn",
+    fullCaseStudies: "Full case studies at sulemalik.com/work",
+  },
+  featuredSlugs: [
+    "tipsdeck",
+    "phenson-lumber",
+    "urban-vault",
+    "incomeos",
+    "classic-ventures",
+  ] as readonly string[],
+  maxProjects: 4,
+} as const;
+
+export type NowItem = {
+  title: string;
+  body: string;
+  link?: {
+    label: string;
+    to: "/work/$slug" | "/work" | "/writing" | "/about" | "/contact" | "/resume";
+    slug?: string;
+  };
+};
+
+export const nowContent = {
+  seo: {
+    title: "Now",
+    description:
+      "What Sule Malik is currently building, studying, writing about, and open to right now.",
+  },
+  heading: "Now",
+  intro:
+    "A short, dated snapshot of what I am focused on right now. Updated as priorities change.",
+  lastUpdated: "December 2026",
+  locationLabel: "Based in Asante Mampong, Ghana (GMT)",
+  availability: {
+    heading: "Availability",
+    status:
+      "Open to remote product engineering roles, contract engineering engagements, product analytics setup, and selective advisory work.",
+    ctaLabel: "Start a conversation",
+    resumeLabel: "View resume",
+  },
+  sections: [
+    {
+      heading: "Building",
+      items: [
+        {
+          title: "Refining sulemalik.com as a quiet engineering home",
+          body: "Adding practical tools for hiring managers and founders, including a printable resume pulled from Sanity CMS, richer multi-screenshot case studies, and cleaner analytics hygiene.",
+          link: { label: "Explore selected work", to: "/work" },
+        },
+        {
+          title: "Running and sharpening IncomeOS",
+          body: "Maintaining my internal finance and career operating system to keep freelance pipelines, multi-currency revenue math, and weekly execution reviews in one place.",
+          link: { label: "Read the IncomeOS case study", to: "/work/$slug", slug: "incomeos" },
+        },
+      ],
+    },
+    {
+      heading: "Writing and sharing",
+      items: [
+        {
+          title: "Publishing practical breakdowns on LinkedIn",
+          body: "Sharing concrete engineering and launch lessons from shipped work instead of generic announcements, with every link measured cleanly through PostHog UTM attribution.",
+          link: { label: "Browse essays", to: "/writing" },
+        },
+      ],
+    },
+    {
+      heading: "Exploring",
+      items: [
+        {
+          title: "Technical SEO and product analytics workflows",
+          body: "Documenting how crawlability, canonical tags, entity graphs, and bot-filtered PostHog funnels work together on real production sites.",
+        },
+        {
+          title: "Grounded AI interfaces and mobile engineering",
+          body: "Continuing experiments with CMS-grounded assistants, structured tool workflows, and Expo with Reanimated, kept separate from production claims.",
+          link: { label: "See what I am exploring", to: "/about" },
+        },
+      ],
+    },
+  ] as ReadonlyArray<{ heading: string; items: readonly NowItem[] }>,
+  footerNote:
+    "Inspired by Derek Sivers' now page convention. Reach out if any of this overlaps with what your team is working on.",
+} as const;
+
+export const featureUiCopy = {
+  gallery: {
+    heading: "Product screenshots",
+    openHint: "Open screenshot",
+    closeLabel: "Close preview",
+    previousLabel: "Previous screenshot",
+    nextLabel: "Next screenshot",
+  },
+  headingAnchor: {
+    ariaLabelPrefix: "Copy link to section",
+    copiedLabel: "Link copied",
+  },
+  scopeCopy: {
+    label: "Copy brief",
+    copiedLabel: "Brief copied",
+  },
+  footerLinks: {
+    resume: "Resume",
+    now: "Now",
+    rss: "RSS",
+  },
+} as const;

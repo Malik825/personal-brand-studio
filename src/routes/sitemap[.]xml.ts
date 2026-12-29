@@ -60,6 +60,8 @@ export const Route = createFileRoute("/sitemap.xml")({
           { url: `${baseUrl}/`, priority: "1.0", changefreq: "weekly", lastmod: latestOverallDate },
           { url: `${baseUrl}/work`, priority: "0.9", changefreq: "weekly", lastmod: latestProjectDate },
           { url: `${baseUrl}/about`, priority: "0.8", changefreq: "monthly" },
+          { url: `${baseUrl}/resume`, priority: "0.8", changefreq: "monthly", lastmod: latestProjectDate },
+          { url: `${baseUrl}/now`, priority: "0.7", changefreq: "monthly" },
           { url: `${baseUrl}/writing`, priority: "0.8", changefreq: "weekly", lastmod: latestArticleDate },
           { url: `${baseUrl}/contact`, priority: "0.8", changefreq: "monthly" },
           { url: `${baseUrl}/privacy`, priority: "0.3", changefreq: "yearly" },

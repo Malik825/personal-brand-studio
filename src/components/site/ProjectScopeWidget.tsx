@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { Check, Copy } from "lucide-react";
 import { contactCopy } from "@/content/contact";
 import {
   buildContactSearch,
@@ -9,6 +10,7 @@ import {
   type TimelineOption,
 } from "@/content/conversion";
 import { editorialBriefCopy, editorialBriefNotes } from "@/content/craft";
+import { featureUiCopy } from "@/content/resume-now";
 import { EmailAction } from "@/components/site/EmailAction";
 import { cinematicEase } from "@/components/motion/variants";
 import { trackEvent } from "@/lib/analytics/posthog";
@@ -28,6 +30,28 @@ export function ProjectScopeWidget({ email }: ProjectScopeWidgetProps) {
   const [service, setService] = useState<FeaturedService>(SERVICES[0]);
   const [timeline, setTimeline] = useState<TimelineOption>(TIMELINES[0]);
   const [goal, setGoal] = useState("");
+  const [copiedBrief, setCopiedBrief] = useState(false);
+
+  const buildBriefText = () => {
+    const trimmedGoal = goal.trim();
+    const headline = `${editorialBriefCopy.prefix} ${service.toLowerCase()}${editorialBriefCopy.middle} ${timeline.toLowerCase()}${editorialBriefCopy.suffix}`;
+    return trimmedGoal ? `${headline}\nGoal: ${trimmedGoal}` : headline;
+  };
+
+  const handleCopyBrief = async () => {
+    try {
+      await navigator.clipboard.writeText(buildBriefText());
+      setCopiedBrief(true);
+      trackEvent("scope_brief_copied", {
+        service_type: service,
+        timeline,
+        has_goal: Boolean(goal.trim()),
+      });
+      window.setTimeout(() => setCopiedBrief(false), 2000);
+    } catch {
+      // Clipboard API may be unavailable in restricted contexts
+    }
+  };
 
   const cycleService = () => {
     const idx = SERVICES.indexOf(service);
@@ -226,6 +250,24 @@ export function ProjectScopeWidget({ email }: ProjectScopeWidgetProps) {
           <div className="flex flex-wrap items-center gap-3">
             <button type="submit" className="btn-solid cursor-pointer">
               {conversionCopy.scopeWidget.primaryCta}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => void handleCopyBrief()}
+              className="inline-flex items-center gap-1.5 rounded-full bg-background/80 px-4 py-2.5 text-xs font-medium text-foreground transition-colors hover:bg-background hover:text-primary cursor-pointer"
+            >
+              {copiedBrief ? (
+                <>
+                  <Check className="size-3.5 text-primary" aria-hidden="true" />
+                  <span>{featureUiCopy.scopeCopy.copiedLabel}</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="size-3.5" aria-hidden="true" />
+                  <span>{featureUiCopy.scopeCopy.label}</span>
+                </>
+              )}
             </button>
 
             {directChannels.bookingUrl ? (

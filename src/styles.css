@@ -323,3 +323,46 @@ html.theme-transitioning button {
     transition: none !important;
   }
 }
+
+/* Clean print-to-PDF layout for /resume */
+@page {
+  margin: 14mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    color: #171717 !important;
+    font-size: 11pt;
+  }
+
+  header,
+  footer,
+  [data-print-hide] {
+    display: none !important;
+  }
+
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .resume-sheet {
+    box-shadow: none !important;
+    border: 0 !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+  }
+
+  .resume-section,
+  .resume-item {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  a {
+    color: inherit !important;
+    text-decoration: none !important;
+  }
+}

@@ -2,6 +2,7 @@ import { CaseStudySkeleton } from "@/components/site/Skeletons";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { Page } from "@/components/site/Layout";
+import { ProjectGallery } from "@/components/site/ProjectGallery";
 import { ProjectVisual } from "@/components/site/ProjectVisual";
 import { ReadingProgress } from "@/components/site/ReadingProgress";
 import { FadeUp } from "@/components/motion/FadeUp";
@@ -303,6 +304,14 @@ function CaseStudy() {
             </div>
           </ImageReveal>
         </section>
+
+        {p.gallery && p.gallery.length > 0 ? (
+          <ProjectGallery
+            items={p.gallery}
+            projectSlug={p.slug}
+            projectTitle={p.title}
+          />
+        ) : null}
 
         {/* Narrative */}
         <div className="container-site mx-auto mt-16 max-w-5xl space-y-16 sm:mt-20 sm:space-y-20">

@@ -31,6 +31,13 @@ export type SiteConfig = {
   author?: Author | undefined;
 };
 
+/** A gallery screenshot attached to a project case study. */
+export type ProjectGalleryItem = {
+  url: string;
+  alt: string;
+  caption?: string | undefined;
+};
+
 /** A project case study. */
 export type Project = {
   slug: string;
@@ -46,6 +53,7 @@ export type Project = {
   outcome: string;
   image?: string;
   imageAlt?: string;
+  gallery?: ProjectGalleryItem[] | undefined;
   order?: number;
   featured?: boolean;
   url?: string | undefined;

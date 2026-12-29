@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, useRef, Fragment } from "react";
 import { ArticleSkeleton } from "@/components/site/Skeletons";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { motion } from "motion/react";
-import { Check, ChevronDown, Copy } from "lucide-react";
+import { Check, ChevronDown, Copy, Link2 } from "lucide-react";
 import { Page } from "@/components/site/Layout";
 import { ReadingProgress } from "@/components/site/ReadingProgress";
 import { ArticleViewCounter } from "@/components/site/ArticleViewCounter";
@@ -11,6 +11,7 @@ import { ProjectVisual } from "@/components/site/ProjectVisual";
 import { formatDate, getArticle, getArticles, getProject, site } from "@/content";
 import { buildContactSearch, conversionCopy } from "@/content/conversion";
 import { writingUiCopy } from "@/content/work-writing-ui";
+import { featureUiCopy } from "@/content/resume-now";
 import { trackEvent } from "@/lib/analytics/posthog";
 import { countArticleWords, parseArticleBlocks } from "@/lib/article-blocks";
 import { getOptimizedImageUrl, getSanitySrcSet } from "@/lib/images";
@@ -204,6 +205,7 @@ export const Route = createFileRoute("/writing/$slug")({
 function ArticlePage() {
   const { article: a, related, relatedProject, prevArticle, nextArticle } = Route.useLoaderData();
   const [copied, setCopied] = useState(false);
+  const [copiedHeadingId, setCopiedHeadingId] = useState<string | null>(null);
   const [mobileTocOpen, setMobileTocOpen] = useState(false);
   const readCompletedRef = useRef(false);
 
@@ -348,6 +350,25 @@ function ArticlePage() {
       "_blank",
       "noopener,noreferrer",
     );
+  };
+
+  const copyHeadingLink = async (id: string, title: string) => {
+    const url = `${window.location.origin}${window.location.pathname}#${id}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      window.history.replaceState(window.history.state, "", `#${id}`);
+      setCopiedHeadingId(id);
+      trackEvent("article_heading_link_copied", {
+        slug: a.slug,
+        section_id: id,
+        section_title: title,
+      });
+      window.setTimeout(() => {
+        setCopiedHeadingId((prev) => (prev === id ? null : prev));
+      }, 2000);
+    } catch {
+      // Clipboard API may be unavailable in restricted contexts
+    }
   };
 
   const shareOnLinkedIn = () => {
@@ -659,10 +680,32 @@ function ArticlePage() {
               <div className="space-y-16">
                 {normalizedSections.map((sec, secIdx) => (
                   <section key={sec.id} id={sec.id} className="scroll-mt-28 space-y-6">
-                    <div className="border-b border-border/55 pb-4">
+                    <div className="group/heading flex items-baseline justify-between gap-3 border-b border-border/55 pb-4">
                       <h2 className="font-display text-2xl font-normal leading-[1.18] tracking-tight text-foreground sm:text-[2.1rem]">
                         {sec.title}
                       </h2>
+                      <button
+                        type="button"
+                        onClick={() => void copyHeadingLink(sec.id, sec.title)}
+                        aria-label={`${featureUiCopy.headingAnchor.ariaLabelPrefix} ${sec.title}`}
+                        title={
+                          copiedHeadingId === sec.id
+                            ? featureUiCopy.headingAnchor.copiedLabel
+                            : `${featureUiCopy.headingAnchor.ariaLabelPrefix} ${sec.title}`
+                        }
+                        className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-xs text-muted-foreground opacity-60 transition-opacity hover:text-primary hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:opacity-0 sm:group-hover/heading:opacity-100 cursor-pointer"
+                      >
+                        {copiedHeadingId === sec.id ? (
+                          <>
+                            <Check className="size-3.5 text-primary" aria-hidden="true" />
+                            <span className="font-sans text-[11px] text-primary">
+                              {featureUiCopy.headingAnchor.copiedLabel}
+                            </span>
+                          </>
+                        ) : (
+                          <Link2 className="size-3.5" aria-hidden="true" />
+                        )}
+                      </button>
                     </div>
 
                     <div className="space-y-5 font-sans text-[17px] leading-[1.86] text-foreground/88 sm:text-[18.5px]">

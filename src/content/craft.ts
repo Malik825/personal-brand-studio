@@ -142,6 +142,34 @@ export const livingPresenceCopy = {
   timezoneLabel: "GMT",
 } as const;
 
+export const homeHeroCopy = {
+  eyebrow: "Product and growth engineer, GMT (Ghana), open to remote roles",
+  headlineLines: [
+    "I build fast web products",
+    "and the analytics that",
+  ] as const,
+  headlineAccent: "prove they grow.",
+  mobileHeadlineLead: "I build fast web products and the analytics that ",
+  subheadline:
+    "Full-stack TypeScript engineer (React, Next.js, Angular) specializing in high-converting interfaces, product analytics, and technical search architecture for SaaS teams.",
+  primaryCta: "View case studies",
+  secondaryCta: "Download CV",
+  proofBar: [
+    {
+      value: "GH₵22,200+",
+      label: "verified revenue across 129 paid orders in under 2 weeks",
+    },
+    {
+      value: "5+ years",
+      label: "shipping React, Next.js, Angular, and TypeScript products",
+    },
+    {
+      value: "dynamic_project_count",
+      label: "published case studies across SaaS, commerce, and fintech",
+    },
+  ] as const,
+} as const;
+
 export const footerCopy = {
   tagline:
     "Product-minded software engineer building reliable digital products, clean analytics, and measurable growth systems.",
