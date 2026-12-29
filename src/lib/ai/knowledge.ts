@@ -145,7 +145,7 @@ export function answerFromKnowledgeBase(query: string): string {
   ) {
     return (
       `Sule's technical skills and engineering depth span across the modern stack:\n\n` +
-      `- **Frontend Development**: React, Next.js, Angular, TypeScript, JavaScript, React Native (Expo), Tailwind CSS, TanStack Query & Router\n` +
+      `- **Frontend Development**: React, Next.js, Angular, TypeScript, JavaScript, Tailwind CSS, TanStack Query & Router\n` +
       `- **Backend & Data**: Node.js, Express, Supabase, PostgreSQL, MongoDB, REST APIs, GraphQL, Authentication & API Integration\n` +
       `- **Tools & Practices**: Git & GitHub, Vercel, Responsive Design, Performance Optimization, State Management, Component Architecture\n\n` +
       `Explore detailed capabilities and operating principles on the **[About Page](/about)**.`

@@ -13,7 +13,7 @@ import type {
 export const suleMalikAuthor: Author = {
   name: "Sule Malik",
   role: "Product Engineer",
-  bio: "Product-minded software engineer specializing in React 19, TypeScript, React Native, and high-performance web systems. Based in Asante Mampong, Ghana.",
+  bio: "Product-minded software engineer specializing in React 19, TypeScript, Node/Express, and high-performance web systems. Based in Asante Mampong, Ghana.",
   image: "https://cdn.sanity.io/images/wcfopvjq/production/263d54617b133650d6aa93c7639c82b097eafa9e-1086x1448.png",
   location: "Asante Mampong, Ghana",
   email: "abdulmaliksuleman75@gmail.com",
@@ -29,7 +29,7 @@ export const siteConfig: SiteConfig = {
   linkedin: "https://www.linkedin.com/in/sule-malik",
   github: "https://github.com/malik825",
   location: "Asante Mampong, Kumasi, Ghana",
-  stack: ["React", "React Native", "Next.js", "Angular", "TypeScript"],
+  stack: ["React", "Next.js", "Angular", "TypeScript", "Node/Express"],
   author: suleMalikAuthor,
 };
 
@@ -120,10 +120,10 @@ export const aboutContent: AboutContent = {
   ],
   capabilities: [
     "React",
-    "React Native",
     "Next.js",
     "Angular",
     "TypeScript",
+    "Node/Express",
     "Component systems",
     "State management",
     "API integration",
