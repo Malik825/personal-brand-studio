@@ -376,7 +376,7 @@ export function getCvHubPayload(): CvHubPayload {
     bullets: [
       "Engineered end-to-end subscription infrastructure with webhook-driven access control so paying users receive instant tier access even if their mobile browser drops mid-checkout.",
       "Integrated cross-border payment verification across Ghana (Moolre and Paystack for Mobile Money and cards) and Nigeria bank transfers inside a unified admin billing console.",
-      "Launched with 94 subscribers (GH₵4,500) in 24 hours and scaled past GH₵22,200 in verified revenue across 129 paid orders and 651 registered users in under two weeks.",
+      "Launched with 94 subscribers (GH₵4,500) in 24 hours, growing to GH₵29,330 in verified revenue across 211 paid orders (62% Ghana Moolre, 38% Nigeria bank transfers) and 700 registered users with 733 VIP passes issued.",
     ],
   };
 
@@ -541,7 +541,7 @@ export function getCvHubPayload(): CvHubPayload {
           bullets: [
             "Designed dense, mobile-legible fixture and probability interfaces that stay responsive and layout-stable during pre-kickoff traffic spikes.",
             "Built subscription tier selection, checkout feedback states, and separated publishing workflows so daily insights ship without developer bottlenecks.",
-            "Launched with 94 subscribers (GH₵4,500) in 24 hours and scaled past GH₵22,200 in verified revenue across 129 paid orders and 651 registered users in under two weeks.",
+            "Launched with 94 subscribers (GH₵4,500) in 24 hours, growing to GH₵29,330 in verified revenue across 211 paid orders (62% Ghana Moolre, 38% Nigeria bank transfers) and 700 registered users with 733 VIP passes issued.",
           ],
         },
         phensonBase,

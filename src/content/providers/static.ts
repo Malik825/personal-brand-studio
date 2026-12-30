@@ -484,8 +484,8 @@ export const projectsData: Project[] = [
     role: "Full-stack product engineering & payment integration",
     order: 8,
     metric: {
-      value: "GH₵22,200+",
-      label: "Verified in < 2 Weeks",
+      value: "GH₵29,330+",
+      label: "verified revenue",
     },
     summary:
       "A subscription-based sports analytics and prediction platform delivering daily football insights, automated VIP membership tiers, and cross-border Ghana/Nigeria payment infrastructure.",
@@ -501,7 +501,7 @@ export const projectsData: Project[] = [
       "Separated publishing and package management workflows from the storefront so daily insights and VIP tiers can be shipped quickly without developer intervention.",
     ],
     outcome:
-      "Launched with 94 paying subscribers and GH₵4,500 in the first 24 hours, scaling past GH₵22,200 in verified revenue across 129 paid orders (59% Ghana Moolre, 41% Nigeria bank transfers) and 651 registered users in under two weeks.",
+      "Launched with 94 paying subscribers and GH₵4,500 in the first 24 hours, growing to GH₵29,330 in verified revenue across 211 paid orders (62% Ghana Moolre, 38% Nigeria bank transfers) and 700 registered users with 733 VIP passes issued.",
     image: "/images/tipsdeck.png",
     imageAlt: "A1-TipsDeck sports analytics and prediction platform displaying match probabilities and membership tiers",
   },

@@ -156,8 +156,8 @@ export const homeHeroCopy = {
   secondaryCta: "Download CV",
   proofBar: [
     {
-      value: "GH₵22,200+",
-      label: "verified revenue across 129 paid orders in under 2 weeks",
+      value: "GH₵29,330+",
+      label: "verified revenue across 211 paid orders and 700 users",
     },
     {
       value: "5+ years",
