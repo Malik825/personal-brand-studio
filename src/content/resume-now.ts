@@ -43,10 +43,11 @@ export const resumeCopy = {
   },
   featuredSlugs: [
     "tipsdeck",
-    "phenson-lumber",
     "urban-vault",
-    "incomeos",
+    "glovera",
     "classic-ventures",
+    "incomeos",
+    "phenson-lumber",
   ] as readonly string[],
   maxProjects: 4,
 } as const;

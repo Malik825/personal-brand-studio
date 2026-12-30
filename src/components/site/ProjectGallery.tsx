@@ -145,6 +145,8 @@ export function ProjectGallery({
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [loadedUrls, setLoadedUrls] = useState<Set<string>>(() => new Set());
   const preloadedRef = useRef(false);
+  const thumbRailRef = useRef<HTMLDivElement | null>(null);
+  const activeThumbRef = useRef<HTMLButtonElement | null>(null);
 
   const markLoaded = useCallback((url: string) => {
     setLoadedUrls((prev) => {
@@ -195,11 +197,30 @@ export function ProjectGallery({
     setInlineIndex(0);
   }, [filter, excludeFromGridUrl]);
 
+  const scrollThumbRail = useCallback((direction: -1 | 1) => {
+    const rail = thumbRailRef.current;
+    if (!rail) return;
+    rail.scrollBy({
+      left: direction * Math.max(220, Math.round(rail.clientWidth * 0.65)),
+      behavior: shouldReduceMotion ? "auto" : "smooth",
+    });
+  }, [shouldReduceMotion]);
+
   const safeInlineIndex =
     visibleInlineItems.length > 0
       ? Math.min(inlineIndex, visibleInlineItems.length - 1)
       : 0;
   const activeInlineItem = visibleInlineItems[safeInlineIndex] ?? null;
+
+  useEffect(() => {
+    const btn = activeThumbRef.current;
+    if (!btn) return;
+    btn.scrollIntoView({
+      behavior: shouldReduceMotion ? "auto" : "smooth",
+      inline: "nearest",
+      block: "nearest",
+    });
+  }, [safeInlineIndex, shouldReduceMotion]);
 
   useEffect(() => {
     if (!openUrl) return;
@@ -429,79 +450,99 @@ export function ProjectGallery({
             </div>
           </div>
 
-          {/* Tight Styled Thumbnail Strip */}
+          {/* Compact Single-Row Thumbnail Carousel */}
           {visibleInlineItems.length > 1 ? (
-            <div
-              role="tablist"
-              aria-label={`${projectTitle} views`}
-              className={`mt-3 grid gap-2.5 ${
-                visibleInlineItems.length === 2
-                  ? "grid-cols-2"
-                  : visibleInlineItems.length === 3
-                    ? "grid-cols-2 sm:grid-cols-3"
-                    : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5"
-              }`}
-            >
-              {visibleInlineItems.map((thumb, idx) => {
-                const isSelected = idx === safeInlineIndex;
-                const thumbRole = roleLabelFor(thumb.viewRole);
-                return (
-                  <button
-                    key={thumb.url}
-                    type="button"
-                    role="tab"
-                    aria-selected={isSelected}
-                    onClick={() => setInlineIndex(idx)}
-                    className={`group relative flex flex-col overflow-hidden rounded-xl border bg-card text-left transition-colors cursor-pointer ${
-                      isSelected
-                        ? "border-foreground/65"
-                        : "border-border/50 hover:border-border"
-                    }`}
-                  >
-                    <div className="flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-muted/65 p-1 dark:bg-background/60">
-                      <img
-                        src={thumbSrc(thumb.url)}
-                        alt=""
-                        loading="lazy"
-                        decoding="async"
-                        className={`max-h-full max-w-full rounded-[5px] object-contain transition-opacity duration-200 ${
-                          isSelected
-                            ? "opacity-100"
-                            : "opacity-75 group-hover:opacity-100"
-                        }`}
-                      />
-                    </div>
-                    <div className="flex flex-col px-2 py-1.5">
-                      {thumbRole ? (
-                        <span className="truncate text-[10px] font-medium leading-tight text-primary">
-                          {thumbRole}
+            <div className="relative mt-3 flex items-center gap-2">
+              {visibleInlineItems.length > 4 ? (
+                <button
+                  type="button"
+                  onClick={() => scrollThumbRail(-1)}
+                  aria-label={featureUiCopy.gallery.previousLabel}
+                  className="hidden size-7 shrink-0 items-center justify-center rounded-full border border-border/55 bg-card text-foreground transition-colors hover:bg-foreground hover:text-background cursor-pointer sm:inline-flex"
+                >
+                  <ChevronLeft className="size-3.5" aria-hidden="true" />
+                </button>
+              ) : null}
+
+              <div
+                ref={thumbRailRef}
+                role="tablist"
+                aria-label={`${projectTitle} views`}
+                className="flex min-w-0 flex-1 snap-x snap-mandatory gap-2 overflow-x-auto pb-1 [scrollbar-width:thin]"
+              >
+                {visibleInlineItems.map((thumb, idx) => {
+                  const isSelected = idx === safeInlineIndex;
+                  const thumbRole = roleLabelFor(thumb.viewRole);
+                  return (
+                    <button
+                      key={thumb.url}
+                      ref={isSelected ? activeThumbRef : null}
+                      type="button"
+                      role="tab"
+                      aria-selected={isSelected}
+                      onClick={() => setInlineIndex(idx)}
+                      className={`group relative flex w-28 shrink-0 snap-start flex-col overflow-hidden rounded-lg border bg-card text-left transition-colors cursor-pointer sm:w-32 ${
+                        isSelected
+                          ? "border-foreground/65"
+                          : "border-border/50 hover:border-border"
+                      }`}
+                    >
+                      <div className="flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-muted/65 p-0.5 dark:bg-background/60">
+                        <img
+                          src={thumbSrc(thumb.url)}
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                          className={`max-h-full max-w-full rounded-[4px] object-contain transition-opacity duration-200 ${
+                            isSelected
+                              ? "opacity-100"
+                              : "opacity-75 group-hover:opacity-100"
+                          }`}
+                        />
+                      </div>
+                      <div className="flex flex-col px-2 py-1">
+                        {thumbRole ? (
+                          <span className="truncate text-[10px] font-medium leading-tight text-primary">
+                            {thumbRole}
+                          </span>
+                        ) : null}
+                        <span
+                          className={`truncate text-[11px] leading-tight ${
+                            isSelected
+                              ? "font-medium text-foreground"
+                              : "text-muted-foreground group-hover:text-foreground"
+                          }`}
+                        >
+                          {shortCaptionLabel(thumb, idx)}
                         </span>
+                      </div>
+                      {isSelected ? (
+                        <motion.span
+                          layoutId={`gallery-thumb-indicator-${projectSlug}`}
+                          transition={
+                            shouldReduceMotion
+                              ? { duration: 0 }
+                              : { duration: 0.28, ease: EASE_OUT_EXPO }
+                          }
+                          className="absolute inset-x-0 bottom-0 h-0.5 bg-foreground"
+                          aria-hidden="true"
+                        />
                       ) : null}
-                      <span
-                        className={`truncate text-xs leading-snug ${
-                          isSelected
-                            ? "font-medium text-foreground"
-                            : "text-muted-foreground group-hover:text-foreground"
-                        }`}
-                      >
-                        {shortCaptionLabel(thumb, idx)}
-                      </span>
-                    </div>
-                    {isSelected ? (
-                      <motion.span
-                        layoutId={`gallery-thumb-indicator-${projectSlug}`}
-                        transition={
-                          shouldReduceMotion
-                            ? { duration: 0 }
-                            : { duration: 0.28, ease: EASE_OUT_EXPO }
-                        }
-                        className="absolute inset-x-0 bottom-0 h-0.5 bg-foreground"
-                        aria-hidden="true"
-                      />
-                    ) : null}
-                  </button>
-                );
-              })}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {visibleInlineItems.length > 4 ? (
+                <button
+                  type="button"
+                  onClick={() => scrollThumbRail(1)}
+                  aria-label={featureUiCopy.gallery.nextLabel}
+                  className="hidden size-7 shrink-0 items-center justify-center rounded-full border border-border/55 bg-card text-foreground transition-colors hover:bg-foreground hover:text-background cursor-pointer sm:inline-flex"
+                >
+                  <ChevronRight className="size-3.5" aria-hidden="true" />
+                </button>
+              ) : null}
             </div>
           ) : null}
         </section>
@@ -607,7 +648,7 @@ export function ProjectGallery({
                   <div
                     role="tablist"
                     aria-label={`${projectTitle} thumbnails`}
-                    className="flex gap-2 overflow-x-auto pb-0.5"
+                    className="flex snap-x snap-mandatory gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:thin]"
                   >
                     {items.map((thumb, idx) => {
                       const isCurrent = idx === lightboxIndex;
@@ -619,19 +660,19 @@ export function ProjectGallery({
                           aria-selected={isCurrent}
                           aria-label={`${idx + 1}: ${thumb.caption || thumb.alt}`}
                           onClick={() => setLightboxIndex(idx)}
-                          className={`group relative flex w-28 shrink-0 flex-col overflow-hidden rounded-lg transition-colors cursor-pointer sm:w-32 ${
+                          className={`group relative flex w-24 shrink-0 snap-start flex-col overflow-hidden rounded-lg transition-colors cursor-pointer sm:w-28 ${
                             isCurrent
                               ? "bg-muted text-foreground dark:bg-background"
                               : "bg-muted/40 text-muted-foreground hover:bg-muted/80 hover:text-foreground dark:bg-background/40 dark:hover:bg-background/75"
                           }`}
                         >
-                          <div className="flex aspect-[16/10] w-full items-center justify-center p-1">
+                          <div className="flex aspect-[16/10] w-full items-center justify-center p-0.5">
                             <img
                               src={thumbSrc(thumb.url)}
                               alt=""
                               loading="lazy"
                               decoding="async"
-                              className={`max-h-full max-w-full rounded-[4px] object-contain transition-opacity duration-200 ${
+                              className={`max-h-full max-w-full rounded-[3px] object-contain transition-opacity duration-200 ${
                                 isCurrent
                                   ? "opacity-100"
                                   : "opacity-60 group-hover:opacity-95"
@@ -639,7 +680,7 @@ export function ProjectGallery({
                             />
                           </div>
                           <span
-                            className={`truncate px-1.5 pb-1 text-[11px] ${
+                            className={`truncate px-1.5 pb-1 text-[10px] leading-tight ${
                               isCurrent ? "font-medium" : ""
                             }`}
                           >
