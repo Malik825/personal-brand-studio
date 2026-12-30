@@ -109,23 +109,20 @@ export function ProjectGallery({
       trackEvent("gallery_image_opened", {
         project_slug: projectSlug,
         index: idx,
-        source: "grid",
+        source: "showcase",
       });
     },
     [items, projectSlug],
   );
 
-  const jumpToIndex = useCallback(
-    (idx: number) => {
-      setActiveIndex((prev) => {
-        if (prev !== null) {
-          setSlideDirection(idx >= prev ? 1 : -1);
-        }
-        return idx;
-      });
-    },
-    [],
-  );
+  const jumpToIndex = useCallback((idx: number) => {
+    setActiveIndex((prev) => {
+      if (prev !== null) {
+        setSlideDirection(idx >= prev ? 1 : -1);
+      }
+      return idx;
+    });
+  }, []);
 
   useEffect(() => {
     if (activeIndex === null) return;
@@ -150,8 +147,6 @@ export function ProjectGallery({
 
   const activeItem = activeIndex !== null ? items[activeIndex] ?? null : null;
   const activeRoleLabel = activeItem ? roleLabelFor(activeItem.viewRole) : null;
-  const useLeadSpan =
-    visibleGridItems.length >= 3 && visibleGridItems.length % 2 === 1;
 
   const filterTabs: Array<{ id: GalleryFilter; label: string }> = [
     { id: "all", label: featureUiCopy.gallery.allFilter },
@@ -164,9 +159,9 @@ export function ProjectGallery({
       {gridItems.length > 0 ? (
         <section
           aria-label={featureUiCopy.gallery.heading}
-          className="container-site mx-auto mt-14 max-w-5xl"
+          className="container-site mx-auto mt-16 max-w-5xl"
         >
-          <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="mb-8 flex flex-col gap-4 border-t border-border/55 pt-10 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <h2 className="font-display text-2xl font-normal tracking-tight text-foreground sm:text-3xl">
                 {featureUiCopy.gallery.heading}
@@ -221,17 +216,9 @@ export function ProjectGallery({
             )}
           </div>
 
-          <motion.div
-            layout={!shouldReduceMotion}
-            className={`grid gap-4 sm:gap-5 ${
-              visibleGridItems.length === 1
-                ? "grid-cols-1"
-                : "grid-cols-1 sm:grid-cols-2"
-            }`}
-          >
+          <div className="flex flex-col gap-7 sm:gap-9">
             <AnimatePresence mode="popLayout">
               {visibleGridItems.map((item, idx) => {
-                const isLead = useLeadSpan && idx === 0;
                 const roleLabel = roleLabelFor(item.viewRole);
 
                 return (
@@ -239,22 +226,20 @@ export function ProjectGallery({
                     key={item.url}
                     layout={!shouldReduceMotion}
                     initial={
-                      shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 12 }
+                      shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 14 }
                     }
                     animate={{ opacity: 1, y: 0 }}
                     exit={
                       shouldReduceMotion
                         ? { opacity: 0 }
-                        : { opacity: 0, scale: 0.98 }
+                        : { opacity: 0, y: -8 }
                     }
                     transition={{
-                      duration: shouldReduceMotion ? 0 : 0.35,
+                      duration: shouldReduceMotion ? 0 : 0.36,
                       ease: EASE_OUT_EXPO,
-                      delay: shouldReduceMotion ? 0 : Math.min(idx * 0.04, 0.16),
+                      delay: shouldReduceMotion ? 0 : Math.min(idx * 0.05, 0.2),
                     }}
-                    className={`group flex flex-col overflow-hidden rounded-2xl border border-border/55 bg-card transition-colors hover:border-border ${
-                      isLead ? "sm:col-span-2" : ""
-                    }`}
+                    className="group overflow-hidden rounded-2xl border border-border/55 bg-card transition-colors hover:border-border"
                   >
                     <button
                       type="button"
@@ -263,23 +248,13 @@ export function ProjectGallery({
                       className="relative block w-full overflow-hidden bg-background/40 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
                     >
                       <img
-                        src={getOptimizedImageUrl(
-                          item.url,
-                          isLead ? 1500 : 1100,
-                          84,
-                        )}
+                        src={getOptimizedImageUrl(item.url, 1600, 86)}
                         srcSet={getSanitySrcSet(item.url)}
-                        sizes={
-                          isLead
-                            ? "(max-width: 1024px) 100vw, 960px"
-                            : "(max-width: 640px) 100vw, 520px"
-                        }
+                        sizes="(max-width: 1024px) 100vw, 992px"
                         alt={item.alt}
                         loading="lazy"
                         decoding="async"
-                        className={`w-full object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.025] ${
-                          isLead ? "aspect-[16/9]" : "aspect-[16/10]"
-                        }`}
+                        className="block h-auto w-full transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.01]"
                       />
                       <span
                         aria-hidden="true"
@@ -290,25 +265,32 @@ export function ProjectGallery({
                       </span>
                     </button>
 
-                    {(item.caption || roleLabel) ? (
-                      <figcaption className="flex flex-1 flex-col justify-between gap-1.5 px-4 py-3.5 sm:px-5 sm:py-4">
+                    <figcaption className="flex flex-col gap-3 border-t border-border/40 px-4 py-4 sm:flex-row sm:items-end sm:justify-between sm:gap-6 sm:px-6">
+                      <div className="min-w-0 space-y-1">
                         {roleLabel ? (
-                          <span className="text-xs font-medium text-primary">
+                          <span className="block text-xs font-medium text-primary">
                             {roleLabel}
                           </span>
                         ) : null}
-                        {item.caption ? (
-                          <p className="text-sm leading-relaxed text-muted-foreground">
-                            {item.caption}
-                          </p>
-                        ) : null}
-                      </figcaption>
-                    ) : null}
+                        <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
+                          {item.caption || item.alt}
+                        </p>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => openItemByUrl(item.url)}
+                        className="inline-flex shrink-0 items-center gap-1.5 self-start text-xs font-medium text-foreground/80 transition-colors hover:text-foreground cursor-pointer sm:self-auto"
+                      >
+                        <Maximize2 className="size-3.5" aria-hidden="true" />
+                        <span>{featureUiCopy.gallery.viewFullLabel}</span>
+                      </button>
+                    </figcaption>
                   </motion.figure>
                 );
               })}
             </AnimatePresence>
-          </motion.div>
+          </div>
         </section>
       ) : null}
 
@@ -323,7 +305,7 @@ export function ProjectGallery({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: shouldReduceMotion ? 0 : 0.22, ease: EASE_OUT_EXPO }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-background/92 p-3 backdrop-blur-md sm:p-6 md:p-8"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-background/94 p-3 backdrop-blur-md sm:p-6 md:p-8"
             onClick={close}
           >
             <motion.div
@@ -369,12 +351,12 @@ export function ProjectGallery({
                 </button>
               </div>
 
-              {/* Stage */}
-              <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-2xl bg-background/65">
+              {/* Stage (natural aspect ratio, zero cropping) */}
+              <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-2xl bg-background/60 p-1 sm:p-2">
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.img
                     key={activeItem.url}
-                    src={getOptimizedImageUrl(activeItem.url, 1800, 88)}
+                    src={getOptimizedImageUrl(activeItem.url, 1800, 90)}
                     alt={activeItem.alt}
                     initial={
                       shouldReduceMotion
@@ -391,7 +373,7 @@ export function ProjectGallery({
                       duration: shouldReduceMotion ? 0 : 0.24,
                       ease: EASE_OUT_EXPO,
                     }}
-                    className="max-h-[62vh] w-auto max-w-full object-contain sm:max-h-[66vh]"
+                    className="max-h-[64vh] w-auto max-w-full rounded-xl object-contain sm:max-h-[68vh]"
                   />
                 </AnimatePresence>
 
@@ -417,7 +399,7 @@ export function ProjectGallery({
                 ) : null}
               </div>
 
-              {/* Caption + Thumbnail strip */}
+              {/* Caption + uncropped thumbnail strip */}
               <div className="flex flex-col gap-3 px-1">
                 <p className="max-w-3xl text-sm leading-relaxed text-foreground/90">
                   {activeItem.caption || activeItem.alt}
@@ -439,17 +421,17 @@ export function ProjectGallery({
                           aria-selected={isCurrent}
                           aria-label={`${idx + 1}: ${thumb.caption || thumb.alt}`}
                           onClick={() => jumpToIndex(idx)}
-                          className={`relative h-12 w-20 shrink-0 overflow-hidden rounded-lg transition-all cursor-pointer sm:h-14 sm:w-24 ${
+                          className={`relative h-12 w-24 shrink-0 overflow-hidden rounded-lg bg-background/70 p-0.5 transition-all cursor-pointer sm:h-14 sm:w-28 ${
                             isCurrent
                               ? "opacity-100 ring-2 ring-foreground"
-                              : "opacity-50 hover:opacity-85"
+                              : "opacity-55 hover:opacity-90"
                           }`}
                         >
                           <img
-                            src={getOptimizedImageUrl(thumb.url, 280, 72)}
+                            src={getOptimizedImageUrl(thumb.url, 320, 76)}
                             alt=""
                             loading="lazy"
-                            className="h-full w-full object-cover object-top"
+                            className="h-full w-full rounded-[6px] object-contain"
                           />
                         </button>
                       );

@@ -384,7 +384,7 @@ function CaseStudy() {
                       duration: shouldReduceMotion ? 0 : 0.28,
                       ease: [0.16, 1, 0.3, 1],
                     }}
-                    className="mx-auto w-full max-w-4xl"
+                    className="mx-auto w-full max-w-5xl"
                   >
                     <button
                       type="button"
@@ -393,13 +393,13 @@ function CaseStudy() {
                       className="group relative block w-full overflow-hidden rounded-2xl border border-border/55 bg-card text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <img
-                        src={getOptimizedImageUrl(adminPreview.url, 1400, 86)}
+                        src={getOptimizedImageUrl(adminPreview.url, 1600, 88)}
                         srcSet={getSanitySrcSet(adminPreview.url)}
-                        sizes="(max-width: 1024px) 100vw, 900px"
+                        sizes="(max-width: 1024px) 100vw, 992px"
                         alt={adminPreview.alt}
                         loading="eager"
                         decoding="async"
-                        className="block h-auto w-full transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.015]"
+                        className="block h-auto w-full transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.01]"
                       />
                       <span
                         aria-hidden="true"
@@ -409,12 +409,12 @@ function CaseStudy() {
                         <span>{featureUiCopy.gallery.expandHeroLabel}</span>
                       </span>
                     </button>
-                    <figcaption className="mt-3 flex flex-wrap items-baseline justify-between gap-2 px-1 text-xs text-muted-foreground">
+                    <figcaption className="mt-3 flex flex-wrap items-baseline justify-between gap-3 px-1 text-sm text-muted-foreground">
                       <span>{adminPreview.caption || adminPreview.alt}</span>
                       <button
                         type="button"
                         onClick={() => setLightboxOpenUrl(adminPreview.url)}
-                        className="shrink-0 font-medium text-foreground/80 transition-colors hover:text-foreground cursor-pointer"
+                        className="shrink-0 text-xs font-medium text-foreground/80 transition-colors hover:text-foreground cursor-pointer"
                       >
                         {featureUiCopy.gallery.expandHeroLabel}
                       </button>
@@ -434,17 +434,17 @@ function CaseStudy() {
                       duration: shouldReduceMotion ? 0 : 0.28,
                       ease: [0.16, 1, 0.3, 1],
                     }}
-                    className="mx-auto w-full max-w-4xl"
+                    className="mx-auto w-full max-w-5xl"
                   >
                     <ProjectVisual
                       project={p}
                       fit="contain"
                       eager
-                      className="mx-auto w-full max-w-4xl bg-transparent"
+                      className="mx-auto w-full max-w-5xl bg-transparent"
                       imageClassName="w-full h-auto block rounded-2xl border border-border/55"
                     />
                     {adminPreview && p.imageAlt ? (
-                      <figcaption className="mt-3 px-1 text-xs text-muted-foreground">
+                      <figcaption className="mt-3 px-1 text-sm text-muted-foreground">
                         {p.imageAlt}
                       </figcaption>
                     ) : null}
