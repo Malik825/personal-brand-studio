@@ -1,17 +1,17 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ChevronLeft, ChevronRight, Maximize2, X } from "lucide-react";
 import type { ProjectGalleryItem } from "@/content";
 import { featureUiCopy } from "@/content/resume-now";
 import { trackEvent } from "@/lib/analytics/posthog";
-import { getOptimizedImageUrl, getSanitySrcSet } from "@/lib/images";
+import { getOptimizedImageUrl } from "@/lib/images";
 
 type GalleryFilter = "all" | "admin" | "customer";
 
 interface ProjectGalleryProps {
   /** Full gallery array used by the lightbox (including any hero-featured item). */
   items: ProjectGalleryItem[];
-  /** Optional URL excluded from the grid because it is already featured in the hero switcher. */
+  /** Optional URL excluded from the inline showcase because it is already featured in the hero switcher. */
   excludeFromGridUrl?: string | undefined;
   /** Controlled trigger to open a specific screenshot URL inside the lightbox. */
   openUrl?: string | null | undefined;
@@ -22,11 +22,113 @@ interface ProjectGalleryProps {
 }
 
 const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const;
+const STAGE_IMG_WIDTH = 1600;
+const STAGE_IMG_QUALITY = 86;
+
+function stageSrc(url: string): string {
+  return getOptimizedImageUrl(url, STAGE_IMG_WIDTH, STAGE_IMG_QUALITY);
+}
+
+function thumbSrc(url: string): string {
+  return getOptimizedImageUrl(url, 480, 76);
+}
 
 function roleLabelFor(role?: ProjectGalleryItem["viewRole"]): string | null {
   if (role === "admin") return featureUiCopy.gallery.adminRoleLabel;
   if (role === "customer") return featureUiCopy.gallery.customerRoleLabel;
   return null;
+}
+
+function shortCaptionLabel(item: ProjectGalleryItem, index: number): string {
+  const raw = (item.caption || item.alt || "").trim();
+  if (!raw) return `View ${index + 1}`;
+  const firstClause = raw.split(/[,.:—;]/)[0]?.trim() || raw;
+  const words = firstClause.split(/\s+/).slice(0, 4).join(" ");
+  return words.length > 34 ? `${words.slice(0, 31).trim()}...` : words;
+}
+
+interface SmoothStageImageProps {
+  item: ProjectGalleryItem;
+  imgClassName: string;
+  loadedUrls: Set<string>;
+  onMarkLoaded: (url: string) => void;
+  reducedMotion: boolean;
+}
+
+/**
+ * Renders the active screenshot inside a fixed-height stage without shrinking
+ * or unmounting the previous image while a new network request is in flight.
+ */
+function SmoothStageImage({
+  item,
+  imgClassName,
+  loadedUrls,
+  onMarkLoaded,
+  reducedMotion,
+}: SmoothStageImageProps) {
+  const targetUrl = stageSrc(item.url);
+  const [displayed, setDisplayed] = useState<{
+    src: string;
+    alt: string;
+  }>({ src: targetUrl, alt: item.alt });
+  const isTargetLoaded = loadedUrls.has(targetUrl);
+  const [pending, setPending] = useState(!isTargetLoaded);
+
+  useEffect(() => {
+    if (loadedUrls.has(targetUrl)) {
+      setDisplayed({ src: targetUrl, alt: item.alt });
+      setPending(false);
+      return;
+    }
+
+    let cancelled = false;
+    setPending(true);
+    const loader = new Image();
+    loader.decoding = "async";
+    loader.onload = () => {
+      if (cancelled) return;
+      onMarkLoaded(targetUrl);
+      setDisplayed({ src: targetUrl, alt: item.alt });
+      setPending(false);
+    };
+    loader.onerror = () => {
+      if (cancelled) return;
+      setDisplayed({ src: targetUrl, alt: item.alt });
+      setPending(false);
+    };
+    loader.src = targetUrl;
+
+    return () => {
+      cancelled = true;
+    };
+  }, [targetUrl, item.alt, loadedUrls, onMarkLoaded]);
+
+  return (
+    <div className="relative flex h-full w-full items-center justify-center">
+      <AnimatePresence mode="sync" initial={false}>
+        <motion.img
+          key={displayed.src}
+          src={displayed.src}
+          alt={displayed.alt}
+          onLoad={() => onMarkLoaded(displayed.src)}
+          initial={reducedMotion ? { opacity: 1 } : { opacity: 0 }}
+          animate={{ opacity: pending ? 0.55 : 1 }}
+          exit={reducedMotion ? { opacity: 0 } : { opacity: 0 }}
+          transition={{ duration: reducedMotion ? 0 : 0.24, ease: EASE_OUT_EXPO }}
+          className={imgClassName}
+        />
+      </AnimatePresence>
+
+      {pending ? (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 flex items-center justify-center"
+        >
+          <span className="size-6 animate-spin rounded-full border-2 border-border border-t-foreground" />
+        </span>
+      ) : null}
+    </div>
+  );
 }
 
 export function ProjectGallery({
@@ -37,12 +139,36 @@ export function ProjectGallery({
   projectSlug,
   projectTitle,
 }: ProjectGalleryProps) {
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = Boolean(useReducedMotion());
   const [filter, setFilter] = useState<GalleryFilter>("all");
-  const [activeIndex, setActiveIndex] = useState<number | null>(null);
-  const [slideDirection, setSlideDirection] = useState<1 | -1>(1);
+  const [inlineIndex, setInlineIndex] = useState(0);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [loadedUrls, setLoadedUrls] = useState<Set<string>>(() => new Set());
+  const preloadedRef = useRef(false);
 
-  const gridItems = useMemo(
+  const markLoaded = useCallback((url: string) => {
+    setLoadedUrls((prev) => {
+      if (prev.has(url)) return prev;
+      const next = new Set(prev);
+      next.add(url);
+      return next;
+    });
+  }, []);
+
+  // Preload all full-stage images quietly once mounted so switching is instant.
+  useEffect(() => {
+    if (preloadedRef.current || items.length === 0) return;
+    preloadedRef.current = true;
+    items.forEach((item) => {
+      const url = stageSrc(item.url);
+      const img = new Image();
+      img.decoding = "async";
+      img.onload = () => markLoaded(url);
+      img.src = url;
+    });
+  }, [items, markLoaded]);
+
+  const inlinePool = useMemo(
     () =>
       excludeFromGridUrl
         ? items.filter((item) => item.url !== excludeFromGridUrl)
@@ -51,26 +177,35 @@ export function ProjectGallery({
   );
 
   const hasAdmin = useMemo(
-    () => gridItems.some((item) => item.viewRole === "admin"),
-    [gridItems],
+    () => inlinePool.some((item) => item.viewRole === "admin"),
+    [inlinePool],
   );
   const hasCustomer = useMemo(
-    () => gridItems.some((item) => item.viewRole === "customer"),
-    [gridItems],
+    () => inlinePool.some((item) => item.viewRole === "customer"),
+    [inlinePool],
   );
   const showRoleFilter = hasAdmin && hasCustomer;
 
-  const visibleGridItems = useMemo(() => {
-    if (!showRoleFilter || filter === "all") return gridItems;
-    return gridItems.filter((item) => item.viewRole === filter);
-  }, [filter, gridItems, showRoleFilter]);
+  const visibleInlineItems = useMemo(() => {
+    if (!showRoleFilter || filter === "all") return inlinePool;
+    return inlinePool.filter((item) => item.viewRole === filter);
+  }, [filter, inlinePool, showRoleFilter]);
+
+  useEffect(() => {
+    setInlineIndex(0);
+  }, [filter, excludeFromGridUrl]);
+
+  const safeInlineIndex =
+    visibleInlineItems.length > 0
+      ? Math.min(inlineIndex, visibleInlineItems.length - 1)
+      : 0;
+  const activeInlineItem = visibleInlineItems[safeInlineIndex] ?? null;
 
   useEffect(() => {
     if (!openUrl) return;
     const idx = items.findIndex((item) => item.url === openUrl);
     if (idx !== -1) {
-      setSlideDirection(1);
-      setActiveIndex(idx);
+      setLightboxIndex(idx);
       trackEvent("gallery_image_opened", {
         project_slug: projectSlug,
         index: idx,
@@ -80,60 +215,62 @@ export function ProjectGallery({
     onOpenUrlChange?.(null);
   }, [openUrl, items, projectSlug, onOpenUrlChange]);
 
-  const close = useCallback(() => {
-    setActiveIndex(null);
-  }, []);
-
-  const showPrev = useCallback(() => {
-    setSlideDirection(-1);
-    setActiveIndex((prev) => {
-      if (prev === null || items.length === 0) return null;
-      return (prev - 1 + items.length) % items.length;
-    });
-  }, [items.length]);
-
-  const showNext = useCallback(() => {
-    setSlideDirection(1);
-    setActiveIndex((prev) => {
-      if (prev === null || items.length === 0) return null;
-      return (prev + 1) % items.length;
-    });
-  }, [items.length]);
-
-  const openItemByUrl = useCallback(
-    (url: string) => {
+  const openLightboxForUrl = useCallback(
+    (url: string, source: "showcase" | "thumbnail") => {
       const idx = items.findIndex((item) => item.url === url);
       if (idx === -1) return;
-      setSlideDirection(1);
-      setActiveIndex(idx);
+      setLightboxIndex(idx);
       trackEvent("gallery_image_opened", {
         project_slug: projectSlug,
         index: idx,
-        source: "showcase",
+        source,
       });
     },
     [items, projectSlug],
   );
 
-  const jumpToIndex = useCallback((idx: number) => {
-    setActiveIndex((prev) => {
-      if (prev !== null) {
-        setSlideDirection(idx >= prev ? 1 : -1);
-      }
-      return idx;
+  const closeLightbox = useCallback(() => setLightboxIndex(null), []);
+
+  const showPrevInline = useCallback(() => {
+    setInlineIndex((prev) =>
+      visibleInlineItems.length === 0
+        ? 0
+        : (prev - 1 + visibleInlineItems.length) % visibleInlineItems.length,
+    );
+  }, [visibleInlineItems.length]);
+
+  const showNextInline = useCallback(() => {
+    setInlineIndex((prev) =>
+      visibleInlineItems.length === 0
+        ? 0
+        : (prev + 1) % visibleInlineItems.length,
+    );
+  }, [visibleInlineItems.length]);
+
+  const showPrevLightbox = useCallback(() => {
+    setLightboxIndex((prev) => {
+      if (prev === null || items.length === 0) return null;
+      return (prev - 1 + items.length) % items.length;
     });
-  }, []);
+  }, [items.length]);
+
+  const showNextLightbox = useCallback(() => {
+    setLightboxIndex((prev) => {
+      if (prev === null || items.length === 0) return null;
+      return (prev + 1) % items.length;
+    });
+  }, [items.length]);
 
   useEffect(() => {
-    if (activeIndex === null) return;
+    if (lightboxIndex === null) return;
 
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
-      else if (e.key === "ArrowLeft") showPrev();
-      else if (e.key === "ArrowRight") showNext();
+      if (e.key === "Escape") closeLightbox();
+      else if (e.key === "ArrowLeft") showPrevLightbox();
+      else if (e.key === "ArrowRight") showNextLightbox();
     };
 
     window.addEventListener("keydown", onKeyDown);
@@ -141,12 +278,18 @@ export function ProjectGallery({
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [activeIndex, close, showPrev, showNext]);
+  }, [lightboxIndex, closeLightbox, showPrevLightbox, showNextLightbox]);
 
   if (!items || items.length === 0) return null;
 
-  const activeItem = activeIndex !== null ? items[activeIndex] ?? null : null;
-  const activeRoleLabel = activeItem ? roleLabelFor(activeItem.viewRole) : null;
+  const activeLightboxItem =
+    lightboxIndex !== null ? items[lightboxIndex] ?? null : null;
+  const activeLightboxRole = activeLightboxItem
+    ? roleLabelFor(activeLightboxItem.viewRole)
+    : null;
+  const activeInlineRole = activeInlineItem
+    ? roleLabelFor(activeInlineItem.viewRole)
+    : null;
 
   const filterTabs: Array<{ id: GalleryFilter; label: string }> = [
     { id: "all", label: featureUiCopy.gallery.allFilter },
@@ -156,12 +299,13 @@ export function ProjectGallery({
 
   return (
     <>
-      {gridItems.length > 0 ? (
+      {inlinePool.length > 0 && activeInlineItem ? (
         <section
           aria-label={featureUiCopy.gallery.heading}
           className="container-site mx-auto mt-16 max-w-5xl"
         >
-          <div className="mb-8 flex flex-col gap-4 border-t border-border/55 pt-10 sm:flex-row sm:items-end sm:justify-between">
+          {/* Section Header + Optional Role Filter */}
+          <div className="mb-6 flex flex-col gap-4 border-t border-border/55 pt-10 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <h2 className="font-display text-2xl font-normal tracking-tight text-foreground sm:text-3xl">
                 {featureUiCopy.gallery.heading}
@@ -211,102 +355,172 @@ export function ProjectGallery({
               </div>
             ) : (
               <span className="font-mono text-xs text-muted-foreground">
-                {gridItems.length}
+                {safeInlineIndex + 1} / {visibleInlineItems.length}
               </span>
             )}
           </div>
 
-          <div className="flex flex-col gap-7 sm:gap-9">
-            <AnimatePresence mode="popLayout">
-              {visibleGridItems.map((item, idx) => {
-                const roleLabel = roleLabelFor(item.viewRole);
+          {/* Curated Fixed-Height Interactive Stage */}
+          <div className="overflow-hidden rounded-2xl border border-border/55 bg-card">
+            <div className="group relative h-[260px] w-full bg-background/50 p-2 sm:h-[400px] sm:p-4 md:h-[480px] lg:h-[520px]">
+              <button
+                type="button"
+                onClick={() => openLightboxForUrl(activeInlineItem.url, "showcase")}
+                aria-label={`${featureUiCopy.gallery.openHint}: ${activeInlineItem.alt}`}
+                className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+              >
+                <SmoothStageImage
+                  item={activeInlineItem}
+                  loadedUrls={loadedUrls}
+                  onMarkLoaded={markLoaded}
+                  reducedMotion={shouldReduceMotion}
+                  imgClassName="absolute inset-0 m-auto max-h-full max-w-full rounded-xl object-contain"
+                />
+              </button>
 
-                return (
-                  <motion.figure
-                    key={item.url}
-                    layout={!shouldReduceMotion}
-                    initial={
-                      shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 14 }
-                    }
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={
-                      shouldReduceMotion
-                        ? { opacity: 0 }
-                        : { opacity: 0, y: -8 }
-                    }
-                    transition={{
-                      duration: shouldReduceMotion ? 0 : 0.36,
-                      ease: EASE_OUT_EXPO,
-                      delay: shouldReduceMotion ? 0 : Math.min(idx * 0.05, 0.2),
-                    }}
-                    className="group overflow-hidden rounded-2xl border border-border/55 bg-card transition-colors hover:border-border"
+              {visibleInlineItems.length > 1 ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={showPrevInline}
+                    aria-label={featureUiCopy.gallery.previousLabel}
+                    className="absolute left-3 top-1/2 z-10 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-card/90 text-foreground opacity-90 backdrop-blur-sm transition-colors hover:bg-foreground hover:text-background cursor-pointer sm:left-4 sm:size-10"
                   >
-                    <button
-                      type="button"
-                      onClick={() => openItemByUrl(item.url)}
-                      aria-label={`${featureUiCopy.gallery.openHint}: ${item.alt}`}
-                      className="relative block w-full overflow-hidden bg-background/40 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
-                    >
+                    <ChevronLeft className="size-4 sm:size-5" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={showNextInline}
+                    aria-label={featureUiCopy.gallery.nextLabel}
+                    className="absolute right-3 top-1/2 z-10 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-card/90 text-foreground opacity-90 backdrop-blur-sm transition-colors hover:bg-foreground hover:text-background cursor-pointer sm:right-4 sm:size-10"
+                  >
+                    <ChevronRight className="size-4 sm:size-5" aria-hidden="true" />
+                  </button>
+                </>
+              ) : null}
+            </div>
+
+            {/* Context Footer Bar */}
+            <div className="flex flex-col gap-3 border-t border-border/45 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-6">
+              <div className="min-w-0 space-y-1">
+                <div className="flex items-center gap-3 text-xs">
+                  {activeInlineRole ? (
+                    <span className="font-medium text-primary">
+                      {activeInlineRole}
+                    </span>
+                  ) : null}
+                  <span className="font-mono text-muted-foreground">
+                    {safeInlineIndex + 1} / {visibleInlineItems.length}
+                  </span>
+                </div>
+                <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
+                  {activeInlineItem.caption || activeInlineItem.alt}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => openLightboxForUrl(activeInlineItem.url, "showcase")}
+                className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full bg-background/80 px-3.5 py-2 text-xs font-medium text-foreground transition-colors hover:bg-foreground hover:text-background cursor-pointer sm:self-auto"
+              >
+                <Maximize2 className="size-3.5" aria-hidden="true" />
+                <span>{featureUiCopy.gallery.viewFullLabel}</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Styled Thumbnail Selector Strip */}
+          {visibleInlineItems.length > 1 ? (
+            <div
+              role="tablist"
+              aria-label={`${projectTitle} views`}
+              className={`mt-4 grid gap-3 ${
+                visibleInlineItems.length === 2
+                  ? "grid-cols-2"
+                  : visibleInlineItems.length === 3
+                    ? "grid-cols-2 sm:grid-cols-3"
+                    : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5"
+              }`}
+            >
+              {visibleInlineItems.map((thumb, idx) => {
+                const isSelected = idx === safeInlineIndex;
+                const thumbRole = roleLabelFor(thumb.viewRole);
+                return (
+                  <button
+                    key={thumb.url}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    onClick={() => setInlineIndex(idx)}
+                    className={`group relative flex flex-col overflow-hidden rounded-xl border bg-card text-left transition-colors cursor-pointer ${
+                      isSelected
+                        ? "border-foreground/60"
+                        : "border-border/45 hover:border-border"
+                    }`}
+                  >
+                    <div className="flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-background/55 p-1.5">
                       <img
-                        src={getOptimizedImageUrl(item.url, 1600, 86)}
-                        srcSet={getSanitySrcSet(item.url)}
-                        sizes="(max-width: 1024px) 100vw, 992px"
-                        alt={item.alt}
+                        src={thumbSrc(thumb.url)}
+                        alt=""
                         loading="lazy"
                         decoding="async"
-                        className="block h-auto w-full transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.01]"
+                        className={`max-h-full max-w-full rounded-[6px] object-contain transition-opacity duration-200 ${
+                          isSelected
+                            ? "opacity-100"
+                            : "opacity-70 group-hover:opacity-100"
+                        }`}
                       />
+                    </div>
+                    <div className="flex flex-col gap-0.5 px-2.5 py-2">
+                      {thumbRole ? (
+                        <span className="truncate text-[11px] font-medium text-primary">
+                          {thumbRole}
+                        </span>
+                      ) : null}
                       <span
-                        aria-hidden="true"
-                        className="pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-background/85 px-3 py-1.5 text-xs font-medium text-foreground opacity-0 backdrop-blur-md transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
+                        className={`truncate text-xs ${
+                          isSelected
+                            ? "font-medium text-foreground"
+                            : "text-muted-foreground group-hover:text-foreground"
+                        }`}
                       >
-                        <Maximize2 className="size-3.5" />
-                        <span>{featureUiCopy.gallery.viewFullLabel}</span>
+                        {shortCaptionLabel(thumb, idx)}
                       </span>
-                    </button>
-
-                    <figcaption className="flex flex-col gap-3 border-t border-border/40 px-4 py-4 sm:flex-row sm:items-end sm:justify-between sm:gap-6 sm:px-6">
-                      <div className="min-w-0 space-y-1">
-                        {roleLabel ? (
-                          <span className="block text-xs font-medium text-primary">
-                            {roleLabel}
-                          </span>
-                        ) : null}
-                        <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-                          {item.caption || item.alt}
-                        </p>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => openItemByUrl(item.url)}
-                        className="inline-flex shrink-0 items-center gap-1.5 self-start text-xs font-medium text-foreground/80 transition-colors hover:text-foreground cursor-pointer sm:self-auto"
-                      >
-                        <Maximize2 className="size-3.5" aria-hidden="true" />
-                        <span>{featureUiCopy.gallery.viewFullLabel}</span>
-                      </button>
-                    </figcaption>
-                  </motion.figure>
+                    </div>
+                    {isSelected ? (
+                      <motion.span
+                        layoutId={`gallery-thumb-indicator-${projectSlug}`}
+                        transition={
+                          shouldReduceMotion
+                            ? { duration: 0 }
+                            : { duration: 0.28, ease: EASE_OUT_EXPO }
+                        }
+                        className="absolute inset-x-0 bottom-0 h-0.5 bg-foreground"
+                        aria-hidden="true"
+                      />
+                    ) : null}
+                  </button>
                 );
               })}
-            </AnimatePresence>
-          </div>
+            </div>
+          ) : null}
         </section>
       ) : null}
 
+      {/* Full-Screen Animated Lightbox (fixed-height stage, zero shrinking) */}
       <AnimatePresence>
-        {activeItem && activeIndex !== null ? (
+        {activeLightboxItem && lightboxIndex !== null ? (
           <motion.div
             key="gallery-lightbox-backdrop"
             role="dialog"
             aria-modal="true"
-            aria-label={`${projectTitle} screenshot ${activeIndex + 1} of ${items.length}`}
+            aria-label={`${projectTitle} screenshot ${lightboxIndex + 1} of ${items.length}`}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: shouldReduceMotion ? 0 : 0.22, ease: EASE_OUT_EXPO }}
             className="fixed inset-0 z-50 flex items-center justify-center bg-background/94 p-3 backdrop-blur-md sm:p-6 md:p-8"
-            onClick={close}
+            onClick={closeLightbox}
           >
             <motion.div
               key="gallery-lightbox-panel"
@@ -321,19 +535,19 @@ export function ProjectGallery({
                   ? { opacity: 0 }
                   : { opacity: 0, scale: 0.97, y: 10 }
               }
-              transition={{ duration: shouldReduceMotion ? 0 : 0.3, ease: EASE_OUT_EXPO }}
-              className="relative flex max-h-[94vh] w-full max-w-6xl flex-col gap-3 rounded-3xl border border-border/55 bg-card p-3 sm:gap-4 sm:p-5"
+              transition={{ duration: shouldReduceMotion ? 0 : 0.28, ease: EASE_OUT_EXPO }}
+              className="relative flex max-h-[94vh] w-full max-w-6xl flex-col overflow-hidden rounded-3xl border border-border/55 bg-card"
               onClick={(e) => e.stopPropagation()}
             >
-              {/* Header */}
-              <div className="flex items-center justify-between gap-4 px-1">
+              {/* Lightbox Header */}
+              <div className="flex items-center justify-between gap-4 border-b border-border/45 px-4 py-3 sm:px-6">
                 <div className="flex min-w-0 items-center gap-3">
                   <span className="font-mono text-xs text-muted-foreground">
-                    {activeIndex + 1} / {items.length}
+                    {lightboxIndex + 1} / {items.length}
                   </span>
-                  {activeRoleLabel ? (
+                  {activeLightboxRole ? (
                     <span className="truncate text-xs font-medium text-primary">
-                      {activeRoleLabel}
+                      {activeLightboxRole}
                     </span>
                   ) : null}
                   <span className="hidden truncate text-xs text-muted-foreground md:inline">
@@ -343,7 +557,7 @@ export function ProjectGallery({
 
                 <button
                   type="button"
-                  onClick={close}
+                  onClick={closeLightbox}
                   aria-label={featureUiCopy.gallery.closeLabel}
                   className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-background/80 text-foreground transition-colors hover:bg-foreground hover:text-background cursor-pointer"
                 >
@@ -351,47 +565,31 @@ export function ProjectGallery({
                 </button>
               </div>
 
-              {/* Stage (natural aspect ratio, zero cropping) */}
-              <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-2xl bg-background/60 p-1 sm:p-2">
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.img
-                    key={activeItem.url}
-                    src={getOptimizedImageUrl(activeItem.url, 1800, 90)}
-                    alt={activeItem.alt}
-                    initial={
-                      shouldReduceMotion
-                        ? { opacity: 1 }
-                        : { opacity: 0, x: slideDirection * 18 }
-                    }
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={
-                      shouldReduceMotion
-                        ? { opacity: 0 }
-                        : { opacity: 0, x: slideDirection * -18 }
-                    }
-                    transition={{
-                      duration: shouldReduceMotion ? 0 : 0.24,
-                      ease: EASE_OUT_EXPO,
-                    }}
-                    className="max-h-[64vh] w-auto max-w-full rounded-xl object-contain sm:max-h-[68vh]"
-                  />
-                </AnimatePresence>
+              {/* Fixed-Height Lightbox Stage (never collapses while loading) */}
+              <div className="relative h-[52vh] w-full bg-background/60 p-3 sm:h-[60vh] sm:p-5 lg:h-[64vh]">
+                <SmoothStageImage
+                  item={activeLightboxItem}
+                  loadedUrls={loadedUrls}
+                  onMarkLoaded={markLoaded}
+                  reducedMotion={shouldReduceMotion}
+                  imgClassName="absolute inset-0 m-auto max-h-full max-w-full rounded-xl object-contain"
+                />
 
                 {items.length > 1 ? (
                   <>
                     <button
                       type="button"
-                      onClick={showPrev}
+                      onClick={showPrevLightbox}
                       aria-label={featureUiCopy.gallery.previousLabel}
-                      className="absolute left-3 top-1/2 inline-flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-card/90 text-foreground backdrop-blur-sm transition-colors hover:bg-foreground hover:text-background cursor-pointer"
+                      className="absolute left-3 top-1/2 z-10 inline-flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-card/90 text-foreground backdrop-blur-sm transition-colors hover:bg-foreground hover:text-background cursor-pointer sm:left-5"
                     >
                       <ChevronLeft className="size-5" aria-hidden="true" />
                     </button>
                     <button
                       type="button"
-                      onClick={showNext}
+                      onClick={showNextLightbox}
                       aria-label={featureUiCopy.gallery.nextLabel}
-                      className="absolute right-3 top-1/2 inline-flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-card/90 text-foreground backdrop-blur-sm transition-colors hover:bg-foreground hover:text-background cursor-pointer"
+                      className="absolute right-3 top-1/2 z-10 inline-flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-card/90 text-foreground backdrop-blur-sm transition-colors hover:bg-foreground hover:text-background cursor-pointer sm:right-5"
                     >
                       <ChevronRight className="size-5" aria-hidden="true" />
                     </button>
@@ -399,20 +597,20 @@ export function ProjectGallery({
                 ) : null}
               </div>
 
-              {/* Caption + uncropped thumbnail strip */}
-              <div className="flex flex-col gap-3 px-1">
+              {/* Caption + Styled Lightbox Thumbnail Bar */}
+              <div className="flex flex-col gap-3 border-t border-border/45 px-4 py-4 sm:px-6">
                 <p className="max-w-3xl text-sm leading-relaxed text-foreground/90">
-                  {activeItem.caption || activeItem.alt}
+                  {activeLightboxItem.caption || activeLightboxItem.alt}
                 </p>
 
                 {items.length > 1 ? (
                   <div
                     role="tablist"
                     aria-label={`${projectTitle} thumbnails`}
-                    className="flex gap-2 overflow-x-auto pb-1"
+                    className="flex gap-2.5 overflow-x-auto pb-1"
                   >
                     {items.map((thumb, idx) => {
-                      const isCurrent = idx === activeIndex;
+                      const isCurrent = idx === lightboxIndex;
                       return (
                         <button
                           key={thumb.url}
@@ -420,19 +618,39 @@ export function ProjectGallery({
                           role="tab"
                           aria-selected={isCurrent}
                           aria-label={`${idx + 1}: ${thumb.caption || thumb.alt}`}
-                          onClick={() => jumpToIndex(idx)}
-                          className={`relative h-12 w-24 shrink-0 overflow-hidden rounded-lg bg-background/70 p-0.5 transition-all cursor-pointer sm:h-14 sm:w-28 ${
+                          onClick={() => setLightboxIndex(idx)}
+                          className={`group relative flex w-28 shrink-0 flex-col overflow-hidden rounded-lg transition-colors cursor-pointer sm:w-32 ${
                             isCurrent
-                              ? "opacity-100 ring-2 ring-foreground"
-                              : "opacity-55 hover:opacity-90"
+                              ? "bg-background text-foreground"
+                              : "bg-background/45 text-muted-foreground hover:bg-background/75 hover:text-foreground"
                           }`}
                         >
-                          <img
-                            src={getOptimizedImageUrl(thumb.url, 320, 76)}
-                            alt=""
-                            loading="lazy"
-                            className="h-full w-full rounded-[6px] object-contain"
-                          />
+                          <div className="flex aspect-[16/10] w-full items-center justify-center p-1">
+                            <img
+                              src={thumbSrc(thumb.url)}
+                              alt=""
+                              loading="lazy"
+                              decoding="async"
+                              className={`max-h-full max-w-full rounded-[4px] object-contain transition-opacity duration-200 ${
+                                isCurrent
+                                  ? "opacity-100"
+                                  : "opacity-55 group-hover:opacity-90"
+                              }`}
+                            />
+                          </div>
+                          <span
+                            className={`truncate px-1.5 pb-1.5 text-[11px] ${
+                              isCurrent ? "font-medium" : ""
+                            }`}
+                          >
+                            {shortCaptionLabel(thumb, idx)}
+                          </span>
+                          {isCurrent ? (
+                            <span
+                              className="absolute inset-x-0 bottom-0 h-0.5 bg-foreground"
+                              aria-hidden="true"
+                            />
+                          ) : null}
                         </button>
                       );
                     })}

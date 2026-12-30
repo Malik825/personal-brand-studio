@@ -127,7 +127,7 @@ export const nowContent = {
 export const featureUiCopy = {
   gallery: {
     heading: "Inside the product",
-    subheading: "Select any screenshot to inspect the full interface and workflow details.",
+    subheading: "Browse each workflow below or open full size for closer inspection.",
     openHint: "Open screenshot",
     viewFullLabel: "View full size",
     closeLabel: "Close preview",
