@@ -360,9 +360,9 @@ export function ProjectGallery({
             )}
           </div>
 
-          {/* Curated Fixed-Height Interactive Stage */}
+          {/* Compact Interactive Stage — works cleanly in both light & dark themes */}
           <div className="overflow-hidden rounded-2xl border border-border/55 bg-card">
-            <div className="group relative h-[260px] w-full bg-background/50 p-2 sm:h-[400px] sm:p-4 md:h-[480px] lg:h-[520px]">
+            <div className="group relative aspect-[16/10] w-full bg-muted/75 p-1.5 sm:p-2 dark:bg-background/70">
               <button
                 type="button"
                 onClick={() => openLightboxForUrl(activeInlineItem.url, "showcase")}
@@ -374,7 +374,7 @@ export function ProjectGallery({
                   loadedUrls={loadedUrls}
                   onMarkLoaded={markLoaded}
                   reducedMotion={shouldReduceMotion}
-                  imgClassName="absolute inset-0 m-auto max-h-full max-w-full rounded-xl object-contain"
+                  imgClassName="absolute inset-0 m-auto max-h-full max-w-full rounded-lg object-contain ring-1 ring-border/35"
                 />
               </button>
 
@@ -384,26 +384,26 @@ export function ProjectGallery({
                     type="button"
                     onClick={showPrevInline}
                     aria-label={featureUiCopy.gallery.previousLabel}
-                    className="absolute left-3 top-1/2 z-10 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-card/90 text-foreground opacity-90 backdrop-blur-sm transition-colors hover:bg-foreground hover:text-background cursor-pointer sm:left-4 sm:size-10"
+                    className="absolute left-2.5 top-1/2 z-10 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-full bg-card/92 text-foreground shadow-sm backdrop-blur-sm transition-colors hover:bg-foreground hover:text-background cursor-pointer sm:left-3.5 sm:size-9"
                   >
-                    <ChevronLeft className="size-4 sm:size-5" aria-hidden="true" />
+                    <ChevronLeft className="size-4" aria-hidden="true" />
                   </button>
                   <button
                     type="button"
                     onClick={showNextInline}
                     aria-label={featureUiCopy.gallery.nextLabel}
-                    className="absolute right-3 top-1/2 z-10 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-card/90 text-foreground opacity-90 backdrop-blur-sm transition-colors hover:bg-foreground hover:text-background cursor-pointer sm:right-4 sm:size-10"
+                    className="absolute right-2.5 top-1/2 z-10 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-full bg-card/92 text-foreground shadow-sm backdrop-blur-sm transition-colors hover:bg-foreground hover:text-background cursor-pointer sm:right-3.5 sm:size-9"
                   >
-                    <ChevronRight className="size-4 sm:size-5" aria-hidden="true" />
+                    <ChevronRight className="size-4" aria-hidden="true" />
                   </button>
                 </>
               ) : null}
             </div>
 
-            {/* Context Footer Bar */}
-            <div className="flex flex-col gap-3 border-t border-border/45 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-6">
-              <div className="min-w-0 space-y-1">
-                <div className="flex items-center gap-3 text-xs">
+            {/* Compact Context Footer Bar */}
+            <div className="flex flex-col gap-2.5 border-t border-border/50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-5 sm:px-5">
+              <div className="min-w-0 space-y-0.5">
+                <div className="flex items-center gap-2.5 text-xs">
                   {activeInlineRole ? (
                     <span className="font-medium text-primary">
                       {activeInlineRole}
@@ -413,7 +413,7 @@ export function ProjectGallery({
                     {safeInlineIndex + 1} / {visibleInlineItems.length}
                   </span>
                 </div>
-                <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
+                <p className="max-w-2xl text-sm leading-snug text-muted-foreground">
                   {activeInlineItem.caption || activeInlineItem.alt}
                 </p>
               </div>
@@ -421,7 +421,7 @@ export function ProjectGallery({
               <button
                 type="button"
                 onClick={() => openLightboxForUrl(activeInlineItem.url, "showcase")}
-                className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full bg-background/80 px-3.5 py-2 text-xs font-medium text-foreground transition-colors hover:bg-foreground hover:text-background cursor-pointer sm:self-auto"
+                className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full bg-muted px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-foreground hover:text-background cursor-pointer dark:bg-background/80 sm:self-auto"
               >
                 <Maximize2 className="size-3.5" aria-hidden="true" />
                 <span>{featureUiCopy.gallery.viewFullLabel}</span>
@@ -429,12 +429,12 @@ export function ProjectGallery({
             </div>
           </div>
 
-          {/* Styled Thumbnail Selector Strip */}
+          {/* Tight Styled Thumbnail Strip */}
           {visibleInlineItems.length > 1 ? (
             <div
               role="tablist"
               aria-label={`${projectTitle} views`}
-              className={`mt-4 grid gap-3 ${
+              className={`mt-3 grid gap-2.5 ${
                 visibleInlineItems.length === 2
                   ? "grid-cols-2"
                   : visibleInlineItems.length === 3
@@ -454,31 +454,31 @@ export function ProjectGallery({
                     onClick={() => setInlineIndex(idx)}
                     className={`group relative flex flex-col overflow-hidden rounded-xl border bg-card text-left transition-colors cursor-pointer ${
                       isSelected
-                        ? "border-foreground/60"
-                        : "border-border/45 hover:border-border"
+                        ? "border-foreground/65"
+                        : "border-border/50 hover:border-border"
                     }`}
                   >
-                    <div className="flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-background/55 p-1.5">
+                    <div className="flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-muted/65 p-1 dark:bg-background/60">
                       <img
                         src={thumbSrc(thumb.url)}
                         alt=""
                         loading="lazy"
                         decoding="async"
-                        className={`max-h-full max-w-full rounded-[6px] object-contain transition-opacity duration-200 ${
+                        className={`max-h-full max-w-full rounded-[5px] object-contain transition-opacity duration-200 ${
                           isSelected
                             ? "opacity-100"
-                            : "opacity-70 group-hover:opacity-100"
+                            : "opacity-75 group-hover:opacity-100"
                         }`}
                       />
                     </div>
-                    <div className="flex flex-col gap-0.5 px-2.5 py-2">
+                    <div className="flex flex-col px-2 py-1.5">
                       {thumbRole ? (
-                        <span className="truncate text-[11px] font-medium text-primary">
+                        <span className="truncate text-[10px] font-medium leading-tight text-primary">
                           {thumbRole}
                         </span>
                       ) : null}
                       <span
-                        className={`truncate text-xs ${
+                        className={`truncate text-xs leading-snug ${
                           isSelected
                             ? "font-medium text-foreground"
                             : "text-muted-foreground group-hover:text-foreground"
@@ -540,7 +540,7 @@ export function ProjectGallery({
               onClick={(e) => e.stopPropagation()}
             >
               {/* Lightbox Header */}
-              <div className="flex items-center justify-between gap-4 border-b border-border/45 px-4 py-3 sm:px-6">
+              <div className="flex items-center justify-between gap-4 border-b border-border/50 px-4 py-2.5 sm:px-5">
                 <div className="flex min-w-0 items-center gap-3">
                   <span className="font-mono text-xs text-muted-foreground">
                     {lightboxIndex + 1} / {items.length}
@@ -559,20 +559,20 @@ export function ProjectGallery({
                   type="button"
                   onClick={closeLightbox}
                   aria-label={featureUiCopy.gallery.closeLabel}
-                  className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-background/80 text-foreground transition-colors hover:bg-foreground hover:text-background cursor-pointer"
+                  className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-foreground transition-colors hover:bg-foreground hover:text-background cursor-pointer dark:bg-background/80"
                 >
                   <X className="size-4" aria-hidden="true" />
                 </button>
               </div>
 
-              {/* Fixed-Height Lightbox Stage (never collapses while loading) */}
-              <div className="relative h-[52vh] w-full bg-background/60 p-3 sm:h-[60vh] sm:p-5 lg:h-[64vh]">
+              {/* Fixed-Height Lightbox Stage (tight padding, balanced light/dark contrast) */}
+              <div className="relative h-[56vh] w-full bg-muted/75 p-1.5 sm:h-[62vh] sm:p-2.5 lg:h-[66vh] dark:bg-background/70">
                 <SmoothStageImage
                   item={activeLightboxItem}
                   loadedUrls={loadedUrls}
                   onMarkLoaded={markLoaded}
                   reducedMotion={shouldReduceMotion}
-                  imgClassName="absolute inset-0 m-auto max-h-full max-w-full rounded-xl object-contain"
+                  imgClassName="absolute inset-0 m-auto max-h-full max-w-full rounded-lg object-contain ring-1 ring-border/35"
                 />
 
                 {items.length > 1 ? (
@@ -581,7 +581,7 @@ export function ProjectGallery({
                       type="button"
                       onClick={showPrevLightbox}
                       aria-label={featureUiCopy.gallery.previousLabel}
-                      className="absolute left-3 top-1/2 z-10 inline-flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-card/90 text-foreground backdrop-blur-sm transition-colors hover:bg-foreground hover:text-background cursor-pointer sm:left-5"
+                      className="absolute left-2.5 top-1/2 z-10 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-card/92 text-foreground shadow-sm backdrop-blur-sm transition-colors hover:bg-foreground hover:text-background cursor-pointer sm:left-4 sm:size-10"
                     >
                       <ChevronLeft className="size-5" aria-hidden="true" />
                     </button>
@@ -589,7 +589,7 @@ export function ProjectGallery({
                       type="button"
                       onClick={showNextLightbox}
                       aria-label={featureUiCopy.gallery.nextLabel}
-                      className="absolute right-3 top-1/2 z-10 inline-flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-card/90 text-foreground backdrop-blur-sm transition-colors hover:bg-foreground hover:text-background cursor-pointer sm:right-5"
+                      className="absolute right-2.5 top-1/2 z-10 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-card/92 text-foreground shadow-sm backdrop-blur-sm transition-colors hover:bg-foreground hover:text-background cursor-pointer sm:right-4 sm:size-10"
                     >
                       <ChevronRight className="size-5" aria-hidden="true" />
                     </button>
@@ -597,9 +597,9 @@ export function ProjectGallery({
                 ) : null}
               </div>
 
-              {/* Caption + Styled Lightbox Thumbnail Bar */}
-              <div className="flex flex-col gap-3 border-t border-border/45 px-4 py-4 sm:px-6">
-                <p className="max-w-3xl text-sm leading-relaxed text-foreground/90">
+              {/* Compact Caption + Lightbox Thumbnail Bar */}
+              <div className="flex flex-col gap-2.5 border-t border-border/50 px-4 py-3 sm:px-5">
+                <p className="max-w-3xl text-sm leading-snug text-foreground/90">
                   {activeLightboxItem.caption || activeLightboxItem.alt}
                 </p>
 
@@ -607,7 +607,7 @@ export function ProjectGallery({
                   <div
                     role="tablist"
                     aria-label={`${projectTitle} thumbnails`}
-                    className="flex gap-2.5 overflow-x-auto pb-1"
+                    className="flex gap-2 overflow-x-auto pb-0.5"
                   >
                     {items.map((thumb, idx) => {
                       const isCurrent = idx === lightboxIndex;
@@ -621,8 +621,8 @@ export function ProjectGallery({
                           onClick={() => setLightboxIndex(idx)}
                           className={`group relative flex w-28 shrink-0 flex-col overflow-hidden rounded-lg transition-colors cursor-pointer sm:w-32 ${
                             isCurrent
-                              ? "bg-background text-foreground"
-                              : "bg-background/45 text-muted-foreground hover:bg-background/75 hover:text-foreground"
+                              ? "bg-muted text-foreground dark:bg-background"
+                              : "bg-muted/40 text-muted-foreground hover:bg-muted/80 hover:text-foreground dark:bg-background/40 dark:hover:bg-background/75"
                           }`}
                         >
                           <div className="flex aspect-[16/10] w-full items-center justify-center p-1">
@@ -634,12 +634,12 @@ export function ProjectGallery({
                               className={`max-h-full max-w-full rounded-[4px] object-contain transition-opacity duration-200 ${
                                 isCurrent
                                   ? "opacity-100"
-                                  : "opacity-55 group-hover:opacity-90"
+                                  : "opacity-60 group-hover:opacity-95"
                               }`}
                             />
                           </div>
                           <span
-                            className={`truncate px-1.5 pb-1.5 text-[11px] ${
+                            className={`truncate px-1.5 pb-1 text-[11px] ${
                               isCurrent ? "font-medium" : ""
                             }`}
                           >

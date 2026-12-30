@@ -484,11 +484,11 @@ function CaseStudy() {
               <h2 className="text-sm font-medium text-primary">
                 {workUiCopy.caseStudy.sections.approach}
               </h2>
-              <ol className="grid gap-4">
+              <ol className="grid gap-3.5">
                 {p.approach.map((a) => (
                   <li
                     key={a}
-                    className="rounded-2xl border border-border/55 bg-card p-5 text-base leading-relaxed text-foreground/90 sm:p-6 sm:text-lg"
+                    className="rounded-2xl border border-border/55 bg-card p-4 text-base leading-relaxed text-foreground/90 sm:p-5"
                   >
                     {a}
                   </li>
@@ -502,8 +502,8 @@ function CaseStudy() {
               <h2 className="text-sm font-medium text-primary">
                 {workUiCopy.caseStudy.sections.outcome}
               </h2>
-              <div className="rounded-2xl border border-border/55 bg-card p-6 sm:p-8">
-                <p className="font-sans text-lg leading-relaxed text-foreground/90 sm:text-xl">
+              <div className="rounded-2xl border border-border/55 bg-card p-5 sm:p-6">
+                <p className="font-sans text-lg leading-relaxed text-foreground/90">
                   {p.outcome}
                 </p>
               </div>
@@ -536,9 +536,9 @@ function CaseStudy() {
         </div>
 
         {/* Closing Conversion + Next Case Study */}
-        <div className="container-site mx-auto mt-20 max-w-5xl space-y-6 pb-20">
+        <div className="container-site mx-auto mt-16 max-w-5xl space-y-5 pb-16">
           <FadeUp>
-            <div className="flex flex-col justify-between gap-6 rounded-3xl border border-border/55 bg-card p-7 sm:flex-row sm:items-center sm:p-9">
+            <div className="flex flex-col justify-between gap-5 rounded-3xl border border-border/55 bg-card p-5 sm:flex-row sm:items-center sm:p-7">
               <div>
                 <p className="font-display text-2xl text-foreground sm:text-3xl">
                   {conversionCopy.caseStudyCta.headingPrefix} {p.title}?
@@ -570,7 +570,7 @@ function CaseStudy() {
             <Link
               to="/work/$slug"
               params={{ slug: next.slug }}
-              className="group mt-6 block rounded-3xl border border-border/55 bg-card p-7 transition-colors hover:bg-card/80 sm:p-9"
+              className="group mt-5 block rounded-3xl border border-border/55 bg-card p-5 transition-colors hover:bg-card/80 sm:p-7"
             >
               <div className="flex items-center justify-between text-xs text-muted-foreground">
                 <span>{workUiCopy.caseStudy.sections.nextProject}</span>
