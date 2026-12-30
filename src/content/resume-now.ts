@@ -33,7 +33,6 @@ export const resumeCopy = {
     languages: "English (Fluent), Kusaal / Twi (Native)",
     activitiesLabel: "Activities",
     activities: "Hackathon Participant (University of Cape Coast, 2023), Web Development Mentor",
-    phones: ["+233 25 782 5866", "+233 59 306 5415"] as const,
   },
   labels: {
     website: "sulemalik.com",

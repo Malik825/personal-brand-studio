@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as CvHubRouteImport } from './routes/cv-hub'
 import { Route as LlmsFullDottxtRouteImport } from './routes/llms-full[.]txt'
 import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as NowRouteImport } from './routes/now'
@@ -30,6 +31,10 @@ import { Route as WorkIndexRouteImport } from './routes/work.index'
 import { Route as WorkSlugRouteImport } from './routes/work.$slug'
 import { Route as WritingIndexRouteImport } from './routes/writing.index'
 import { Route as WritingSlugRouteImport } from './routes/writing.$slug'
+import { Route as ApiCvHubDataRouteImport } from './routes/api.cv-hub.data'
+import { Route as ApiCvHubLoginRouteImport } from './routes/api.cv-hub.login'
+import { Route as ApiCvHubLogoutRouteImport } from './routes/api.cv-hub.logout'
+import { Route as ApiCvHubSessionRouteImport } from './routes/api.cv-hub.session'
 import { Route as ApiPublicArticleViewsRouteImport } from './routes/api.public.article-views'
 import { Route as ApiPublicPortfolioChatRouteImport } from './routes/api.public.portfolio-chat'
 import { Route as ApiPublicSearchRouteImport } from './routes/api.public.search'
@@ -49,6 +54,11 @@ const AboutRoute = AboutRouteImport.update({
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CvHubRoute = CvHubRouteImport.update({
+  id: '/cv-hub',
+  path: '/cv-hub',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LlmsFullDottxtRoute = LlmsFullDottxtRouteImport.update({
@@ -141,6 +151,26 @@ const WritingSlugRoute = WritingSlugRouteImport.update({
   path: '/$slug',
   getParentRoute: () => WritingRoute,
 } as any)
+const ApiCvHubDataRoute = ApiCvHubDataRouteImport.update({
+  id: '/api/cv-hub/data',
+  path: '/api/cv-hub/data',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiCvHubLoginRoute = ApiCvHubLoginRouteImport.update({
+  id: '/api/cv-hub/login',
+  path: '/api/cv-hub/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiCvHubLogoutRoute = ApiCvHubLogoutRouteImport.update({
+  id: '/api/cv-hub/logout',
+  path: '/api/cv-hub/logout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiCvHubSessionRoute = ApiCvHubSessionRouteImport.update({
+  id: '/api/cv-hub/session',
+  path: '/api/cv-hub/session',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicArticleViewsRoute = ApiPublicArticleViewsRouteImport.update({
   id: '/api/public/article-views',
   path: '/api/public/article-views',
@@ -172,6 +202,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/contact': typeof ContactRoute
+  '/cv-hub': typeof CvHubRoute
   '/llms-full.txt': typeof LlmsFullDottxtRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/now': typeof NowRoute
@@ -190,6 +221,10 @@ export interface FileRoutesByFullPath {
   '/ask/': typeof AskIndexRoute
   '/work/': typeof WorkIndexRoute
   '/writing/': typeof WritingIndexRoute
+  '/api/cv-hub/data': typeof ApiCvHubDataRoute
+  '/api/cv-hub/login': typeof ApiCvHubLoginRoute
+  '/api/cv-hub/logout': typeof ApiCvHubLogoutRoute
+  '/api/cv-hub/session': typeof ApiCvHubSessionRoute
   '/api/public/article-views': typeof ApiPublicArticleViewsRoute
   '/api/public/portfolio-chat': typeof ApiPublicPortfolioChatRoute
   '/api/public/search': typeof ApiPublicSearchRoute
@@ -200,6 +235,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/contact': typeof ContactRoute
+  '/cv-hub': typeof CvHubRoute
   '/llms-full.txt': typeof LlmsFullDottxtRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/now': typeof NowRoute
@@ -216,6 +252,10 @@ export interface FileRoutesByTo {
   '/ask': typeof AskIndexRoute
   '/work': typeof WorkIndexRoute
   '/writing': typeof WritingIndexRoute
+  '/api/cv-hub/data': typeof ApiCvHubDataRoute
+  '/api/cv-hub/login': typeof ApiCvHubLoginRoute
+  '/api/cv-hub/logout': typeof ApiCvHubLogoutRoute
+  '/api/cv-hub/session': typeof ApiCvHubSessionRoute
   '/api/public/article-views': typeof ApiPublicArticleViewsRoute
   '/api/public/portfolio-chat': typeof ApiPublicPortfolioChatRoute
   '/api/public/search': typeof ApiPublicSearchRoute
@@ -227,6 +267,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/contact': typeof ContactRoute
+  '/cv-hub': typeof CvHubRoute
   '/llms-full.txt': typeof LlmsFullDottxtRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/now': typeof NowRoute
@@ -245,6 +286,10 @@ export interface FileRoutesById {
   '/ask/': typeof AskIndexRoute
   '/work/': typeof WorkIndexRoute
   '/writing/': typeof WritingIndexRoute
+  '/api/cv-hub/data': typeof ApiCvHubDataRoute
+  '/api/cv-hub/login': typeof ApiCvHubLoginRoute
+  '/api/cv-hub/logout': typeof ApiCvHubLogoutRoute
+  '/api/cv-hub/session': typeof ApiCvHubSessionRoute
   '/api/public/article-views': typeof ApiPublicArticleViewsRoute
   '/api/public/portfolio-chat': typeof ApiPublicPortfolioChatRoute
   '/api/public/search': typeof ApiPublicSearchRoute
@@ -257,6 +302,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/contact'
+    | '/cv-hub'
     | '/llms-full.txt'
     | '/llms.txt'
     | '/now'
@@ -275,6 +321,10 @@ export interface FileRouteTypes {
     | '/ask/'
     | '/work/'
     | '/writing/'
+    | '/api/cv-hub/data'
+    | '/api/cv-hub/login'
+    | '/api/cv-hub/logout'
+    | '/api/cv-hub/session'
     | '/api/public/article-views'
     | '/api/public/portfolio-chat'
     | '/api/public/search'
@@ -285,6 +335,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/contact'
+    | '/cv-hub'
     | '/llms-full.txt'
     | '/llms.txt'
     | '/now'
@@ -301,6 +352,10 @@ export interface FileRouteTypes {
     | '/ask'
     | '/work'
     | '/writing'
+    | '/api/cv-hub/data'
+    | '/api/cv-hub/login'
+    | '/api/cv-hub/logout'
+    | '/api/cv-hub/session'
     | '/api/public/article-views'
     | '/api/public/portfolio-chat'
     | '/api/public/search'
@@ -311,6 +366,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/contact'
+    | '/cv-hub'
     | '/llms-full.txt'
     | '/llms.txt'
     | '/now'
@@ -329,6 +385,10 @@ export interface FileRouteTypes {
     | '/ask/'
     | '/work/'
     | '/writing/'
+    | '/api/cv-hub/data'
+    | '/api/cv-hub/login'
+    | '/api/cv-hub/logout'
+    | '/api/cv-hub/session'
     | '/api/public/article-views'
     | '/api/public/portfolio-chat'
     | '/api/public/search'
@@ -340,6 +400,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   ContactRoute: typeof ContactRoute
+  CvHubRoute: typeof CvHubRoute
   LlmsFullDottxtRoute: typeof LlmsFullDottxtRoute
   LlmsDottxtRoute: typeof LlmsDottxtRoute
   NowRoute: typeof NowRoute
@@ -354,6 +415,10 @@ export interface RootRouteChildren {
   ApiIndexnowRoute: typeof ApiIndexnowRoute
   AskThreadIdRoute: typeof AskThreadIdRoute
   AskIndexRoute: typeof AskIndexRoute
+  ApiCvHubDataRoute: typeof ApiCvHubDataRoute
+  ApiCvHubLoginRoute: typeof ApiCvHubLoginRoute
+  ApiCvHubLogoutRoute: typeof ApiCvHubLogoutRoute
+  ApiCvHubSessionRoute: typeof ApiCvHubSessionRoute
   ApiPublicArticleViewsRoute: typeof ApiPublicArticleViewsRoute
   ApiPublicPortfolioChatRoute: typeof ApiPublicPortfolioChatRoute
   ApiPublicSearchRoute: typeof ApiPublicSearchRoute
@@ -382,6 +447,13 @@ declare module '@tanstack/react-router' {
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cv-hub': {
+      id: '/cv-hub'
+      path: '/cv-hub'
+      fullPath: '/cv-hub'
+      preLoaderRoute: typeof CvHubRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/llms-full.txt': {
@@ -510,6 +582,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WritingSlugRouteImport
       parentRoute: typeof WritingRoute
     }
+    '/api/cv-hub/data': {
+      id: '/api/cv-hub/data'
+      path: '/api/cv-hub/data'
+      fullPath: '/api/cv-hub/data'
+      preLoaderRoute: typeof ApiCvHubDataRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/cv-hub/login': {
+      id: '/api/cv-hub/login'
+      path: '/api/cv-hub/login'
+      fullPath: '/api/cv-hub/login'
+      preLoaderRoute: typeof ApiCvHubLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/cv-hub/logout': {
+      id: '/api/cv-hub/logout'
+      path: '/api/cv-hub/logout'
+      fullPath: '/api/cv-hub/logout'
+      preLoaderRoute: typeof ApiCvHubLogoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/cv-hub/session': {
+      id: '/api/cv-hub/session'
+      path: '/api/cv-hub/session'
+      fullPath: '/api/cv-hub/session'
+      preLoaderRoute: typeof ApiCvHubSessionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/article-views': {
       id: '/api/public/article-views'
       path: '/api/public/article-views'
@@ -577,6 +677,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   ContactRoute: ContactRoute,
+  CvHubRoute: CvHubRoute,
   LlmsFullDottxtRoute: LlmsFullDottxtRoute,
   LlmsDottxtRoute: LlmsDottxtRoute,
   NowRoute: NowRoute,
@@ -591,6 +692,10 @@ const rootRouteChildren: RootRouteChildren = {
   ApiIndexnowRoute: ApiIndexnowRoute,
   AskThreadIdRoute: AskThreadIdRoute,
   AskIndexRoute: AskIndexRoute,
+  ApiCvHubDataRoute: ApiCvHubDataRoute,
+  ApiCvHubLoginRoute: ApiCvHubLoginRoute,
+  ApiCvHubLogoutRoute: ApiCvHubLogoutRoute,
+  ApiCvHubSessionRoute: ApiCvHubSessionRoute,
   ApiPublicArticleViewsRoute: ApiPublicArticleViewsRoute,
   ApiPublicPortfolioChatRoute: ApiPublicPortfolioChatRoute,
   ApiPublicSearchRoute: ApiPublicSearchRoute,

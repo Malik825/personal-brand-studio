@@ -22,11 +22,12 @@ describe("App routing", () => {
     expect(router.matchRoutes("/terms").at(-1)?.routeId).toBe("/terms");
   });
 
-  it("matches /resume, /now, and /rss.xml routes", () => {
+  it("matches /resume, /now, /rss.xml, and /cv-hub routes", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
 
     expect(router.matchRoutes("/resume").at(-1)?.routeId).toBe("/resume");
     expect(router.matchRoutes("/now").at(-1)?.routeId).toBe("/now");
     expect(router.matchRoutes("/rss.xml").at(-1)?.routeId).toBe("/rss.xml");
+    expect(router.matchRoutes("/cv-hub").at(-1)?.routeId).toBe("/cv-hub");
   });
 });

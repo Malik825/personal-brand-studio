@@ -4,6 +4,7 @@ Allow: /
 Disallow: /api/
 Disallow: /ask
 Disallow: /search
+Disallow: /cv-hub
 
 # Allow AI & Answer Engines (GEO & AEO optimization)
 User-agent: GPTBot

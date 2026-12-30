@@ -24,6 +24,9 @@ dist-ssr
 .wrangler/
 .dev.vars
 
+# Private role-specific CV PDFs (keep off git & public hosting)
+cv-variants/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
