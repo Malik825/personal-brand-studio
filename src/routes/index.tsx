@@ -19,7 +19,7 @@ import { LiveLocalTime } from "@/components/site/LiveLocalTime";
 import { homeHeroCopy, homePortraits, siteProofCopy } from "@/content/craft";
 import { trackEvent } from "@/lib/analytics/posthog";
 import { openSiteProof } from "@/lib/site-proof";
-import { BRAND_DESCRIPTION, buildPageMeta } from "@/lib/seo";
+import { BRAND_DESCRIPTION, buildPageMeta, HOME_TITLE } from "@/lib/seo";
 
 const TRANSPARENT_PIXEL =
   "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
@@ -36,11 +36,11 @@ export const Route = createFileRoute("/")({
   },
   head: () => {
     const seo = buildPageMeta({
-      title: "Sule Malik | Product-minded Software Engineer",
+      title: HOME_TITLE,
       description: BRAND_DESCRIPTION,
       path: "/",
       type: "website",
-      imageAlt: "Sule Malik, Product-minded Software Engineer",
+      imageAlt: HOME_TITLE,
     });
 
     return {
@@ -89,20 +89,18 @@ function Home() {
         ref={heroRef}
         className="relative overflow-hidden container-site pt-8 pb-16 sm:pt-12 sm:pb-20 lg:pt-16 lg:pb-24"
       >
-        {/* Mobile Hero (< lg) */}
-        <div className="block lg:hidden">
-          <motion.figure
+        {/* Single Semantic Hero (1 H1 in DOM across mobile & desktop) */}
+        <div className="relative flex min-h-[32rem] flex-col justify-end overflow-hidden rounded-3xl p-6 sm:min-h-[36rem] sm:p-9 lg:grid lg:min-h-0 lg:grid-cols-[1fr_1.12fr] lg:items-center lg:gap-14 lg:overflow-visible lg:rounded-none lg:p-0 xl:gap-20">
+          {/* Mobile Background Portrait (< lg) */}
+          <motion.div
             style={shouldReduceMotion ? {} : { y: portraitParallaxY }}
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.08, ease: cinematicEase }}
-            className="group relative flex min-h-[32rem] flex-col justify-end overflow-hidden rounded-3xl p-6 sm:min-h-[36rem] sm:p-9"
+            className="pointer-events-none absolute inset-0 lg:hidden"
           >
             <picture>
               <source media="(min-width: 1024px)" srcSet={TRANSPARENT_PIXEL} />
               <motion.img
                 src={portraitMobile}
-                alt="Sule Malik"
+                alt="Portrait of Sule Malik, Product & Growth Engineer"
                 width={640}
                 height={853}
                 loading="eager"
@@ -111,81 +109,48 @@ function Home() {
                 initial={shouldReduceMotion ? false : { scale: 1.04 }}
                 animate={{ scale: 1 }}
                 transition={{ duration: 1.1, delay: 0.08, ease: cinematicEase }}
-                className="absolute inset-0 h-full w-full object-cover"
+                className="h-full w-full object-cover"
               />
             </picture>
             <div
-              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent"
+              className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent"
               aria-hidden="true"
             />
-            <figcaption className="relative z-10 text-white">
-              <p className="text-xs font-medium text-white/85">{homeHeroCopy.eyebrow}</p>
-              <h1 className="mt-3 font-display text-3xl leading-[1.12] tracking-tight text-white sm:text-4xl">
-                {homeHeroCopy.mobileHeadlineLead}
-                <em className="italic">{homeHeroCopy.headlineAccent}</em>
-              </h1>
-              <p className="mt-4 max-w-md text-sm leading-relaxed text-white/85 sm:text-base">
-                {homeHeroCopy.subheadline}
-              </p>
-              <div className="mt-6 flex flex-wrap items-center gap-3">
-                <Link
-                  to="/work"
-                  className="btn-solid bg-white text-black hover:bg-white/90"
-                >
-                  {homeHeroCopy.primaryCta}
-                </Link>
-                <Link
-                  to="/resume"
-                  onClick={() => trackEvent("hero_resume_clicked", { surface: "mobile_hero" })}
-                  className="rounded-full bg-black/45 px-4 py-2 text-xs font-medium text-white/95 backdrop-blur-sm transition-colors hover:bg-black/65"
-                >
-                  {homeHeroCopy.secondaryCta}
-                </Link>
-              </div>
-              <button
-                type="button"
-                onClick={() => openSiteProof("mobile_hero")}
-                className="mt-4 text-xs text-white/75 underline decoration-white/35 underline-offset-4 transition-colors hover:text-white cursor-pointer"
-              >
-                {siteProofCopy.triggerLabel}
-              </button>
-            </figcaption>
-          </motion.figure>
-        </div>
+          </motion.div>
 
-        {/* Desktop Hero (>= lg) */}
-        <div className="hidden lg:grid lg:grid-cols-[1fr_1.12fr] lg:items-center lg:gap-14 xl:gap-20">
-          <div>
+          {/* Unified Hero Copy (single <h1>) */}
+          <div className="relative z-10 text-white lg:text-foreground">
             <motion.p
               initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.08, ease: cinematicEase }}
-              className="text-sm font-medium text-primary"
+              className="text-xs font-medium text-white/85 lg:text-sm lg:text-primary"
             >
               {homeHeroCopy.eyebrow}
             </motion.p>
 
-            <h1 className="mt-5 font-display text-3xl leading-[1.12] tracking-tight text-foreground sm:text-4xl sm:leading-[1.08] md:text-5xl lg:text-[2.85rem] xl:text-[3.4rem]">
+            <h1 className="mt-3 font-display text-3xl leading-[1.12] tracking-tight text-white sm:text-4xl lg:mt-5 lg:text-[2.85rem] lg:leading-[1.08] lg:text-foreground xl:text-[3.4rem]">
               {homeHeroCopy.headlineLines.map((line, i) => (
-                <span key={line} className="block overflow-hidden">
+                <span key={line} className="inline lg:block lg:overflow-hidden">
                   <motion.span
-                    className="block"
+                    className="inline lg:block"
                     initial={shouldReduceMotion ? false : { y: "110%", opacity: 0 }}
                     animate={{ y: "0%", opacity: 1 }}
                     transition={{ duration: 0.75, delay: 0.16 + i * 0.1, ease: cinematicEase }}
                   >
                     {line}
                   </motion.span>
+                  {" "}
                 </span>
               ))}
-              <span className="block overflow-hidden">
+              <span className="inline lg:block lg:overflow-hidden">
                 <motion.span
-                  className="block"
+                  className="inline lg:block"
                   initial={shouldReduceMotion ? false : { y: "110%", opacity: 0 }}
                   animate={{ y: "0%", opacity: 1 }}
                   transition={{ duration: 0.75, delay: 0.36, ease: cinematicEase }}
                 >
-                  <em className="italic text-primary">{homeHeroCopy.headlineAccent}</em>
+                  <em className="italic lg:text-primary">{homeHeroCopy.headlineAccent}</em>
                 </motion.span>
               </span>
             </h1>
@@ -194,7 +159,7 @@ function Home() {
               initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.65, delay: 0.48, ease: cinematicEase }}
-              className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground"
+              className="mt-4 max-w-md text-sm leading-relaxed text-white/85 sm:text-base lg:mt-6 lg:max-w-xl lg:text-muted-foreground"
             >
               {homeHeroCopy.subheadline}
             </motion.p>
@@ -203,7 +168,7 @@ function Home() {
               initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.58, ease: cinematicEase }}
-              className="mt-7 flex flex-wrap gap-2"
+              className="mt-7 hidden flex-wrap gap-2 lg:flex"
               aria-label="Core technologies"
             >
               {site.stack.map((t) => (
@@ -221,15 +186,18 @@ function Home() {
               initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.68, ease: cinematicEase }}
-              className="mt-9 flex flex-wrap items-center gap-3"
+              className="mt-6 flex flex-wrap items-center gap-3 lg:mt-9"
             >
-              <Link to="/work" className="btn-solid">
+              <Link
+                to="/work"
+                className="btn-solid bg-white text-black hover:bg-white/90 lg:bg-foreground lg:text-background lg:hover:bg-primary"
+              >
                 {homeHeroCopy.primaryCta}
               </Link>
               <Link
                 to="/resume"
-                onClick={() => trackEvent("hero_resume_clicked", { surface: "desktop_hero" })}
-                className="btn-outline"
+                onClick={() => trackEvent("hero_resume_clicked", { surface: "hero" })}
+                className="rounded-full bg-black/45 px-4 py-2 text-xs font-medium text-white/95 backdrop-blur-sm transition-colors hover:bg-black/65 lg:rounded-full lg:border lg:border-foreground/32 lg:bg-transparent lg:px-[1.4rem] lg:py-[0.7rem] lg:text-[0.9rem] lg:text-foreground lg:backdrop-blur-none lg:hover:border-foreground lg:hover:bg-foreground lg:hover:text-background"
               >
                 {homeHeroCopy.secondaryCta}
               </Link>
@@ -239,22 +207,25 @@ function Home() {
               initial={shouldReduceMotion ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.55, delay: 0.78, ease: cinematicEase }}
-              className="mt-6 flex flex-wrap items-center gap-5"
+              className="mt-4 flex flex-wrap items-center gap-5 lg:mt-6"
             >
-              <LiveLocalTime variant="compact" />
+              <div className="hidden lg:block">
+                <LiveLocalTime variant="compact" />
+              </div>
               <button
                 type="button"
-                onClick={() => openSiteProof("desktop_hero")}
-                className="text-xs font-medium text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-primary hover:decoration-primary cursor-pointer"
+                onClick={() => openSiteProof("hero")}
+                className="text-xs text-white/75 underline decoration-white/35 underline-offset-4 transition-colors hover:text-white cursor-pointer lg:font-medium lg:text-muted-foreground lg:decoration-border lg:hover:text-primary lg:hover:decoration-primary"
               >
                 {siteProofCopy.triggerLabel}
               </button>
             </motion.div>
           </div>
 
+          {/* Desktop Portrait Carousel (>= lg) */}
           <motion.figure
             style={shouldReduceMotion ? {} : { y: portraitParallaxY }}
-            className="relative mx-auto w-full max-w-md will-change-transform sm:max-w-lg lg:mx-0 lg:max-w-[520px] lg:justify-self-end xl:max-w-[580px]"
+            className="relative mx-auto hidden w-full max-w-md will-change-transform sm:max-w-lg lg:mx-0 lg:block lg:max-w-[520px] lg:justify-self-end xl:max-w-[580px]"
           >
             <motion.div
               initial={

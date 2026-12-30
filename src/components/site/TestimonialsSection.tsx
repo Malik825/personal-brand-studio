@@ -48,6 +48,8 @@ function CompanyMark({
         <img
           src={getOptimizedImageUrl(item.companyLogo, 200, 96)}
           alt={size === "sm" ? "" : item.companyLogoAlt || `${item.company} logo`}
+          width={size === "sm" ? 32 : 44}
+          height={size === "sm" ? 32 : 44}
           {...(size === "sm" ? { "aria-hidden": true } : {})}
           loading="lazy"
           decoding="async"

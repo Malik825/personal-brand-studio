@@ -39,6 +39,8 @@ export function ProjectVisual({
             srcSet={srcSet}
             sizes={sizes}
             alt={altText}
+            width={1600}
+            height={1000}
             loading={eager ? "eager" : "lazy"}
             decoding="async"
             onError={() => setImageError(true)}
@@ -65,6 +67,8 @@ export function ProjectVisual({
           srcSet={srcSet}
           sizes={sizes}
           alt={altText}
+          width={800}
+          height={600}
           loading={eager ? "eager" : "lazy"}
           decoding="async"
           onError={() => setImageError(true)}

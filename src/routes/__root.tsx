@@ -14,7 +14,14 @@ import { PostHogClientProvider } from "@/lib/analytics/posthog";
 import { GoogleAnalyticsProvider } from "@/lib/analytics/ga4";
 import { NotFoundPage } from "@/components/site/NotFoundPage";
 import { Footer, Header } from "@/components/site/Layout";
-import { BRAND_DESCRIPTION, buildHomeJsonLd, DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from "@/lib/seo";
+import {
+  BRAND_DESCRIPTION,
+  buildHomeJsonLd,
+  DEFAULT_OG_IMAGE,
+  HOME_TITLE,
+  SITE_NAME,
+  SITE_URL,
+} from "@/lib/seo";
 
 const LazyAssistantDrawer = lazy(() =>
   import("@/components/site/AssistantDrawer").then((m) => ({ default: m.AssistantDrawer })),
@@ -79,12 +86,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { name: "google-site-verification", content: "WoTofkmt-cQZwmHG2xNQ1rK5uwfJR06C6uCNMTXXG1U" },
       { name: "msvalidate.01", content: "C197C61F1B5FA2FD708767D5A7D5C863" },
-      { title: "Sule Malik | Product-minded Software Engineer" },
+      { title: HOME_TITLE },
       { name: "description", content: BRAND_DESCRIPTION },
       { name: "author", content: SITE_NAME },
       // Open Graph defaults (overridden per route)
       { property: "og:site_name", content: SITE_NAME },
-      { property: "og:title", content: "Sule Malik | Product-minded Software Engineer" },
+      { property: "og:title", content: HOME_TITLE },
       { property: "og:description", content: BRAND_DESCRIPTION },
       { property: "og:type", content: "website" },
       { property: "og:url", content: `${SITE_URL}/` },
@@ -93,13 +100,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:image:type", content: "image/png" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
-      { property: "og:image:alt", content: "Sule Malik — Product-minded Software Engineer" },
+      { property: "og:image:alt", content: HOME_TITLE },
       // Twitter / X Card defaults
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Sule Malik | Product-minded Software Engineer" },
+      { name: "twitter:title", content: HOME_TITLE },
       { name: "twitter:description", content: BRAND_DESCRIPTION },
       { name: "twitter:image", content: DEFAULT_OG_IMAGE },
-      { name: "twitter:image:alt", content: "Sule Malik — Product-minded Software Engineer" },
+      { name: "twitter:image:alt", content: HOME_TITLE },
     ],
     links: [
       {

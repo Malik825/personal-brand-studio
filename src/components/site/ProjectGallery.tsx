@@ -491,6 +491,8 @@ export function ProjectGallery({
                         <img
                           src={thumbSrc(thumb.url)}
                           alt=""
+                          width={240}
+                          height={150}
                           loading="lazy"
                           decoding="async"
                           className={`max-h-full max-w-full rounded-[4px] object-contain transition-opacity duration-200 ${
@@ -670,6 +672,8 @@ export function ProjectGallery({
                             <img
                               src={thumbSrc(thumb.url)}
                               alt=""
+                              width={224}
+                              height={140}
                               loading="lazy"
                               decoding="async"
                               className={`max-h-full max-w-full rounded-[3px] object-contain transition-opacity duration-200 ${

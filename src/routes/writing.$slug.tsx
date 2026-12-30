@@ -147,6 +147,11 @@ export const Route = createFileRoute("/writing/$slug")({
       : `${a.title} | ${SITE_NAME}`;
     const authorName = a.author?.name || SITE_NAME;
     const modifiedDate = a.updatedAt ? a.updatedAt.split("T")[0] : a.date;
+    const allLines = [
+      ...normalizeParagraphs(a.body),
+      ...(a.sections || []).flatMap((sec) => normalizeParagraphs(sec.paragraphs)),
+    ];
+    const wordCount = countArticleWords(allLines);
 
     const seo = buildPageMeta({
       title: pageTitle,
@@ -169,30 +174,59 @@ export const Route = createFileRoute("/writing/$slug")({
           type: "application/ld+json",
           children: JSON.stringify({
             "@context": "https://schema.org",
-            "@type": "BlogPosting",
-            headline: a.title,
-            description: seo.description,
-            image: [seo.imageUrl],
-            datePublished: a.date,
-            dateModified: modifiedDate,
-            articleSection: a.topic,
-            ...(a.tags && a.tags.length > 0 ? { keywords: a.tags.join(", ") } : {}),
-            author: {
-              "@id": PERSON_ID,
-              "@type": "Person",
-              name: authorName,
-              url: SITE_URL,
-            },
-            publisher: {
-              "@id": PERSON_ID,
-              "@type": "Person",
-              name: SITE_NAME,
-              url: SITE_URL,
-            },
-            mainEntityOfPage: {
-              "@type": "WebPage",
-              "@id": seo.url,
-            },
+            "@graph": [
+              {
+                "@type": "BlogPosting",
+                "@id": `${seo.url}#article`,
+                headline: a.title,
+                description: seo.description,
+                image: [seo.imageUrl],
+                datePublished: a.date,
+                dateModified: modifiedDate,
+                articleSection: a.topic,
+                ...(wordCount > 0 ? { wordCount } : {}),
+                ...(a.tags && a.tags.length > 0 ? { keywords: a.tags.join(", ") } : {}),
+                author: {
+                  "@id": PERSON_ID,
+                  "@type": "Person",
+                  name: authorName,
+                  url: `${SITE_URL}/`,
+                },
+                publisher: {
+                  "@id": PERSON_ID,
+                  "@type": "Person",
+                  name: SITE_NAME,
+                  url: `${SITE_URL}/`,
+                },
+                mainEntityOfPage: {
+                  "@type": "WebPage",
+                  "@id": seo.url,
+                },
+              },
+              {
+                "@type": "BreadcrumbList",
+                itemListElement: [
+                  {
+                    "@type": "ListItem",
+                    position: 1,
+                    name: "Home",
+                    item: `${SITE_URL}/`,
+                  },
+                  {
+                    "@type": "ListItem",
+                    position: 2,
+                    name: "Writing",
+                    item: `${SITE_URL}/writing`,
+                  },
+                  {
+                    "@type": "ListItem",
+                    position: 3,
+                    name: a.title,
+                    item: seo.url,
+                  },
+                ],
+              },
+            ],
           }),
         },
       ],
@@ -429,6 +463,8 @@ function ArticlePage() {
                       <img
                         src={getOptimizedImageUrl(a.author.image, 160, 80)}
                         alt={a.author.name}
+                        width={32}
+                        height={32}
                         className="size-8 shrink-0 rounded-full object-cover"
                         loading="eager"
                         decoding="async"
@@ -497,6 +533,8 @@ function ArticlePage() {
                   srcSet={getSanitySrcSet(a.image)}
                   sizes="(max-width: 1024px) 100vw, 520px"
                   alt={a.title}
+                  width={1200}
+                  height={675}
                   className="h-full w-full object-cover"
                   loading="eager"
                   decoding="async"
@@ -732,6 +770,8 @@ function ArticlePage() {
                                   srcSet={getSanitySrcSet(block.src)}
                                   sizes="(max-width: 1024px) 100vw, 840px"
                                   alt={block.alt}
+                                  width={1400}
+                                  height={788}
                                   className="h-full w-full object-cover"
                                   loading="lazy"
                                   decoding="async"
@@ -910,6 +950,8 @@ function ArticlePage() {
                     <img
                       src={getOptimizedImageUrl(a.author.image, 160, 80)}
                       alt={a.author.name}
+                      width={56}
+                      height={56}
                       className="size-14 shrink-0 rounded-2xl object-cover"
                       loading="lazy"
                       decoding="async"
@@ -1028,6 +1070,8 @@ function ArticlePage() {
                         srcSet={getSanitySrcSet(rel.image)}
                         sizes="(max-width: 768px) 100vw, 360px"
                         alt={rel.title}
+                        width={600}
+                        height={338}
                         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                         loading="lazy"
                         decoding="async"

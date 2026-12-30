@@ -397,6 +397,8 @@ function CaseStudy() {
                         srcSet={getSanitySrcSet(adminPreview.url)}
                         sizes="(max-width: 1024px) 100vw, 992px"
                         alt={adminPreview.alt}
+                        width={1600}
+                        height={1000}
                         loading="eager"
                         decoding="async"
                         className="block h-auto w-full transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.01]"

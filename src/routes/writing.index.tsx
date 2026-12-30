@@ -115,8 +115,9 @@ function Writing() {
   }, [articles]);
 
   useEffect(() => {
-    if (searchParams.q !== undefined && searchParams.q !== searchQuery) {
-      setSearchQuery(searchParams.q);
+    const nextQ = searchParams.q;
+    if (nextQ !== undefined) {
+      setSearchQuery((prev) => (prev === nextQ ? prev : nextQ));
     }
   }, [searchParams.q]);
 
@@ -276,6 +277,8 @@ function Writing() {
                       srcSet={getSanitySrcSet(featured.image)}
                       sizes="(max-width: 1024px) 100vw, 600px"
                       alt={featured.title}
+                      width={1000}
+                      height={625}
                       className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                       loading="eager"
                       decoding="async"
@@ -426,6 +429,8 @@ function Writing() {
                           srcSet={getSanitySrcSet(a.image)}
                           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                           alt={a.title}
+                          width={720}
+                          height={450}
                           className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                           loading="lazy"
                           decoding="async"

@@ -5,6 +5,9 @@
 export const SITE_URL = "https://www.sulemalik.com";
 export const PORTFOLIO_URL = "https://www.webaddict.me";
 export const SITE_NAME = "Sule Malik";
+export const HOME_TITLE =
+  "Sule Malik — Product & Growth Engineer (React, Next.js, TypeScript, Technical SEO)";
+export const HOME_JOB_TITLE = "Product & Growth Engineer";
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.png`;
 export const PERSON_IMAGE = `${SITE_URL}/images/profile.webp`;
 export const PERSON_ID = `${SITE_URL}/#person`;
@@ -17,7 +20,7 @@ export const VERIFIED_PROFILES = [
 ] as const;
 
 export const BRAND_DESCRIPTION =
-  "Sule Malik is a product-minded software engineer working across product engineering, product analytics, and growth engineering.";
+  "Sule Malik is a Product & Growth Engineer building fast React, Next.js, and TypeScript web products with PostHog analytics, GA4, and technical SEO.";
 
 /** Strip lightweight inline markdown (*italic*, **bold**, `code`) and collapse whitespace. */
 export function stripMarkdown(text: string): string {
@@ -49,14 +52,21 @@ export function cleanMetaDescription(raw: string | undefined, maxLength = 158): 
  */
 export function resolveSocialImageUrl(image?: string): string {
   if (!image) return DEFAULT_OG_IMAGE;
-  if (image.includes("cdn.sanity.io/images/")) {
-    const sep = image.includes("?") ? "&" : "?";
-    return `${image}${sep}w=1200&h=630&fit=crop&auto=format&q=85`;
+  const upgraded = image.replace(
+    /^http:\/\/(www\.)?sulemalik\.com(\/|$)/i,
+    `${SITE_URL}$2`,
+  );
+  if (upgraded.includes("cdn.sanity.io/images/")) {
+    const sep = upgraded.includes("?") ? "&" : "?";
+    return `${upgraded}${sep}w=1200&h=630&fit=crop&auto=format&q=85`;
   }
-  if (image.startsWith("http://") || image.startsWith("https://")) {
-    return image;
+  if (upgraded.startsWith("https://")) {
+    return upgraded;
   }
-  const normalizedPath = image.startsWith("/") ? image : `/${image}`;
+  if (upgraded.startsWith("http://")) {
+    return upgraded.replace(/^http:\/\//i, "https://");
+  }
+  const normalizedPath = upgraded.startsWith("/") ? upgraded : `/${upgraded}`;
   return `${SITE_URL}${normalizedPath}`;
 }
 
@@ -133,9 +143,9 @@ export function buildHomeJsonLd() {
         "@type": "Person",
         "@id": PERSON_ID,
         name: SITE_NAME,
-        url: SITE_URL,
+        url: `${SITE_URL}/`,
         image: PERSON_IMAGE,
-        jobTitle: "Product-minded Software Engineer",
+        jobTitle: HOME_JOB_TITLE,
         description: BRAND_DESCRIPTION,
         email: "mailto:abdulmaliksuleman75@gmail.com",
         address: {

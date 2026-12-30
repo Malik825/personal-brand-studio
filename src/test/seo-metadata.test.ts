@@ -7,6 +7,8 @@ import {
   buildPageMeta,
   cleanMetaDescription,
   DEFAULT_OG_IMAGE,
+  HOME_JOB_TITLE,
+  HOME_TITLE,
   resolveSocialImageUrl,
   SITE_URL,
   VERIFIED_PROFILES,
@@ -25,7 +27,7 @@ describe("SEO metadata, social cards, and structured data", () => {
 
   it("builds complete Open Graph, Twitter/X, and canonical tags per route", () => {
     const seo = buildPageMeta({
-      title: "Sule Malik | Product-minded Software Engineer",
+      title: HOME_TITLE,
       description: BRAND_DESCRIPTION,
       path: "/",
     });
@@ -37,9 +39,15 @@ describe("SEO metadata, social cards, and structured data", () => {
     expect(seo.meta).toContainEqual({ name: "twitter:image", content: DEFAULT_OG_IMAGE });
   });
 
-  it("transforms Sanity CDN images to 1200x630 social card URLs", () => {
+  it("transforms Sanity CDN images to 1200x630 social card URLs and upgrades insecure http URLs", () => {
     const url = resolveSocialImageUrl("https://cdn.sanity.io/images/wcfopvjq/production/abc-1600x900.png");
     expect(url).toContain("w=1200&h=630&fit=crop&auto=format&q=85");
+    expect(resolveSocialImageUrl("http://sulemalik.com/images/profile.webp")).toBe(
+      `${SITE_URL}/images/profile.webp`,
+    );
+    expect(resolveSocialImageUrl("http://www.sulemalik.com/og-image.png")).toBe(
+      `${SITE_URL}/og-image.png`,
+    );
   });
 
   it("generates valid Person and WebSite JSON-LD with verified profiles and image", () => {
@@ -51,9 +59,9 @@ describe("SEO metadata, social cards, and structured data", () => {
     const website = jsonLd["@graph"].find((n) => n["@type"] === "WebSite");
 
     expect(person?.name).toBe("Sule Malik");
-    expect(person?.url).toBe(SITE_URL);
+    expect(person?.url).toBe(`${SITE_URL}/`);
     expect(person?.image).toMatch(/^https:\/\/www\.sulemalik\.com\//);
-    expect(person?.jobTitle).toBe("Product-minded Software Engineer");
+    expect(person?.jobTitle).toBe(HOME_JOB_TITLE);
     expect(person?.sameAs).toEqual([...VERIFIED_PROFILES]);
     expect(VERIFIED_PROFILES).toContain("https://www.linkedin.com/in/sule-malik");
     expect(website?.url).toBe(`${SITE_URL}/`);
