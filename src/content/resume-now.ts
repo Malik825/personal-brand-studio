@@ -126,11 +126,20 @@ export const nowContent = {
 
 export const featureUiCopy = {
   gallery: {
-    heading: "Product screenshots",
+    heading: "Inside the product",
+    subheading: "Select any screenshot to inspect the full interface and workflow details.",
     openHint: "Open screenshot",
+    viewFullLabel: "View full size",
     closeLabel: "Close preview",
     previousLabel: "Previous screenshot",
     nextLabel: "Next screenshot",
+    allFilter: "All views",
+    adminFilter: "Admin operations",
+    customerFilter: "Customer view",
+    adminRoleLabel: "Admin operations",
+    customerRoleLabel: "Customer view",
+    keyboardHint: "Arrow keys to browse, Esc to close",
+    expandHeroLabel: "Open full view",
   },
   headingAnchor: {
     ariaLabelPrefix: "Copy link to section",

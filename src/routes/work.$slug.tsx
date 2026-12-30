@@ -1,7 +1,8 @@
 import { useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CaseStudySkeleton } from "@/components/site/Skeletons";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Maximize2 } from "lucide-react";
 import { Page } from "@/components/site/Layout";
 import { ProjectGallery } from "@/components/site/ProjectGallery";
 import { ProjectVisual } from "@/components/site/ProjectVisual";
@@ -11,6 +12,7 @@ import { ImageReveal } from "@/components/motion/ImageReveal";
 import { getArticles, getProject, getProjects, type ProjectGalleryItem } from "@/content";
 import { buildContactSearch, conversionCopy, mapCategoryToService } from "@/content/conversion";
 import { caseStudyViewCopy } from "@/content/engagement";
+import { featureUiCopy } from "@/content/resume-now";
 import { workUiCopy } from "@/content/work-writing-ui";
 import { trackEvent } from "@/lib/analytics/posthog";
 import { getOptimizedImageUrl, getSanitySrcSet } from "@/lib/images";
@@ -156,12 +158,12 @@ export const Route = createFileRoute("/work/$slug")({
 
 function CaseStudy() {
   const { project: p, nextProject: next, relatedArticle } = Route.useLoaderData();
+  const shouldReduceMotion = useReducedMotion();
   const [activeView, setActiveView] = useState<"customer" | "admin">("customer");
+  const [lightboxOpenUrl, setLightboxOpenUrl] = useState<string | null>(null);
   const hasMetric = Boolean(p.metric?.value);
-  const adminPreview = p.image ? findAdminPreview(p.gallery) : null;
-  const remainingGallery = adminPreview
-    ? (p.gallery || []).filter((item) => item.url !== adminPreview.url)
-    : (p.gallery || []);
+  const allGallery = p.gallery || [];
+  const adminPreview = p.image ? findAdminPreview(allGallery) : null;
 
   const switchView = (nextView: "customer" | "admin") => {
     setActiveView(nextView);
@@ -325,72 +327,140 @@ function CaseStudy() {
             <div
               role="tablist"
               aria-label={caseStudyViewCopy.switchAriaLabel}
-              className="mx-auto mb-5 flex w-fit gap-1.5 rounded-full border border-border/55 bg-card p-1"
+              className="mx-auto mb-5 flex w-fit gap-1 rounded-full border border-border/55 bg-card p-1"
             >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeView === "customer"}
-                onClick={() => switchView("customer")}
-                className={`rounded-full px-4 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                  activeView === "customer"
-                    ? "bg-foreground text-background"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {caseStudyViewCopy.customerLabel}
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeView === "admin"}
-                onClick={() => switchView("admin")}
-                className={`rounded-full px-4 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                  activeView === "admin"
-                    ? "bg-foreground text-background"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {caseStudyViewCopy.adminLabel}
-              </button>
+              {(["customer", "admin"] as const).map((viewId) => {
+                const isSelected = activeView === viewId;
+                const label =
+                  viewId === "customer"
+                    ? caseStudyViewCopy.customerLabel
+                    : caseStudyViewCopy.adminLabel;
+                return (
+                  <button
+                    key={viewId}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    onClick={() => switchView(viewId)}
+                    className={`relative rounded-full px-4 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                      isSelected
+                        ? "text-background"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {isSelected ? (
+                      <motion.span
+                        layoutId={`case-study-view-${p.slug}`}
+                        transition={
+                          shouldReduceMotion
+                            ? { duration: 0 }
+                            : { duration: 0.28, ease: [0.16, 1, 0.3, 1] }
+                        }
+                        className="absolute inset-0 rounded-full bg-foreground"
+                        aria-hidden="true"
+                      />
+                    ) : null}
+                    <span className="relative z-10">{label}</span>
+                  </button>
+                );
+              })}
             </div>
           ) : null}
 
           <ImageReveal delay={0.05} duration={0.6}>
             <div className="flex flex-col items-center justify-center">
-              {adminPreview && activeView === "admin" ? (
-                <figure className="mx-auto w-full max-w-4xl">
-                  <img
-                    src={getOptimizedImageUrl(adminPreview.url, 1400, 84)}
-                    srcSet={getSanitySrcSet(adminPreview.url)}
-                    sizes="(max-width: 1024px) 100vw, 900px"
-                    alt={adminPreview.alt}
-                    loading="eager"
-                    decoding="async"
-                    className="block h-auto w-full rounded-2xl border border-border/55"
-                  />
-                  {adminPreview.caption ? (
-                    <figcaption className="mt-3 text-center text-xs text-muted-foreground">
-                      {adminPreview.caption}
+              <AnimatePresence mode="wait" initial={false}>
+                {adminPreview && activeView === "admin" ? (
+                  <motion.figure
+                    key="hero-admin"
+                    initial={
+                      shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 8 }
+                    }
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={
+                      shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }
+                    }
+                    transition={{
+                      duration: shouldReduceMotion ? 0 : 0.28,
+                      ease: [0.16, 1, 0.3, 1],
+                    }}
+                    className="mx-auto w-full max-w-4xl"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setLightboxOpenUrl(adminPreview.url)}
+                      aria-label={`${featureUiCopy.gallery.expandHeroLabel}: ${adminPreview.alt}`}
+                      className="group relative block w-full overflow-hidden rounded-2xl border border-border/55 bg-card text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <img
+                        src={getOptimizedImageUrl(adminPreview.url, 1400, 86)}
+                        srcSet={getSanitySrcSet(adminPreview.url)}
+                        sizes="(max-width: 1024px) 100vw, 900px"
+                        alt={adminPreview.alt}
+                        loading="eager"
+                        decoding="async"
+                        className="block h-auto w-full transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.015]"
+                      />
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-background/85 px-3 py-1.5 text-xs font-medium text-foreground opacity-0 backdrop-blur-md transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
+                      >
+                        <Maximize2 className="size-3.5" />
+                        <span>{featureUiCopy.gallery.expandHeroLabel}</span>
+                      </span>
+                    </button>
+                    <figcaption className="mt-3 flex flex-wrap items-baseline justify-between gap-2 px-1 text-xs text-muted-foreground">
+                      <span>{adminPreview.caption || adminPreview.alt}</span>
+                      <button
+                        type="button"
+                        onClick={() => setLightboxOpenUrl(adminPreview.url)}
+                        className="shrink-0 font-medium text-foreground/80 transition-colors hover:text-foreground cursor-pointer"
+                      >
+                        {featureUiCopy.gallery.expandHeroLabel}
+                      </button>
                     </figcaption>
-                  ) : null}
-                </figure>
-              ) : (
-                <ProjectVisual
-                  project={p}
-                  fit="contain"
-                  eager
-                  className="mx-auto w-full max-w-4xl bg-transparent"
-                  imageClassName="w-full h-auto block rounded-2xl border border-border/55"
-                />
-              )}
+                  </motion.figure>
+                ) : (
+                  <motion.figure
+                    key="hero-customer"
+                    initial={
+                      shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 8 }
+                    }
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={
+                      shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }
+                    }
+                    transition={{
+                      duration: shouldReduceMotion ? 0 : 0.28,
+                      ease: [0.16, 1, 0.3, 1],
+                    }}
+                    className="mx-auto w-full max-w-4xl"
+                  >
+                    <ProjectVisual
+                      project={p}
+                      fit="contain"
+                      eager
+                      className="mx-auto w-full max-w-4xl bg-transparent"
+                      imageClassName="w-full h-auto block rounded-2xl border border-border/55"
+                    />
+                    {adminPreview && p.imageAlt ? (
+                      <figcaption className="mt-3 px-1 text-xs text-muted-foreground">
+                        {p.imageAlt}
+                      </figcaption>
+                    ) : null}
+                  </motion.figure>
+                )}
+              </AnimatePresence>
             </div>
           </ImageReveal>
         </section>
 
-        {remainingGallery.length > 0 ? (
+        {allGallery.length > 0 ? (
           <ProjectGallery
-            items={remainingGallery}
+            items={allGallery}
+            excludeFromGridUrl={adminPreview?.url}
+            openUrl={lightboxOpenUrl}
+            onOpenUrlChange={setLightboxOpenUrl}
             projectSlug={p.slug}
             projectTitle={p.title}
           />
