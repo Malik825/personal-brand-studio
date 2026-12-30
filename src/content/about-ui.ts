@@ -23,6 +23,7 @@ export const aboutUiCopy = {
   },
   capabilities: {
     heading: "What I do",
+    note: "Hands-on capabilities used in shipped products. My analytics work focuses on instrumentation, funnels, and attribution rather than data-warehouse engineering.",
   },
   exploring: {
     heading: "What I'm exploring",

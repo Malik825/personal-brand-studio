@@ -241,9 +241,14 @@ function About() {
       {capabilityGroups.length > 0 && (
         <section className="container-site py-20 sm:py-24">
           <FadeUp>
-            <h2 className="font-display text-3xl font-normal tracking-tight text-foreground sm:text-4xl md:text-5xl">
-              {aboutUiCopy.capabilities.heading}
-            </h2>
+            <div className="max-w-2xl">
+              <h2 className="font-display text-3xl font-normal tracking-tight text-foreground sm:text-4xl md:text-5xl">
+                {aboutUiCopy.capabilities.heading}
+              </h2>
+              <p className="mt-3 text-sm text-muted-foreground sm:text-base">
+                {aboutUiCopy.capabilities.note}
+              </p>
+            </div>
           </FadeUp>
 
           <div className="mt-12 grid gap-6 lg:grid-cols-3">
