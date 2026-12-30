@@ -14,6 +14,7 @@ import { getExperience, getProjects, getSite, getTestimonials } from "@/content"
 import { getTechIcon } from "@/components/icons/TechIcons";
 import { ProjectScopeWidget } from "@/components/site/ProjectScopeWidget";
 import { CraftLensShowcase } from "@/components/site/CraftLensShowcase";
+import { FirstWeekPreview } from "@/components/site/FirstWeekPreview";
 import { LiveLocalTime } from "@/components/site/LiveLocalTime";
 import { homeHeroCopy, homePortraits, siteProofCopy } from "@/content/craft";
 import { trackEvent } from "@/lib/analytics/posthog";
@@ -335,6 +336,9 @@ function Home() {
 
       {/* ================= BUILD, MEASURE, GROW SHOWCASE ================= */}
       <CraftLensShowcase />
+
+      {/* ================= WHAT WORKING WITH ME LOOKS LIKE ================= */}
+      <FirstWeekPreview />
 
       {/* ================= EXPERIENCE ================= */}
       <section className="container-site grid gap-10 border-t border-border/55 py-24 lg:grid-cols-[1fr_2.2fr]">

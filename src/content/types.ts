@@ -36,6 +36,7 @@ export type ProjectGalleryItem = {
   url: string;
   alt: string;
   caption?: string | undefined;
+  viewRole?: "customer" | "admin" | undefined;
 };
 
 /** A project case study. */

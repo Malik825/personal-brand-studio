@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { CaseStudySkeleton } from "@/components/site/Skeletons";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
@@ -7,11 +8,26 @@ import { ProjectVisual } from "@/components/site/ProjectVisual";
 import { ReadingProgress } from "@/components/site/ReadingProgress";
 import { FadeUp } from "@/components/motion/FadeUp";
 import { ImageReveal } from "@/components/motion/ImageReveal";
-import { getArticles, getProject, getProjects } from "@/content";
+import { getArticles, getProject, getProjects, type ProjectGalleryItem } from "@/content";
 import { buildContactSearch, conversionCopy, mapCategoryToService } from "@/content/conversion";
+import { caseStudyViewCopy } from "@/content/engagement";
 import { workUiCopy } from "@/content/work-writing-ui";
 import { trackEvent } from "@/lib/analytics/posthog";
+import { getOptimizedImageUrl, getSanitySrcSet } from "@/lib/images";
 import { buildPageMeta, PERSON_ID, SITE_NAME, SITE_URL } from "@/lib/seo";
+
+const ADMIN_VIEW_RE = /\b(admin|billing|console|operations|dashboard)\b/i;
+
+function findAdminPreview(gallery?: ProjectGalleryItem[]): ProjectGalleryItem | null {
+  if (!gallery || gallery.length === 0) return null;
+  const tagged = gallery.find((item) => item.viewRole === "admin");
+  if (tagged) return tagged;
+  return (
+    gallery.find((item) =>
+      ADMIN_VIEW_RE.test(`${item.caption ?? ""} ${item.alt ?? ""}`),
+    ) ?? null
+  );
+}
 
 export const Route = createFileRoute("/work/$slug")({
   loader: async ({ params }) => {
@@ -140,7 +156,20 @@ export const Route = createFileRoute("/work/$slug")({
 
 function CaseStudy() {
   const { project: p, nextProject: next, relatedArticle } = Route.useLoaderData();
+  const [activeView, setActiveView] = useState<"customer" | "admin">("customer");
   const hasMetric = Boolean(p.metric?.value);
+  const adminPreview = p.image ? findAdminPreview(p.gallery) : null;
+  const remainingGallery = adminPreview
+    ? (p.gallery || []).filter((item) => item.url !== adminPreview.url)
+    : (p.gallery || []);
+
+  const switchView = (nextView: "customer" | "admin") => {
+    setActiveView(nextView);
+    trackEvent("case_study_view_switched", {
+      project_slug: p.slug,
+      view: nextView,
+    });
+  };
 
   return (
     <Page>
@@ -290,24 +319,78 @@ function CaseStudy() {
           </FadeUp>
         </header>
 
-        {/* Visual Showcase */}
+        {/* Visual Showcase (with optional Customer / Admin view switcher) */}
         <section className="container-site mx-auto my-8 max-w-5xl sm:my-12">
+          {adminPreview ? (
+            <div
+              role="tablist"
+              aria-label={caseStudyViewCopy.switchAriaLabel}
+              className="mx-auto mb-5 flex w-fit gap-1.5 rounded-full border border-border/55 bg-card p-1"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeView === "customer"}
+                onClick={() => switchView("customer")}
+                className={`rounded-full px-4 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                  activeView === "customer"
+                    ? "bg-foreground text-background"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {caseStudyViewCopy.customerLabel}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeView === "admin"}
+                onClick={() => switchView("admin")}
+                className={`rounded-full px-4 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                  activeView === "admin"
+                    ? "bg-foreground text-background"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {caseStudyViewCopy.adminLabel}
+              </button>
+            </div>
+          ) : null}
+
           <ImageReveal delay={0.05} duration={0.6}>
-            <div className="flex items-center justify-center">
-              <ProjectVisual
-                project={p}
-                fit="contain"
-                eager
-                className="mx-auto w-full max-w-4xl bg-transparent"
-                imageClassName="w-full h-auto block rounded-2xl border border-border/55"
-              />
+            <div className="flex flex-col items-center justify-center">
+              {adminPreview && activeView === "admin" ? (
+                <figure className="mx-auto w-full max-w-4xl">
+                  <img
+                    src={getOptimizedImageUrl(adminPreview.url, 1400, 84)}
+                    srcSet={getSanitySrcSet(adminPreview.url)}
+                    sizes="(max-width: 1024px) 100vw, 900px"
+                    alt={adminPreview.alt}
+                    loading="eager"
+                    decoding="async"
+                    className="block h-auto w-full rounded-2xl border border-border/55"
+                  />
+                  {adminPreview.caption ? (
+                    <figcaption className="mt-3 text-center text-xs text-muted-foreground">
+                      {adminPreview.caption}
+                    </figcaption>
+                  ) : null}
+                </figure>
+              ) : (
+                <ProjectVisual
+                  project={p}
+                  fit="contain"
+                  eager
+                  className="mx-auto w-full max-w-4xl bg-transparent"
+                  imageClassName="w-full h-auto block rounded-2xl border border-border/55"
+                />
+              )}
             </div>
           </ImageReveal>
         </section>
 
-        {p.gallery && p.gallery.length > 0 ? (
+        {remainingGallery.length > 0 ? (
           <ProjectGallery
-            items={p.gallery}
+            items={remainingGallery}
             projectSlug={p.slug}
             projectTitle={p.title}
           />

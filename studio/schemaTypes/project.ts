@@ -53,6 +53,18 @@ export const projectType = defineType({
               type: "string",
               title: "Caption",
             }),
+            defineField({
+              name: "viewRole",
+              type: "string",
+              title: "Preview View (optional)",
+              description: "Set to Admin Operations to enable the Customer vs. Admin toggle above the hero visual.",
+              options: {
+                list: [
+                  { title: "Customer view", value: "customer" },
+                  { title: "Admin operations", value: "admin" },
+                ],
+              },
+            }),
           ],
         },
       ],

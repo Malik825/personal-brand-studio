@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight, RotateCcw, Search } from "lucide-react";
 import { Page } from "@/components/site/Layout";
 import { ProjectVisual } from "@/components/site/ProjectVisual";
+import { ReadinessCheck } from "@/components/site/ReadinessCheck";
 import { ProjectListSkeleton } from "@/components/site/Skeletons";
 import { cinematicEase } from "@/components/motion/variants";
 import { getProjects, getSite, type Project } from "@/content";
@@ -542,6 +543,9 @@ function Work() {
             </button>
           </div>
         ) : null}
+
+        {/* Quick 4-Question Product & Analytics Check */}
+        <ReadinessCheck />
 
         {/* Editorial Conversion Band */}
         <section className="mt-16 rounded-2xl border border-border/55 bg-card p-7 sm:p-9">

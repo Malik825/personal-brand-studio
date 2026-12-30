@@ -172,7 +172,8 @@ export class SanityContentProvider implements ContentProvider {
         "gallery": gallery[]{
           "url": asset->url,
           alt,
-          caption
+          caption,
+          viewRole
         }
       }`;
       const data = await this.client.fetch<Project | null>(query, { slug });
@@ -180,14 +181,17 @@ export class SanityContentProvider implements ContentProvider {
         const { image, imageAlt, gallery, ...fields } = data;
         const cleanGallery = Array.isArray(gallery)
           ? gallery
-              .filter((item): item is ProjectGalleryItem =>
-                Boolean(item && typeof item.url === "string" && item.url.trim()),
-              )
-              .map((item) => ({
-                url: item.url,
-                alt: item.alt || `${data.title} screenshot`,
-                ...(item.caption ? { caption: item.caption } : {}),
-              }))
+            .filter((item): item is ProjectGalleryItem =>
+              Boolean(item && typeof item.url === "string" && item.url.trim()),
+            )
+            .map((item) => ({
+              url: item.url,
+              alt: item.alt || `${data.title} screenshot`,
+              ...(item.caption ? { caption: item.caption } : {}),
+              ...(item.viewRole === "customer" || item.viewRole === "admin"
+                ? { viewRole: item.viewRole }
+                : {}),
+            }))
           : [];
         return {
           ...fields,
