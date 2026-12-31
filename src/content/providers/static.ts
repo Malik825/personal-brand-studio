@@ -29,7 +29,7 @@ export const siteConfig: SiteConfig = {
   linkedin: "https://www.linkedin.com/in/sule-malik",
   github: "https://github.com/malik825",
   location: "Asante Mampong, Kumasi, Ghana",
-  stack: ["React", "Next.js", "Angular", "TypeScript", "Node/Express"],
+  stack: ["React", "Next.js", "TypeScript", "Node/Express", "Angular"],
   author: suleMalikAuthor,
 };
 
