@@ -240,14 +240,16 @@ function Home() {
               <PortraitCarousel slides={homePortraits} variant="arch" priority desktopOnly />
             </motion.div>
 
-            <motion.figcaption
-              initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.94, y: 8 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.95, ease: cinematicEase }}
-              className="absolute bottom-5 right-5 rounded-full border border-border/70 bg-card/95 px-4 py-2 text-xs text-foreground backdrop-blur-sm"
-            >
-              Open to opportunities
-            </motion.figcaption>
+            <figcaption className="pointer-events-none absolute inset-x-0 bottom-5 flex justify-center lg:pr-6 xl:pr-0">
+              <motion.span
+                initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.94, y: 8 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.95, ease: cinematicEase }}
+                className="whitespace-nowrap rounded-full border border-border/55 bg-card/95 px-4 py-2 text-xs text-foreground backdrop-blur-sm"
+              >
+                Open to opportunities
+              </motion.span>
+            </figcaption>
           </motion.figure>
         </div>
 
